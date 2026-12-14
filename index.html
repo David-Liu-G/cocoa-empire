@@ -114,6 +114,7 @@ header{top:7px}footer{bottom:8px}nav button{height:51px;font-size:10px}nav svg{w
 .woodPin svg{width:27px;height:27px}
 #pins button:after{content:'';position:absolute;left:50%;bottom:-6px;border:6px solid transparent;border-top-color:#ffd678;transform:translate(-50%,6px)}
 #lot{white-space:nowrap;font-weight:600;letter-spacing:1px;font-size:14px;padding:9px 17px;border-radius:22px}
+#pins #millPin{white-space:nowrap;border-radius:24px;min-height:44px;font-weight:600;padding:7px 11px;font-size:13px}
 #pins .ready{background:#ffda85;color:#4d270e}
 #tier{position:absolute;top:calc(var(--pad) + 72px);left:var(--pad);padding:8px 16px;border-radius:22px;font-size:13px;color:#ffdf9b}
 #tierValue{margin-left:12px;color:#e2c8a3;font:12px Georgia}
@@ -304,7 +305,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 <div id="tools"></div>
 </footer>
 <button id="dispatchLink" class="shell" data-action="depot" hidden><b id="haulTitle"></b><small id="haulInfo"></small><small id="haulBuild"></small></button>
-<div id="gesture" hidden>单指转动岛屿　双指缩放</div><div id="pins" hidden><button id="lot" data-action="site"></button></div>
+<div id="gesture" hidden>单指转动岛屿　双指缩放</div><div id="pins" hidden><button id="lot" data-action="site"></button><button id="millPin" hidden></button></div>
 <button id="tier" class="shell" data-open="4" hidden><b id="tierName"></b><span id="tierValue"></span></button>
 <div id="prize" hidden></div>
 <aside id="panel" hidden></aside>
@@ -4185,7 +4186,7 @@ const nextLook=[
  ['种下可可树，搭起晒豆架','建起红瓦庄园，扩大可可林','增加梯田和会转动的风车','扩建双塔庄园与花园'],
  ['建起作坊，送入原豆即可加工','增建蒸汽厂房，已有物流办公室时启用铁路','增建双翼厂房与第二根烟囱','建成金顶钟楼和精制车间'],
  ['架起栈桥，小帆船出口原豆','增建吊机和商铺，派出大帆船','海岬升起灯塔，港区亮灯','建造海关大楼与沿海街区']]
-function fresh(){return {v:2,stamp:Date.now(),time:0,speed:1,cash:0,wood:0,logistics:false,dispatch:0,handBeans:0,handBoxes:[0,0,0],quayBeans:0,quay:[0,0,0],cartBoxes:[0,0,0],forest:Array(14).fill(0),beans:0,farm:0,rail:0,choc:[0,0,0],cargo:[0,0,0],raw:0,level:[-1,-1,-1],recipe:0,market:0,dest:0,age:0,ports:[false,false,false],income:0,sold:0,logs:[],won:false}}
+function fresh(){return {v:2,stamp:Date.now(),time:0,speed:1,cash:0,wood:0,mill:0,millTime:0,timber:0,logistics:false,dispatch:0,handBeans:0,handBoxes:[0,0,0],quayBeans:0,quay:[0,0,0],cartBoxes:[0,0,0],forest:Array(14).fill(0),beans:0,farm:0,rail:0,choc:[0,0,0],cargo:[0,0,0],raw:0,level:[-1,-1,-1],recipe:0,market:0,dest:0,age:0,ports:[false,false,false],income:0,sold:0,logs:[],won:false}}
 let S=fresh(),storageOK=true,events=[],part=0
 function loadIsland(){
  try{
@@ -4216,6 +4217,39 @@ function canBuild(i){
  let {wood,cash,n}=buildPrice(i)
  return n<4&&S.wood>=wood&&S.cash>=cash&&(i===0||built(0))&&(i!==1||built(2))
 }
+// The camp works its own coppice. Map trees are reserved for the player.
+const millLevels=[
+ null,
+ {name:'河口伐木场',wood:8,cash:0,seconds:36,capacity:12},
+ {name:'锯木工坊',wood:12,cash:120,seconds:24,capacity:24},
+ {name:'水力锯木厂',wood:16,cash:360,seconds:16,capacity:36}
+]
+const millPlan=()=>millLevels[S.mill+1]
+function canBuildMill(){
+ const next=millPlan()
+ return !!next&&built(2)&&S.wood>=next.wood&&S.cash>=next.cash
+}
+function buildMill(){
+ if(!canBuildMill())return false
+ const next=millPlan()
+ S.wood-=next.wood;S.cash-=next.cash
+ // Carry partial work across upgrades without granting an instant batch.
+ if(S.mill)S.millTime=Math.floor(S.millTime*next.seconds/millLevels[S.mill].seconds)
+ S.mill++
+ note(next.name+'落成 · 每 '+next.seconds+' 秒备好 4 根木材',true)
+ save();return true
+}
+function workMill(){
+ const level=millLevels[S.mill]
+ if(!level||S.timber>=level.capacity)return
+ if(++S.millTime>=level.seconds){S.millTime=0;S.timber+=4}
+}
+function storeTimber(){
+ const count=S.timber
+ S.wood+=count;S.timber=0
+ return count
+}
+
 function harvest(index){
  if(!Number.isInteger(index)||index<0||index>=S.forest.length||S.forest[index]>S.time)return false
  S.forest[index]=S.time+36;S.wood+=4;save();return true
@@ -4266,6 +4300,7 @@ function handMove(action){
  save();return true
 }
 function sendCart(){
+ if(S.logistics&&S.timber)storeTimber()
  S.rail+=S.farm;S.farm=0
 }
 function dispatchTick(){
@@ -4290,6 +4325,7 @@ function buildDepot(){
 function tick(){
  const t=++S.time
  if(!built(0))return
+ workMill()
  if(t%8===0)S.farm+=yieldFarm()
  if(S.logistics)dispatchTick()
  if(built(1)&&t%12===0){
@@ -5732,11 +5768,102 @@ function updateDepot(){
  courier.rotation.z=sin(artTime*9)*.076
 }
 
+// Raised timber yard beside the coastal railway. All dimensions are local to its deck.
+const millX=-7.57,millZ=7.11
+const yard=group(scene,millX,1.08,millZ,.035)
+const lodge=group(yard),sawShed=group(yard),millTower=group(yard)
+const millWheel=group(yard,1.76,-.16,.48),woodRows=[]
+function makeLumberYard(){
+ const prior=seed
+ const ochre=0xd98c40,spruce=0x1c6255,iron=0x333e42
+ const plank=(g,x,y,z,w,h,d)=>box(g,0xb97942,x,y,z,w,h,d)
+ for(let k=0;k<13;k++)plank(lodge,0,-.066,(k-6)*.208,3.33,.13,.201)
+ for(let k of [-1,1]){
+ box(lodge,bark,0,-.18,k*1.17,3.5,.21,.2)
+ for(let j=-1;j<=1;j++){
+ cyl(lodge,wood,j*1.48,-.62,k*1.17,.118,1.49)
+ cyl(lodge,iron,j*1.48,-.12,k*1.17,.127,.08)
+ }}
+ const cabin=group(lodge,-.54,0,-.47)
+ box(cabin,bark,0,.676,0,1.82,1.35,1.24)
+ for(let j=0;j<9;j++){
+ box(cabin,j%2?ochre:0xc67535,0,.073+j*.146,0,1.87,.135,1.29)
+ }
+ for(let k of [-1,1])for(let j of [-1,1])box(cabin,cream,k*.87,.68,j*.61,.115,1.36,.123)
+ box(cabin,cream,.36,.54,.674,.61,1.08,.06)
+ box(cabin,spruce,.36,.51,.71,.49,1.01,.043)
+ box(cabin,brass,.515,.49,.743,.062,.085,.049)
+ box(cabin,cream,-.405,.76,.67,.54,.56,.071)
+ box(cabin,ink,-.405,.76,.714,.452,.45,.056)
+ for(let k of [0,1])box(cabin,cream,-.405,.76,.756,k?.033:.45,k?.45:.033,.025)
+ roof(cabin,1.83,1.36,1.31,spruce,.57)
+ box(cabin,0x8a3821,0,1.419,.855,1.38,.31,.062)
+ for(let j=0;j<4;j++){
+ let x=.715+j*.233
+ for(let k of [-1,1])box(lodge,bark,x,.174,.27*k-.57,.12,.353,.12)
+ plank(lodge,x,.37,-.57,.219,.08,.92)
+ }
+ function timber(g,x,y,z,r,len){
+ cyl(g,0x723c22,x,y,z,r,len,r,10).rotation.x=pi/2
+ for(let [rad,c,d] of [[.84,0xffce7a,0],[.52,0xc98841,.007],[.35,0xf3ba6a,.014]]){
+ cyl(g,c,x,y,z+len*.5+d,r*rad,.017,r*rad,12).rotation.x=pi/2
+ }}
+ for(let i=0;i<4;i++)timber(lodge,.742+i*.217,.526,-.57,.108,.84)
+ for(let j=0;j<3;j++){
+ let row=group(yard)
+ for(let i=0;i<5-j;i++)timber(row,-1.46+j*.145+i*.29,.15+j*.248,.833,.139,.88)
+ batch(row);woodRows.push(row)
+ }
+ for(let k of [-1,1])for(let j of [-1,1])box(sawShed,bark,1.066+k*.505,.64,-.56+j*.517,.092,1.28,.092)
+ const lean=group(sawShed,1.066,0,-.56)
+ roof(lean,1.12,1.32,1.11,0xc94d26,.51)
+ box(lean,cream,0,1.158,.532,1.116,.101,.11)
+ for(let k=0;k<7;k++)plank(sawShed,1.122,.065+k*.088,.89,.84,.072,.631)
+ for(let k of [-1,1])box(sawShed,iron,1.122+k*.255,.328,.89,.065,.652,.654)
+ const turret=group(millTower,-.54,0,-.53)
+ box(turret,spruce,0,2.035,0,.83,.85,.82)
+ for(let k of [-1,1])for(let j of [-1,1])box(turret,cream,k*.386,2.113,j*.386,.076,.696,.076)
+ for(let i=0;i<4;i++)box(turret,brass,0,1.978+i*.098,.424,.52,.041,.037)
+ roof(turret,.92,2.49,.89,0xc84b24,.65)
+ cyl(turret,iron,0,3.22,0,.021,.81)
+ face(turret,0xffba41,[0,3.62,0],[.64,3.46,0],[0,3.29,0])
+ cyl(millTower,iron,1.54,-.16,.48,.115,.98).rotation.z=pi/2
+ for(let i=0;i<14;i++){
+ const arm=group(millWheel)
+ arm.rotation.x=i*tau/14
+ box(arm,ochre,0,.814,0,.423,.137,.283)
+ for(let k of [-1,1]){
+ box(arm,wood,k*.149,.732,0,.076,.112,.369)
+ if(!(i%2))box(arm,bark,k*.15,.388,0,.081,.707,.078)
+ }
+ }
+ cyl(millWheel,brass,0,0,0,.148,.45).rotation.z=pi/2
+ for(let m of [lodge,sawShed,millTower,millWheel])batch(m)
+ label(yard,'TIMBER',-.54,1.42,.421,1.31,.293,'#ffe5ad','#75331e')
+ seed=prior
+}
+makeLumberYard()
+const forester=person(yard,.32,.014,.87,.696,-.71)
+function updateYard(){
+ yard.visible=S.mill>0
+ if(!yard.visible)return
+ sawShed.visible=S.mill>=2
+ millTower.visible=millWheel.visible=S.mill===3
+ const busy=S.timber<millLevels[S.mill].capacity
+ if(busy){
+ millWheel.rotation.x=artTime*.73
+ forester.rotation.y=-.54+.63*sin(artTime*1.4)
+ forester.rotation.x=.13+.128*sin(artTime*2.8)
+ }
+ woodRows.forEach((row,i)=>row.visible=S.timber>i*millLevels[S.mill].capacity/3)
+}
+
 const lights=new T.MeshBasicMaterial({vertexColors:true,transparent:true})
 batch(litParts,false,lights)
 let lv=''
 function refreshBuildings(){
- const state=S.level.join('/')+'/'+S.logistics
+ const state=S.level.join('/')+'/'+S.logistics+'/'+S.mill
+ updateYard()
  updateDepot()
  updateForest()
  updateConstruction()
@@ -5784,7 +5911,7 @@ function lightWorld(t){
 }
 const look=V(0,2.45,1),target=look.clone()
 let yaw=.105,tilt=.434,distance=48,theta=yaw,phi=tilt,radius=distance,mode='home',movieStart=0,artTime=0
-const features=[[-10.38,2.1,-.26,12.7,.43,.28],[1.44,3.04,.38,15.5,.36,.49],[8.5,1.47,7.8,15,.42,-.54],[15.35,3.69,1.55,12.3,.33,-.51],[-5.22,2.28,-5.85,12.8,.29,.15],[4.18,1.87,6.33,10.7,.37,.28]]
+const features=[[-10.38,2.1,-.26,12.7,.43,.28],[1.44,3.04,.38,15.5,.36,.49],[8.5,1.47,7.8,15,.42,-.54],[15.35,3.69,1.55,12.3,.33,-.51],[-5.22,2.28,-5.85,12.8,.29,.15],[4.18,1.87,6.33,10.7,.37,.28],[millX,2.12,millZ,11.9,.42,.38]]
 const phone=()=>innerWidth<=680&&innerHeight>=innerWidth
 const lowScreen=()=>innerHeight<=540&&innerWidth>innerHeight
 const intro=()=>phone()?min(182,max(60,(innerHeight<700?59:55.5)/cam.aspect)):min(118,max(46,76/cam.aspect))
@@ -5814,6 +5941,7 @@ function focus(view){
  locationId=destinations.indexOf(view)
  if(view===1)locationId=1
  if(view===5)locationId=6
+ if(view===6)locationId=5
  if(view==='globe'){mapYaw=.45;mapTilt=.235;mapZoom=1}
  pointers.clear()
  mode=view
@@ -5902,12 +6030,13 @@ canvas.onpointerup=e=>{
  if(chopAt(e.clientX,e.clientY))return
  if(mode==='globe'){if(panelView!==null)closePanel();return}
  let nearest=Infinity,hit
- for(let [x,y,z,r,id] of [...features.slice(0,built(2)?6:5).map(([x,y,z],i)=>[x,y,z,i===5?1.62:3.45,i]),[...cars[0].position,1.35,'train'],[...mainBoat.position.clone().add(V(0,1,0)),2.5,'ship']]){
+ for(let [x,y,z,r,id] of [...features.slice(0,built(2)?7:5).map(([x,y,z],i)=>[x,y,z,i===6?1.85:i===5?1.62:3.45,i]),[...cars[0].position,1.35,'train'],[...mainBoat.position.clone().add(V(0,1,0)),2.5,'ship']]){
  let pos=V(x,y,z),dist=pos.distanceTo(cam.position),ndc=pos.project(cam),d=hypot((1+ndc.x)*innerWidth*.5-e.clientX,(1-ndc.y)*innerHeight*.5-e.clientY)
  if(ndc.z<1&&d<max(22,innerHeight*1.66*r/dist)&&d<nearest){nearest=d;hit=id}
  }
  if(hit!==undefined&&((hit==='train'&&!trainReady())||(hit==='ship'&&!built(2))))hit=undefined
- if(hit===5&&built(2))goDepot()
+ if(hit===6&&built(2))visitMill()
+ else if(hit===5&&built(2))goDepot()
  else if(typeof hit==='number'&&hit<3)visit(hit)
  else if(panelView!==null)closePanel()
  else if(hit!==undefined)focus(hit)
@@ -6391,6 +6520,7 @@ function logisticsLink(){
 }
 function depotPanel(){
  let html=stats([S.farm,'庄园待收 / 袋'],[S.beans,'工厂原豆 / 袋'],[sum(S.choc),'工厂待取 / 箱'])
+ if(S.mill)html+=line('伐木场',S.timber+' 根待收 · '+(S.logistics?'自动入库':'地图收取'))
  html+=line('港口待装船',S.quayBeans+' 袋原豆 · '+sum(S.quay)+' 箱巧克力')
  if(S.logistics){
  let phase=S.dispatch
@@ -6401,7 +6531,7 @@ function depotPanel(){
  '<p>点地图上的种植园收豆，送到港口直接出口，或送进工厂加工。成品也要从工厂取出，再送到港口。</p>'+
  act('landMap',0,'返回地图搬运','›',false,false,'bt')
  if(!built(2))return html+'<p>建好港口后，才能建物流办公室。</p>'
- html+='<div class="plan"><b>建造物流办公室</b><p>每 24 秒自动收运一趟。建成即配车，二级工厂启用火车。手上的货物也会交给车队。</p>'+line('木材　'+S.wood+' / '+depotCost.wood,'资金　'+money(S.cash)+' / '+money(depotCost.cash))+'</div>'
+ html+='<div class="plan"><b>建造物流办公室</b><p>每 24 秒自动收运一趟，伐木场的木材也会自动入库。建成即配车，二级工厂启用火车。手上的货物也会交给车队。</p>'+line('木材　'+S.wood+' / '+depotCost.wood,'资金　'+money(S.cash)+' / '+money(depotCost.cash))+'</div>'
  if(S.wood<depotCost.wood)html+=forestLink()
  if(S.cash<depotCost.cash)html+='<p>还差 '+money(depotCost.cash-S.cash)+'，把原豆或巧克力送到港口出售。</p>'
  return html+act('buildDepot',0,'建造物流办公室','开启自动收运',false,!canDispatch(),'bt primary')
@@ -6461,10 +6591,76 @@ function freightHUD(){
  btn.classList.toggle('loaded',!!carried())
 }
 
+function visitMill(){focus(6);openPanel(5,false)}
+function millLink(){
+ return act('mill',0,'伐木场',S.mill?'Lv.'+S.mill+' · '+S.timber+' 根待收 ›':'前往建造 ›',false,false,'bt')
+}
+function millPanel(){
+ const plan=millPlan(),level=millLevels[S.mill]
+ const trees=[S.forest.filter(t=>t<=S.time).length,'可伐树木'],stock=[S.wood,'库存 / 根']
+ let html=level?stats(stock,[S.timber+' / '+level.capacity,'场内 / 根'],trees):stats(stock,trees)
+ if(!built(2)){
+ return html+'<p>点地图上的树木或金色标记砍树，每棵得 4 根木材，36 秒再生。先建种植园和港口，再用 8 根木材建伐木场。</p>'+forestLink()+act('site',nextSite(),'前往'+names[nextSite()],'›',false,false,'bt primary')
+ }
+ if(level){
+ const full=S.timber>=level.capacity
+ html+='<h4>Lv.'+S.mill+' · '+level.name+'</h4>'+line('每批 4 根',full?'堆场已满 · 等待收取':(level.seconds-S.millTime)+' 秒后完成')
+ html+='<div class="track"><i style="width:'+ (full?100:100*S.millTime/level.seconds)+'%"></i></div>'
+ if(S.logistics)html+='<p>物流办公室每 24 秒收取木材。下次入库还有 '+(24-S.dispatch)+' 秒。</p>'
+ else html+='<p>工人把木材留在堆场，堆满后暂停生产。点地图上的「收木材」入库。</p>'+act('millMap',0,'返回地图',S.timber?'收木材 '+S.timber+' 根 ›':'查看堆场 ›',false,false,'bt')
+ }else html+='<p>工人会在专用林地采伐，岛上的树仍可手动砍伐。'+(S.logistics?'物流办公室负责自动入库。':'木材备好后，点地图上的木堆收取。')+'</p>'
+ if(plan){
+ html+='<div class="plan"><b>'+(level?'升级为':'建造')+plan.name+'</b><p>每 '+plan.seconds+' 秒备好 4 根木材，堆场可存 '+plan.capacity+' 根。</p>'+line('木材　'+S.wood+' / '+plan.wood,plan.cash?'资金　'+money(S.cash)+' / '+money(plan.cash):'')+'</div>'
+ html+=act('buildMill',0,level?'升级伐木场':'建造伐木场',canBuildMill()?'立即动工 ›':S.wood<plan.wood?'还差 '+(plan.wood-S.wood)+' 根木材':'还差 '+money(plan.cash-S.cash),false,!canBuildMill(),'bt primary')
+ }else html+='<p>★ 伐木场已满级</p>'
+ html+=forestLink()
+ if(level&&!S.logistics)html+=act('depot',0,'物流办公室','开启自动收运 ›',false,false,'bt')
+ return html+'<p>点岛上的树可额外获得 4 根木材，36 秒后再生。</p>'
+}
+function millReward(){
+ visitMill();clearTimeout(toastTime);$('toast').style.opacity=0
+ const level=millLevels[S.mill],toast=$('prize')
+ celebrate(millX,1.12,millZ,2.6,[S.mill===1?yard:S.mill===2?sawShed:millTower])
+ toast.innerHTML='<small>✦　巴伊亚　·　林业　✦</small><b>'+level.name+'落成</b><span>每 '+level.seconds+' 秒备好 4 根木材</span>'
+ toast.hidden=false;toast.getAnimations().forEach(a=>{a.cancel();a.play()})
+ clearTimeout(prizeTimeout);prizeTimeout=setTimeout(()=>toast.hidden=true,3000)
+}
+const millPin=$('millPin')
+millPin.onclick=e=>{
+ e.stopPropagation()
+ if(!onIslandMap()||!built(2))return
+ if(!S.mill){visitMill();return}
+ if(!S.timber||S.logistics)return
+ const count=storeTimber()
+ save();celebrate(millX,1.18,millZ,1.44)
+ announce('木材 +'+count+'　·　库存 '+S.wood)
+ hud();pinPositions()
+}
+function millPosition(pin,occupied,top,bottom){
+ const pickup=S.mill&&!S.logistics&&S.timber>0
+ millPin.hidden=!built(2)||!!S.mill&&!pickup
+ if(millPin.hidden)return
+ const label=pickup?'收木材 '+S.timber+' 根':'＋ 伐木场'
+ if(millPin.textContent!==label)millPin.textContent=label
+ millPin.classList.toggle('ready',!!pickup||canBuildMill())
+ let [x,y]=pin(millPin,V(millX,2.8,millZ))
+ if(mode!=='home'&&millPin.hidden)return
+ x=clamp(x,62,innerWidth-62)
+ y=clamp(y,top,bottom)
+ // On narrow phones, stack the collection pins without covering the plantation.
+ for(let shift of [0,55,-55,110,-110,165,-165]){
+ const v=y+shift
+ if(v<top||v>bottom||occupied.some(([u,b])=>abs(u-x)<119&&abs(v-b)<51))continue
+ millPin.style.left=x+'px';millPin.style.top=v+'px';millPin.hidden=false
+ occupied.push([x,v]);return
+ }
+ millPin.hidden=true
+}
+
 function panelContent(i){
  const route=routes[S.dest],next=routes[S.market],p=products[S.recipe],level=S.level[i]
- let html='<div class="title">'+icon(i===6?'boat':illustrations[i]||'wood')+'<div><small>'+['BAHIA · ESTATE','CHOCOLATERIE','PORTO · BAHIA','TRADE ROUTES','COCOA EMPIRE','TIMBER','BAHIA · EXPRESS'][i]+'</small><strong>'+['巴伊亚庄园','巧克力工厂','巴伊亚港','世界航线','帝国商会','岛上林地','物流办公室'][i]+'</strong></div><button class="sheetGrip" title="展开或收起" data-action="sheet">'+icon('up')+'</button><button class="x" title="关闭" data-action="close">'+icon('close')+'</button></div>'
- if(i===5)return html+forestPanel()
+ let html='<div class="title">'+icon(i===6?'boat':illustrations[i]||'wood')+'<div><small>'+['BAHIA · ESTATE','CHOCOLATERIE','PORTO · BAHIA','TRADE ROUTES','COCOA EMPIRE','TIMBER','BAHIA · EXPRESS'][i]+'</small><strong>'+['巴伊亚庄园','巧克力工厂','巴伊亚港','世界航线','帝国商会',built(2)?'河口伐木场':'岛上林地','物流办公室'][i]+'</strong></div><button class="sheetGrip" title="展开或收起" data-action="sheet">'+icon('up')+'</button><button class="x" title="关闭" data-action="close">'+icon('close')+'</button></div>'
+ if(i===5)return html+millPanel()
  if(i===6)return html+depotPanel()
  if(i<3){
  let {n,wood,cash}=buildPrice(i),ready=canBuild(i)
@@ -6481,6 +6677,7 @@ function panelContent(i){
  if(i===1)html+=stats([S.beans,'原豆 / 袋'],[sum(S.choc),'待取 / 箱'],[machines(),'生产线'])+'<p>每 12 秒生产一次，每条线用 '+p.use+' 袋原豆做 '+p.out+' 箱。下次生产还需 <em data-live="rail"></em>。</p>'
  if(i===2)html+=stats([(S.raw||sum(S.cargo))+' / '+capacity(),S.raw?'在船 / 袋':'在船 / 箱'],[S.quayBeans,'待运 / 袋'],[sum(S.quay),'待运 / 箱'])+line('本船估值',money(quote(S.dest)))+'<p>'+(!S.raw&&!sum(S.cargo)?'船在等货。送到码头后自动装船。':'商船往返'+route.name+'，<em data-live="boat"></em>后按市价结算。')+'</p>'
  html+=logisticsLink()
+ if(i===2)html+=millLink()
  }
  if(built(i)&&!built(1)){
  const q=nextSite()
@@ -6502,12 +6699,12 @@ function panelContent(i){
  }
  if(i===3&&!built(1))return html+'<p>建好种植园和港口后，可以向里斯本出口原豆。工厂落成后，可开通其他航线。</p>'+act('site',nextSite(),'前往建造'+names[nextSite()],'›',false,false,'bt primary')
  if(i===3)html+=(mode==='globe'?'':chart())+'<p>从巴伊亚出发，按当前配方「'+p.name+'」报价。开通费只付一次，切换航线在下次装船时生效。</p>'+routes.map((q,j)=>act('route',j,line(q.name+' · '+q.days+' 秒',!S.ports[j]?'开通 '+money(q.cost):j===S.market?'下趟已选 ✓':'选择航线'),'<small>'+money(price(j,S.recipe))+' / 箱　'+q.note+'</small>',j===S.market,!S.ports[j]&&S.cash<q.cost)).join('')
- if(i===4)html+=(built(2)?act('depot',0,'物流办公室',S.logistics?'已建成 ›':'前往建设 ›',false,false,'bt'):'')+'<h4>'+islandName()+' · 建设 '+progressCount()+' / 12</h4>'+[0,2,1].map(j=>act('site',j,names[j],'<b>'+ (built(j)?titles[j][S.level[j]]+'　Lv.'+(S.level[j]+1):'待开发')+' ›</b>',false,false,'bt')).join('')+(hasOld?act('slot',0,slot==='legacy'?'返回新岛存档':'切换到原版存档','⇄',false,false,'bt'):'')+stats([money(S.income),'累计营收'],[S.sold,'出口 / 箱'],[S.ports.filter(Boolean).length+' / 3','海外市场'])+'<h4>'+(S.won?'帝国目标已达成':'帝国目标')+'</h4><p>开通全部航线，累计出口 350 箱巧克力，并完成 6 次升级（已完成 '+upgradeCount()+' 次）。</p><h4>商会日志</h4>'+(S.logs.slice(0,4).map(([t,m])=>'<div class="log">第 '+(1+floor((t+90)/288))+' 天　'+m+'</div>').join('')||'<p>登岛后，点击金色木材标记即可砍树。</p>')+'<h4>操作指南</h4><p>单指转动岛屿，双指缩放或平移。轻点底栏进入场景，上拉面板标题展开，下滑收起。点倍速切换速度，点右下角的更多按钮进入电影模式。电脑可按 H 回全景、F 观赏、空格暂停。</p><p>'+(storageOK?'进度自动保存在此浏览器，离线最多结算 8 小时。暂停时离线经营也会停止。':'此浏览器禁用了本地存储，进度无法保存。')+'</p>'
+ if(i===4)html+=(built(2)?millLink()+act('depot',0,'物流办公室',S.logistics?'已建成 ›':'前往建设 ›',false,false,'bt'):'')+'<h4>'+islandName()+' · 建设 '+progressCount()+' / 12</h4>'+[0,2,1].map(j=>act('site',j,names[j],'<b>'+ (built(j)?titles[j][S.level[j]]+'　Lv.'+(S.level[j]+1):'待开发')+' ›</b>',false,false,'bt')).join('')+(hasOld?act('slot',0,slot==='legacy'?'返回新岛存档':'切换到原版存档','⇄',false,false,'bt'):'')+stats([money(S.income),'累计营收'],[S.sold,'出口 / 箱'],[S.ports.filter(Boolean).length+' / 3','海外市场'])+'<h4>'+(S.won?'帝国目标已达成':'帝国目标')+'</h4><p>开通全部航线，累计出口 350 箱巧克力，并完成 6 次升级（已完成 '+upgradeCount()+' 次）。</p><h4>商会日志</h4>'+(S.logs.slice(0,4).map(([t,m])=>'<div class="log">第 '+(1+floor((t+90)/288))+' 天　'+m+'</div>').join('')||'<p>登岛后，点击金色木材标记即可砍树。</p>')+'<h4>操作指南</h4><p>单指转动岛屿，双指缩放或平移。轻点底栏进入场景，上拉面板标题展开，下滑收起。点倍速切换速度，点右下角的更多按钮进入电影模式。电脑可按 H 回全景、F 观赏、空格暂停。</p><p>'+(storageOK?'进度自动保存在此浏览器，离线最多结算 8 小时。暂停时离线经营也会停止。':'此浏览器禁用了本地存储，进度无法保存。')+'</p>'
  return html
 }
 function hud(){
  if(events.length){if($('prize').hidden)announce(events.pop());events.length=0}
- let state=[locationId,mode,S.logistics,S.farm,S.quayBeans,sum(S.quay),carried(),sum(S.choc),S.time,S.speed,panelView,S.level.join(),S.wood,S.recipe,S.market,S.cash].join('/')
+ let state=[locationId,mode,S.logistics,S.mill,S.timber,S.farm,S.quayBeans,sum(S.quay),carried(),sum(S.choc),S.time,S.speed,panelView,S.level.join(),S.wood,S.recipe,S.market,S.cash].join('/')
  if(state===oldState)return
  oldState=state
  ;[money(S.cash),rawTotal().toLocaleString(),boxTotal().toLocaleString(),S.wood.toLocaleString()].forEach((v,i)=>{
@@ -6527,7 +6724,7 @@ function hud(){
  $('gesture').hidden=mode!=='home'||panelView!==null||S.wood>0||built(0)||S.time>19
  $('sceneBar').hidden=locationId<0
  $('ports').hidden=mode!=='globe'
- if(locationId>=0)$('manage').textContent=['庄园经营','配方与生产','船运管理','全球航线','商会日志','','物流办公室'][locationId]+'  ›'
+ if(locationId>=0)$('manage').textContent=['庄园经营','配方与生产','船运管理','全球航线','商会日志','伐木场','物流办公室'][locationId]+'  ›'
  document.querySelectorAll('nav button').forEach((b,i)=>{
  b.classList.toggle('chosen',i===locationId);b.setAttribute('aria-pressed',String(i===locationId))
  })
@@ -6543,9 +6740,10 @@ function hud(){
  if(a.tagName==='BUTTON'){a.disabled=b.disabled;a.className=b.className
  for(const name of ['action','n'])if(b.dataset[name]!==undefined&&a.dataset[name]!==b.dataset[name])a.dataset[name]=b.dataset[name]}
  for(let i=0;i<a.childNodes.length;i++)sync(a.childNodes[i],b.childNodes[i])}
- let version=panelView+'/'+mode+'/'+S.logistics+'/'+S.level.join()+'/'+(S.wood>=buildPrice(panelView<3?panelView:0).wood)
+ let version=panelView+'/'+mode+'/'+S.logistics+'/'+S.mill+'/'+S.level.join()+'/'+(S.wood>=buildPrice(panelView<3?panelView:0).wood)
  if(box.dataset.view!==version){box.innerHTML=next.innerHTML;box.dataset.view=version}else sync(box,next)
  box.querySelectorAll('[data-live]').forEach(b=>b.textContent=(b.dataset.live==='boat'?trip()-S.age:12-S.time%12)+' 秒')
+ if(panelView===5&&S.mill)box.querySelector('.track i').style.width=(S.timber>=millLevels[S.mill].capacity?100:100*S.millTime/millLevels[S.mill].seconds)+'%'
  }
  updatePanelScroll()
 }
@@ -6556,6 +6754,9 @@ $('ui').addEventListener('click',e=>{
  if(b.id!=='moreTools')setTools(false)
  if(b.parentNode===$('nav'))visit(+d.open)
  else if(b.id==='manage')openPanel(locationId)
+ else if(d.action==='mill'||(d.open==='5'&&built(2)))visitMill()
+ else if(d.action==='buildMill'){if(buildMill())millReward()}
+ else if(d.action==='millMap'){focus('home');closePanel()}
  else if(d.open!=null)openPanel(+d.open,b.parentNode!==$('ports'))
  else if(b.id==='cycleSpeed')setSpeed(S.speed?({1:3,3:10,10:1})[S.speed]:lastPace)
  else if(b.id==='moreTools')setTools(!$('tools').classList.contains('expanded'))
@@ -6612,7 +6813,7 @@ function render(now){
  animateLife(artTime,dt,(S.age+part)/trip());refreshBuildings()
  updateCamera(dt,now/1000);lightWorld(artTime);hud()
  // Paused scenes should not keep drawing identical frames.
- let stamp=S.speed||burst||logs.some(m=>m.fell)||mode==='film'?'':[mode,panelView,locationId,cam.aspect,innerWidth,innerHeight,S.time,S.recipe,S.beans,S.cash,S.wood,S.market,S.logistics,carried(),$('panel').offsetHeight,mapYaw,mapTilt,mapZoom,lv,look.x,look.y,look.z,yaw,tilt,distance].map(n=>typeof n==='number'?n.toFixed(4):n).join('/')
+ let stamp=S.speed||burst||logs.some(m=>m.fell)||mode==='film'?'':[mode,panelView,locationId,cam.aspect,innerWidth,innerHeight,S.time,S.recipe,S.beans,S.cash,S.wood,S.market,S.logistics,S.mill,S.timber,carried(),$('panel').offsetHeight,mapYaw,mapTilt,mapZoom,lv,look.x,look.y,look.z,yaw,tilt,distance].map(n=>typeof n==='number'?n.toFixed(4):n).join('/')
  if(stamp&&stamp===stillKey&&!renderer.shadowMap.needsUpdate)return
  stillKey=stamp
  dock(artTime)
@@ -6637,9 +6838,6 @@ if(!storageOK)announce('无法访问本地存储，本次进度无法保存')
 function forestLink(){
  let wait=Math.max(0,Math.min(...S.forest)-S.time)
  return act('forest',0,'前往岛屿地图',wait?wait+' 秒后再生':'寻找树木 ›',false,false,'bt')
-}
-function forestPanel(){
- return stats([S.wood,'木材库存'],[S.forest.filter(t=>t<=S.time).length,'可伐树木'])+'<p>在岛屿地图上点击可伐的树木或金色木材标记。每棵树提供 4 根木材，36 秒后再生。</p>'+forestLink()+act('site',nextSite()??0,'前往'+names[nextSite()??0],'›',false,false,'bt primary')
 }
 const treePins=logs.map((m,i)=>{
  let el=document.createElement('button')
@@ -6672,6 +6870,7 @@ function pinPositions(){
  lot.hidden=next===undefined
  if(next!==undefined)pos.push(pin(lot,V(...[[-10.38,3.99,0],[1.23,4.25,0],[8.81,2.72,6.26]][next])))
  freightPositions(pin,pos)
+ millPosition(pin,pos,pinTop,pinBottom)
  const actions=pos.length
  let count=0
  const needed=Math.max(woodTarget,next===undefined?Math.max(...S.level.map((_,i)=>buildPrice(i).wood||0)):buildPrice(next).wood)
@@ -6680,7 +6879,7 @@ function pinPositions(){
  el.hidden=true
  if(S.forest[i]>S.time||count>=3||S.wood>=needed)continue
  let [x,y]=pin(el,V(m.x,m.y+m.tree.scale.y*2.35,m.z))
- if(pos.some(([u,v],k)=>phone()||lowScreen()?abs(v-y)<52&&abs(u-x)<(k<actions?87:49):hypot(u-x,v-y)<(next!==undefined&&k===0?110:56)))el.hidden=true
+ if(pos.some(([u,v],k)=>abs(v-y)<52&&abs(u-x)<(k<actions?91:49)))el.hidden=true
  if(!el.hidden){count++;pos.push([x,y])}
  }
 }
