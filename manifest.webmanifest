@@ -1,0 +1,16 @@
+{
+  "name": "可可帝国 · Cocoa Empire",
+  "short_name": "可可帝国",
+  "lang": "zh-CN",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#132e2e",
+  "theme_color": "#132e2e",
+  "icons": [
+    {"src": "./icon-192.png", "type": "image/png", "sizes": "192x192"},
+    {"src": "./icon-512.png", "type": "image/png", "sizes": "512x512", "purpose":"any maskable"}
+  ]
+}
