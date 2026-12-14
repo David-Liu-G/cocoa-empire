@@ -339,6 +339,21 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #panel .bt.on{background:#11655a7d;border-color:#f1c376;color:#ffe7aa}
 #panel .bt[data-action=fleet]{border-color:#eec982;background:#19584f80}
 @media(max-width:360px){#panel .title strong{font-size:16px}}
+#panel .fair{background:linear-gradient(122deg,#123e38,#19584d 54%,#19332f);border-color:#b9da9c86}
+#panel .fair strong{display:block;font:700 20px/1.45 "Songti SC",serif;color:#fff0bf;margin:7px 0}
+#panel .fair .track{margin:10px 0 5px}
+#panel .fair .row span{color:#fff0d9}
+#panel .rankLine,#panel .techNode{margin:10px 0}
+#panel .rankLine .row,#panel .techNode .row{margin:0}
+#panel .rankLine small,#panel .techNode small{display:block;font-size:12px;line-height:1.5;color:#e0c8ad;margin-top:3px}
+#panel .rankLine .track{height:6px;margin:4px 0;background:#ffffff12}
+#panel .rankLine .track i{background:#dca55d}
+#panel .eraBand{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:8px;border-bottom:1px solid #d1b88644;padding:4px 0 9px;color:#edc586;font-size:13px}
+#panel .eraBand b{font:700 19px "Songti SC",serif}
+#panel .stamps{display:grid;grid-template-columns:1.9fr repeat(3,1fr);align-items:center;gap:1px;font-size:12px;color:#ffdfad}
+#panel .stamps>*{display:grid;place-items:center;min-height:35px;background:#ffffff09}
+#panel .stamps b{color:#ffcf6d;background:#e6b86315}
+#panel .stamps b:nth-child(n+5){background:#286158;color:#ffe397;font-size:20px}
 </style><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="icon" href="./icon-192.png"></head><body>
 <div id="error" hidden>请用支持 WebGL 2 的浏览器打开，并启用硬件加速。</div>
 <canvas id="stage"></canvas>
@@ -4329,7 +4344,7 @@ function developEstate(i){
  if(!canEstate(i))return false
  S.cash-=estateCost(i)
  const e=S.estates[i],c=colonies[i]
- e.level++;checkWin();note(c.place+c.name+' Lv.'+e.level+' · 每批 '+(2*e.level)+' 袋')
+ e.level++;checkWin();note(c.place+c.name+' Lv.'+e.level+' · 每批 '+(outputAbroad(e.level))+' 袋')
  save();return true
 }
 function canOrder(order){
@@ -4357,13 +4372,13 @@ function startVoyage(i){
  const j=(S.recipe+k)%products.length,n=Math.min(hold-units,S.quay[j])
  S.quay[j]-=n;boxes[j]+=n;units+=n;paid+=prices[j]*n
  }
- ship.voyage={order,age:0,total:routes[order].days,boxes,units,paid}
+ ship.voyage={order,age:0,total:sailingTime(order),boxes,units,paid}
  }
 }
 function fleetTick(){
  for(let i=0;i<colonies.length;i++){
  const e=S.estates[i],c=colonies[i]
- if(e.level&&++e.elapsed>=c.seconds){e.elapsed=0;e.stock+=2*e.level}
+ if(e.level&&++e.elapsed>=c.seconds){e.elapsed=0;e.stock+=outputAbroad(e.level)}
  }
  for(let i=0;i<S.fleet.length;i++){
  const ship=S.fleet[i],v=ship.voyage
@@ -4378,7 +4393,7 @@ function fleetTick(){
  S.estates[v.order-3].pier+=v.units
  note(hulls[i].name+'运回 '+v.units+' 袋'+colonies[v.order-3].fruit,true)
  }else{
- S.cash+=v.paid;S.income+=v.paid;recordDelivery(v.order,v.boxes);ship.earnings+=v.paid
+ S.cash+=v.paid;S.income+=v.paid;recordDelivery(v.order,v.boxes,v.paid);ship.earnings+=v.paid
  note(hulls[i].name+' · '+orderName(v.order)+'售出 '+v.units+' 箱，到账 '+money(v.paid),true)
  }
  ship.voyage=null;ship.trips++;checkWin()
@@ -4438,7 +4453,136 @@ const nextLook=[
  ['种下可可树，搭起晒豆架','建起红瓦庄园，扩大可可林','增加梯田和会转动的风车','扩建双塔庄园与花园'],
  ['建起作坊，送入原豆即可加工','增建蒸汽厂房，已有物流办公室时启用铁路','增建双翼厂房与第二根烟囱','建成金顶钟楼和精制车间'],
  ['架起栈桥，小帆船出口原豆','增建吊机和商铺，派出大帆船','海岬升起灯塔，港区亮灯','建造海关大楼与沿海街区']]
-function fresh(){return {v:2,stamp:Date.now(),time:0,speed:1,cash:0,wood:0,fleet:newFleet(),estates:newEstates(),nextHull:0,homes:0,roads:0,people:0,civic:0,rents:0,rentTime:0,settle:0,nextBox:0,loading:0,contract:null,voyageSecs:0,plots:newPlots(),mill:0,millTime:0,timber:0,logistics:0,dispatch:0,handBeans:0,handBoxes:emptyBoxes(),quayBeans:0,quay:emptyBoxes(),cartBoxes:emptyBoxes(),forest:Array(14).fill(0),beans:0,farm:0,rail:0,choc:emptyBoxes(),cargo:emptyBoxes(),raw:0,level:[-1,-1,-1],recipe:0,market:0,dest:0,age:0,ports:[false,false,false],income:0,sold:0,chapter:0,marketSales:routes.map(()=>0),productSales:emptyBoxes(),legacyWin:false,legacySales:0,logs:[],won:false}}
+// Trade book. All deadlines use simulated seconds. A seeded sequence survives save/reload.
+const competitors=[
+ {name:'皇冠可可',style:'精品礼盒',goods:[2,5,6],volume:13,premium:1.24},
+ {name:'大西洋航运',style:'远洋贸易',goods:[4,5,7],volume:17,premium:1},
+ {name:'北境工坊',style:'黑巧专营',goods:[1,4,7],volume:16,premium:1.09},
+ {name:'金穗食品',style:'薄利多销',goods:[0,1,3],volume:32,premium:.89},
+ {name:'琥珀商社',style:'追逐热销',goods:[0,2,3,6,7],volume:15,premium:1.06}
+]
+const ages=['开拓时代','蒸汽时代','工业时代','电气时代','现代时代','全球时代']
+const inventions=[
+ ['温室育苗','滴灌管网','电动灌溉','精准施肥','智慧农场'],
+ ['蒸汽研磨','流水生产','自动调温','机械封装','智能工厂'],
+ ['蒸汽推进','冷藏货舱','无线调度','集装航运','卫星导航']
+]
+const researchFees=[1250,24000,225000,2400000,18500000],researchSales=[100,1500,9000,55000,320000]
+const eraLevel=()=>Math.max(...S.tech)
+const outputAbroad=level=>level?2*level+S.tech[0]:0
+const sailingTime=i=>Math.round(routes[i].days*(1-.06*S.tech[2]))
+const stampCount=()=>S.exchange.stamps.toString(2).split('1').length-1
+const researchCost=n=>Math.round(researchFees[n]*(100-stampCount())/100)
+const worldLaureate=()=>S.chapter===chapters.length&&sum(S.tech)===15&&stampCount()===24&&S.exchange.longest>=30
+function researchLock(i){
+ const n=S.tech[i]
+ if(n===5)return '已完成'
+ if(!built(1))return '先建巧克力工厂'
+ if(n&&S.tech.filter(rank=>rank>=n).length<2)return '需两条路线达到 '+n+' 级'
+ if(S.sold<researchSales[n])return '还需出口 '+(researchSales[n]-S.sold).toLocaleString()+' 箱'
+ if(S.cash<researchCost(n))return '还差 '+money(researchCost(n)-S.cash)
+ return ''
+}
+function research(i,level){
+ if(!Number.isInteger(i)||i<0||i>2||S.tech[i]!==level||researchLock(i))return false
+ S.cash-=researchCost(level);S.tech[i]++
+ note(ages[eraLevel()]+' · '+inventions[i][level]+' 研发成功',true);save();return true
+}
+const zeroSales=()=>[0,0,0,0,0,0]
+function newExchange(){
+ return {seed:Math.floor(Math.random()*4294967296),clock:0,pressure:Array(24).fill(0),active:null,
+ invoices:[zeroSales()],rivals:competitors.map(()=>({port:-1,product:-1,growth:0})),stamps:0,completed:0,bonus:0,best:0,lead:0,longest:0}
+}
+function pickTrade(limit){
+ const b=S.exchange
+ b.seed=(Math.imul(b.seed,1664525)+1013904223)>>>0
+ return Math.floor(b.seed/4294967296*limit)
+}
+function readyRecipe(j){
+ const p=products[j]
+ return built(1)&&missingPlot(p)<0&&(p.importId==null||S.estates[p.importId].level>0)
+}
+const fairNames=['海港美食节','春季订货会','剧院首演夜','冬日礼品季','国际博览会','咖啡馆联展']
+function newFair(){
+ const b=S.exchange,offers=[]
+ routes.forEach((r,i)=>{
+ if(S.ports[i])products.forEach((p,j)=>{if(readyRecipe(j))offers.push(i*8+j)})
+ })
+ if(!offers.length)return
+ const last=b.active,other=offers.filter(id=>!last||id!==last.port*8+last.product)
+ const unclaimed=other.filter(id=>!(b.stamps&(1<<id)))
+ const options=unclaimed.length&&pickTrade(3)!==0?unclaimed:other.length?other:offers
+ const id=options[pickTrade(options.length)],port=Math.floor(id/8),product=id%8
+ const target=[12,30,60,100,150][S.chapter]
+ b.active={port,product,title:fairNames[pickTrade(fairNames.length)],end:b.clock+900,target,done:0,reward:Math.round(target*routes[port].rates[product]*.45)}
+}
+const pressureAt=(i,j)=>S.exchange.pressure[i*8+j]
+function marketFactor(i,j){
+ const f=S.exchange.active
+ return (f&&f.port===i&&f.product===j?1.55:1)*(1-.41*(1-Math.exp(-pressureAt(i,j)/220)))
+}
+const marketQuote=(i,j)=>routes[i].rates[j]*(1+.10*Math.sin(Math.floor(S.time/60)*2.65+i*4.54+j*1.37+.37))*marketFactor(i,j)
+function ranking(){
+ const totals=zeroSales()
+ for(const row of S.exchange.invoices)row.forEach((v,i)=>totals[i]+=v)
+ const gross=sum(totals)
+ return totals.map((value,id)=>({id,value,pct:gross?100*value/gross:0})).sort((a,b)=>b.value-a.value||a.id-b.id)
+}
+// Each business selects a destination for its specialty, then invests a portion of its receipts.
+function tradeMinute(offline){
+ const b=S.exchange
+ b.pressure=b.pressure.map(q=>q*.84)
+ const row=zeroSales()
+ b.invoices.push(row)
+ if(b.invoices.length>30)b.invoices.shift()
+ competitors.forEach((firm,index)=>{
+ const r=b.rivals[index],f=b.active
+ let best=-1
+ const goods=index===4&&f?[...firm.goods,f.product]:firm.goods
+ for(const j of goods)for(let i=0;i<routes.length;i++){
+ const bid=marketQuote(i,j)*(index===1&&i===2?1.24:1)*(index===3?60/routes[i].days:1)*(.89+pickTrade(23)/100)
+ if(bid>best){best=bid;r.port=i;r.product=j}
+ }
+ const boxes=Math.round(firm.volume*(1+r.growth)*(.92+pickTrade(17)/100))
+ row[index+1]=Math.round(boxes*marketQuote(r.port,r.product)*firm.premium)
+ b.pressure[8*r.port+r.product]+=boxes*.60
+ if(!offline)r.growth=Math.min(2.4,r.growth+row[index+1]/2800000)
+ })
+ if(b.clock>=1800){
+ const board=ranking()
+ b.best=Math.max(b.best,board.find(q=>q.id===0).pct)
+ b.lead=board[0].id===0&&board[0].value>board[1].value?b.lead+1:0
+ b.longest=Math.max(b.longest,b.lead)
+ if(b.lead===30&&!b.awarded){b.awarded=true;note('全球排名 · 连续 30 分钟领跑市场')}
+ }
+}
+function exchangeTick(offline){
+ const b=S.exchange
+ b.clock++
+ if(!b.active||b.clock>=b.active.end)newFair()
+ if(b.clock%60===0)tradeMinute(offline)
+}
+function registerSale(port,manifest,revenue){
+ const b=S.exchange,f=b.active
+ b.invoices[b.invoices.length-1][0]+=revenue
+ manifest.forEach((n,j)=>b.pressure[port*8+j]+=n)
+ if(!f||f.port!==port||f.done>=f.target)return
+ f.done=Math.min(f.target,f.done+manifest[f.product])
+ if(f.done===f.target){
+ const stamp=1<<(8*port+f.product),first=!(b.stamps&stamp)
+ b.completed++;b.stamps|=stamp;b.bonus+=f.reward
+ S.cash+=f.reward;S.income+=f.reward
+ note(routes[port].name+' · '+f.title+' 交付成功，奖金 '+money(f.reward)+(first?' · 新印章，研发费再减 1%':''))
+ }
+}
+function takeOrder(end){
+ const f=S.exchange.active
+ if(!f||f.end!==end||f.done===f.target||!S.ports[f.port]||!readyRecipe(f.product))return false
+ S.recipe=f.product;S.market=f.port;S.loading=Math.min(S.loading,waitLimit())
+ note('下批生产'+products[f.product].name+' · 主船下趟驶往'+routes[f.port].name)
+ save();return true
+}
+function fresh(){return {v:2,tech:[0,0,0],exchange:newExchange(),stamp:Date.now(),time:0,speed:1,cash:0,wood:0,fleet:newFleet(),estates:newEstates(),nextHull:0,homes:0,roads:0,people:0,civic:0,rents:0,rentTime:0,settle:0,nextBox:0,loading:0,contract:null,voyageSecs:0,plots:newPlots(),mill:0,millTime:0,timber:0,logistics:0,dispatch:0,handBeans:0,handBoxes:emptyBoxes(),quayBeans:0,quay:emptyBoxes(),cartBoxes:emptyBoxes(),forest:Array(14).fill(0),beans:0,farm:0,rail:0,choc:emptyBoxes(),cargo:emptyBoxes(),raw:0,level:[-1,-1,-1],recipe:0,market:0,dest:0,age:0,ports:[false,false,false],income:0,sold:0,chapter:0,marketSales:routes.map(()=>0),productSales:emptyBoxes(),legacyWin:false,legacySales:0,logs:[],won:false}}
 let S=fresh(),storageOK=true,events=[],part=0
 function loadIsland(){
  try{
@@ -4521,13 +4665,13 @@ function harvest(index){
  S.forest[index]=S.time+36;S.wood+=4;save();return true
 }
 const rawValue=()=>6+Math.round(1.6*Math.sin(Math.floor(S.time/60)*2.1))
-const trip=()=>S.voyageSecs||(built(1)&&!S.raw?routes[S.dest].days:24)
+const trip=()=>S.voyageSecs||(built(1)&&!S.raw?sailingTime(S.dest):24)
 const upgradeCount=()=>S.level.reduce((v,n)=>v+Math.max(n,0),0)
 const money=n=>'£'+n.toLocaleString('en-US'),sum=a=>a.reduce((x,y)=>x+y,0)
 function save(){try{S.stamp=Date.now();localStorage.setItem(key,JSON.stringify(S))}catch{storageOK=false}}
 function note(msg,brief=false){S.logs.unshift([S.time,msg]);S.logs.length=Math.min(12,S.logs.length);if(!brief)events.push(msg)}
-const yieldFarm=()=>[5,8,12,17][S.level[0]],machines=()=>1+S.level[1],capacity=()=>[14,24,39,64][S.level[2]]+crew()
-const price=(i,j)=>Math.round(routes[i].rates[j]*(1+.14*Math.sin(Math.floor(S.time/60)*2.65+i*4.54+j*1.37+.37)))
+const yieldFarm=()=>[5,8,12,17][S.level[0]]+3*S.tech[0],machines=()=>1+S.level[1]+S.tech[1],capacity=()=>[14,24,39,64][S.level[2]]+crew()+8*S.tech[1]
+const price=(i,j)=>Math.round(marketQuote(i,j)*(1+.06*S.tech[2]))
 const atSea=()=>!!(S.raw||sum(S.cargo))
 // Six-price contracts from older saves have no entries for the two imported recipes.
 const booked=(i,j)=>S.dest===i&&!S.raw?(S.contract?.[j]??price(i,j)):price(i,j)
@@ -4553,8 +4697,9 @@ function requirements(goal){
  if(goal.productMin)rows.push(['各售 '+goal.productMin+' 箱的配方',S.productSales.filter(n=>n>=goal.productMin).length,products.length])
  return rows
 }
-function recordDelivery(dest,manifest){
+function recordDelivery(dest,manifest,revenue=0){
  const count=sum(manifest)
+ if(count)registerSale(dest,manifest,revenue)
  S.sold+=count;S.marketSales[dest]+=count
  manifest.forEach((qty,j)=>S.productSales[j]+=qty)
 }
@@ -4601,7 +4746,7 @@ function loadHold(preferBoxes=false){
  let j=(i+S.recipe)%products.length,n=Math.min(S.quay[j],capacity()-sum(S.cargo));S.cargo[j]=n;S.quay[j]-=n}
  }
  S.loading=0
- S.voyageSecs=S.raw?24:routes[S.dest].days
+ S.voyageSecs=S.raw?24:sailingTime(S.dest)
  S.contract=S.raw?[rawValue()]:products.map((_,j)=>price(S.dest,j))
 }
 function handMove(action){
@@ -4670,9 +4815,10 @@ function buildDepot(){
  }
  note(next.name+'落成 · 每 '+next.seconds+' 秒自动收运',true);save();return true
 }
-function tick(){
+function tick(offline=false){
  const t=++S.time
  if(!built(0))return
+ if(built(1))exchangeTick(offline)
  townTick()
  workMill()
  harvestPlots()
@@ -4689,16 +4835,16 @@ function tick(){
  let preferBoxes=false
  if(atSea()&&++S.age>=trip()){
  let boxes=sum(S.cargo),paid=quote(S.dest)
- S.cash+=paid;S.income+=paid;recordDelivery(S.dest,S.cargo)
+ S.cash+=paid;S.income+=paid;recordDelivery(S.dest,S.cargo,paid)
  note(routes[S.dest].name+' · 售出 '+(S.raw?S.raw+' 袋原豆':boxes+' 箱巧克力')+'，到账 '+money(paid))
  S.age=0;S.raw=0;S.cargo=emptyBoxes();S.voyageSecs=0;S.contract=null;preferBoxes=!boxes;checkWin()
  }
  dispatchFleet(preferBoxes)
 }
-function advance(seconds,rate=S.speed){
+function advance(seconds,rate=S.speed,offline=false){
  part+=seconds*rate
  let count=Math.floor(part);part-=count
- for(let i=0;i<count;i++)tick()
+ for(let i=0;i<count;i++)tick(offline)
 }
 function buy(type,i){
  if(type==='up'){
@@ -4706,6 +4852,7 @@ function buy(type,i){
  let {wood,cash,n}=buildPrice(i)
  S.cash-=cash;S.wood-=wood;S.level[i]=n
  if(i===2&&n===0)S.ports[0]=true
+ if(i===1&&n===0)newFair()
  note(titles[i][n]+'落成 · '+islandName(),true)
  }else if(type==='route'){
  if(!built(1)||!routes[i])return false
@@ -4720,7 +4867,8 @@ function buy(type,i){
 }
 function catchUp(){
  let elapsed=Math.min(28800,Math.max(0,(Date.now()-S.stamp)/1000)),cash=S.cash
- advance(elapsed,S.speed?1:0);events=[];checkWin()
+ if(built(1)&&!S.exchange.active)newFair()
+ advance(elapsed,S.speed?1:0,true);events=[];checkWin()
  if(elapsed>20&&S.speed)events.push('离线 1× · 收入 '+money(S.cash-cash)+'，已结算 '+Math.floor(elapsed)+' 秒')
  save()
 }
@@ -6527,15 +6675,124 @@ const refreshBay=buildBay()
 
 const lights=new T.MeshBasicMaterial({vertexColors:true,transparent:true})
 batch(litParts,false,lights)
+// The academy occupies the sheltered water east of the port, inside the shipping lane.
+const labX=20.15,labZ=-2.65,campus=ages.map(()=>group(scene,labX,0,labZ))
+const crown=group(campus[5],0,6.29,-.41)
+function academy(){
+ const previousSeed=seed;seed=4198
+ const stone=0xffe4b4,jade=0x197977,deep=0x174055,trim=0xffbe51,slate=0x254354,glass=0x419aa7,brick=0xb45833
+ let lamps=[]
+ const frame=(i,x,y,z,w,h,d,c=stone)=>box(campus[i],c,x,y,z,w,h,d)
+ const lantern=(i,x,y,z,w,h,d)=>lamps.push([i,x,y,z,w,h,d])
+ function pavilion(i,x,z,w,d,y,floors,wall,roof){
+ const g=campus[i],h=floors*.85
+ frame(i,x,y+h/2,z,w,h,d,wall)
+ for(let floor=0;floor<floors;floor++){
+ const a=y+.85*floor
+ frame(i,x,a+.06,z,w+.13,.13,d+.12)
+ for(let side of [-1,1]){
+ for(let n=0;n<4;n++){
+ const u=x+(n-1.5)*w*.238,v=z+side*d*.506
+ frame(i,u,a+.45,v,w*.167,.48,.048,deep)
+ frame(i,u,a+.45,v,w*.125,.386,.062,glass)
+ frame(i,u,a+.45,v,.026,.42,.071,trim)
+ frame(i,u,a+.21,v,w*.195,.049,.112,stone)
+ if((floor+n)%3!==1)lantern(i,u,a+.45,v,w*.127,.377,.069)
+ }
+ for(let n=-1;n<=1;n++){
+ frame(i,x+side*w*.499,a+.45,z+n*d*.31,.056,.466,.21*d,deep)
+ frame(i,x+side*w*.499,a+.45,z+n*d*.31,.069,.391,.156*d,glass)
+ }
+ }
+ }
+ frame(i,x,y+h,z,w+.18,.14,d+.2,trim)
+ for(let j=0;j<5;j++)frame(i,x,y+h+.1+j*.084,z,w+.29-j*w*.135,.105,d+.28-j*d*.205,roof)
+ frame(i,x,y+h+.523,z,w*.46,.057,.124,trim)
+ }
+ // Stepped seawall, gangway, landing and a glazed conservatory.
+ const dock=campus[0]
+ frame(0,0,.15,0,6.6,.86,5.18,slate)
+ frame(0,0,.48,0,6.69,.17,5.27,stone)
+ frame(0,0,.59,0,6.51,.09,5.15,0xb78659)
+ for(let k=-10;k<=10;k++)frame(0,0,.648,k*.238,6.54,.032,.221,k%3?0xdca76c:0xe9b980)
+ frame(0,-5.25,.55,0,4.1,.22,1.1,brick)
+ for(let side of [-1,1]){
+ for(let k=0;k<11;k++)cyl(dock,deep,-3.26-.41*k,.86,.49*side,.043,.72)
+ frame(0,-5.28,1.18,.49*side,4.19,.045,.048,trim)
+ for(let k=-4;k<=4;k++){
+ const x=k*.784,z=side*2.47
+ cyl(dock,slate,x,.54,z,.086,1.07)
+ cyl(dock,trim,x,1.089,z,.092,.091)
+ }
+ for(let j=0;j<2;j++)frame(0,0,1.04-.175*j,side*2.47,6.24,.037,.052,trim)
+ for(let k=0;k<3;k++){
+ const x=side*(2.75-.47*k)
+ cyl(dock,brick,x,.806,1.88,.13,.28,.18)
+ for(let da=-1;da<2;da++)ball(dock,da===0?0x3f916a:0x76a53d,x+da*.115,1.1,1.88,.133,.21,.13)
+ ball(dock,k%2?0xff582f:0xffd23f,x,1.29,1.88,.082)
+ }
+ }
+ pavilion(0,0,-.41,3.1,2.24,.68,1,stone,jade)
+ for(let s of [-1,1])cyl(dock,stone,s*.56,1.14,1.21,.082,.96)
+ frame(0,0,1.69,1.11,1.57,.13,.92,deep)
+ frame(0,0,1.79,1.11,1.61,.068,.96,trim)
+ frame(0,0,1.11,.744,.67,.84,.078,0x833d28)
+ for(let j=0;j<4;j++)frame(0,0,.68+j*.046,1.96-j*.195,1.51-j*.082,.083,.27)
+ // Boilers, archive wing, central tower, glazed side towers, celestial globe.
+ pavilion(1,-2.15,-.41,1.45,2.08,.69,2,brick,deep)
+ for(let k=0;k<2;k++){
+ const y=3.27+k*.36
+ cyl(campus[1],brick,-2.48+k*.61,y-.64,-.96,.166,1.43,.126)
+ for(let a of [-.42,-.16,.067])cyl(campus[1],stone,-2.48+k*.61,y+a,-.96,.162,.121)
+ }
+ pavilion(2,2.15,-.41,1.48,2.08,.69,2,0xe69251,deep)
+ pavilion(2,0,-.41,2.91,2.14,1.61,1,brick,jade)
+ pavilion(3,0,-.41,1.87,1.9,2.49,2,stone,jade)
+ const dial=group(campus[3],0,3.59,.64)
+ for(const [r,z,c] of [[.51,0,deep],[.46,.04,trim],[.408,.073,stone]])cyl(dial,c,0,0,z,r,.08,r,28).rotation.x=pi/2
+ for(let j=0;j<12;j++)box(dial,deep,sin(j*pi/6)*.345,cos(j*pi/6)*.345,.121,.03,.068,.025,0,-j*pi/6)
+ for(let a of [-.94,1.05])beam(dial,deep,V(0,0,.134),V(sin(a)*.269,cos(a)*.269,.134),.024)
+ ball(dial,brick,0,0,.163,.051)
+ for(const side of [-1,1]){
+ const x=side*2.169
+ pavilion(4,x,-.41,1.29,1.88,2.42,3,deep,jade)
+ for(let j=-1;j<2;j++)frame(4,x+j*.54,3.83,.585,.073,2.92,.131,trim)
+ cyl(campus[4],trim,x,5.63,-.41,.082,.825,.008)
+ }
+ for(let k=0;k<4;k++)cyl(campus[5],k%2?jade:trim,0,4.53+k*.195,-.41,.9-k*.145,.21,.78-k*.134,24)
+ ball(crown,deep,0,0,0,.858,.858,.858,1)
+ for(let k=0;k<4;k++){
+ const ring=group(crown);ring.rotation.y=k*pi/4
+ for(let j=0;j<24;j++){
+ const p=a=>V(.88*cos(a),.88*sin(a),0)
+ beam(ring,trim,p(j*pi/12),p((j+1)*pi/12),.019)
+ }
+ }
+ for(let k=-1;k<=1;k++)cyl(crown,trim,0,k*.424,0,k?.782:.899,.037,k?.782:.899,28)
+ cyl(crown,trim,0,0,0,.05,2.26)
+ ball(crown,trim,0,1.135,0,.101)
+ for(let i=0;i<campus.length;i++){
+ const g=campus[i]
+ if(i===5)g.remove(crown)
+ batch(g)
+ const glow=group(g)
+ for(const [owner,...v] of lamps)if(owner===i)box(glow,0xffd978,...v)
+ batch(glow,false,lights)
+ }
+ batch(crown);campus[5].add(crown)
+ seed=previousSeed
+}
+academy()
 let lv=''
 function refreshBuildings(){
- const state=[S.homes,S.roads,S.civic,...S.level].join('/')+'/'+S.logistics+'/'+S.mill+'/'+S.plots.map(q=>q.level).join('/')
+ const state=[S.tech,S.homes,S.roads,S.civic,...S.level].join('/')+'/'+S.logistics+'/'+S.mill+'/'+S.plots.map(q=>q.level).join('/')
  updateGardens()
  updateYard()
  updateDepot()
  updateForest()
  updateConstruction()
  if(lv!==state){
+ campus.forEach((g,i)=>g.visible=built(1)&&eraLevel()>=i)
  for(let {i,n,until,land,litParts,railway} of phases){
  land.visible=litParts.visible=(!railway||trainReady())&&S.level[i]>=n&&S.level[i]<until
  }
@@ -6581,12 +6838,13 @@ function lightWorld(t){
  for(let p of phases)if(p.litParts.children.length)p.litParts.children[0].material.opacity=1-smooth(.24,.9,day)
  lights.opacity=1-smooth(.24,.9,day);litParts.visible=lights.opacity>.02
  refreshBay()
+ crown.rotation.y=t*.32
  streetLamps.forEach(l=>l.visible=S.roads===3&&day<.9)
  glowMat.opacity=lights.opacity*(.69+sin(t*2)*.073)
 }
 const look=V(0,2.45,1),target=look.clone()
 let yaw=.105,tilt=.434,distance=48,theta=yaw,phi=tilt,radius=distance,mode='home',movieStart=0,artTime=0
-const features=[[-10.38,2.1,-.26,12.7,.43,.28],[1.44,3.04,.38,15.5,.36,.49],[8.5,1.47,7.8,15,.42,-.54],[15.35,3.69,1.55,12.3,.33,-.51],[-5.22,2.28,-5.85,12.8,.29,.15],[3.67,2.22,6.33,11.8,.35,.28],[millX,2.12,millZ,11.9,.42,.38],...crops.map((q,i)=>[q.x,1.94,q.z,15.26,.494,i?.34:-.28]),[bayX,2,bayZ,18.85,.465,.186]]
+const features=[[-10.38,2.1,-.26,12.7,.43,.28],[1.44,3.04,.38,15.5,.36,.49],[8.5,1.47,7.8,15,.42,-.54],[15.35,3.69,1.55,12.3,.33,-.51],[-5.22,2.28,-5.85,12.8,.29,.15],[3.67,2.22,6.33,11.8,.35,.28],[millX,2.12,millZ,11.9,.42,.38],...crops.map((q,i)=>[q.x,1.94,q.z,15.26,.494,i?.34:-.28]),[bayX,2,bayZ,18.85,.465,.186],[labX,3,labZ,13.5,.37,.44]]
 const phone=()=>innerWidth<=680&&innerHeight>=innerWidth
 const lowScreen=()=>innerHeight<=540&&innerWidth>innerHeight
 const intro=()=>phone()?min(182,max(60,(innerHeight<700?64:61.5)/cam.aspect)):min(118,max(46,81/cam.aspect))
@@ -6618,6 +6876,7 @@ function focus(view){
  if(view===5)locationId=6
  if(view===6)locationId=5
  if(view===9)locationId=10
+ if(view===10)locationId=14
  if(view==='estate')locationId=12
  if(view===7||view===8)locationId=view
  if(view==='globe'){mapYaw=.45;mapTilt=.235;mapZoom=1;if((atSea()?S.dest:S.market)===2)viewPort(2)}
@@ -6709,13 +6968,14 @@ canvas.onpointerup=e=>{
  if(chopAt(e.clientX,e.clientY))return
  if(mode==='globe'){if(panelView!==null)closePanel();return}
  let nearest=Infinity,hit
- for(let [x,y,z,r,id] of [...features.slice(0,built(1)?9:built(2)?7:5).map(([x,y,z],i)=>[x,y,z,i>=7?2.91:i===6?1.85:i===5?1.62:3.45,i]),...(cityOpen()?[[bayX,1.9,bayZ,3.98,9]]:[]),[...cars[0].position,1.35,'train'],[...mainBoat.position.clone().add(V(0,1,0)),2.5,'ship']]){
+ for(let [x,y,z,r,id] of [...features.slice(0,built(1)?9:built(2)?7:5).map(([x,y,z],i)=>[x,y,z,i>=7?2.91:i===6?1.85:i===5?1.62:3.45,i]),...(built(1)?[[labX,2.6,labZ,2.9,10]]:[]),...(cityOpen()?[[bayX,1.9,bayZ,3.98,9]]:[]),[...cars[0].position,1.35,'train'],[...mainBoat.position.clone().add(V(0,1,0)),2.5,'ship']]){
  let pos=V(x,y,z),dist=pos.distanceTo(cam.position),ndc=pos.project(cam),d=hypot((1+ndc.x)*innerWidth*.5-e.clientX,(1-ndc.y)*innerHeight*.5-e.clientY)
  if(ndc.z<1&&d<max(22,innerHeight*1.66*r/dist)&&d<nearest){nearest=d;hit=id}
  }
  if(hit==='ship')followHull=0
  if(hit!==undefined&&((hit==='train'&&!trainReady())||(hit==='ship'&&!built(2))))hit=undefined
- if(hit===9)visitTown()
+ if(hit===10)openLab()
+ else if(hit===9)visitTown()
  else if(hit===7||hit===8)visitPlot(hit-7)
  else if(hit===6&&built(2))visitMill()
  else if(hit===5&&built(2))goDepot()
@@ -7143,7 +7403,7 @@ function makeOffice(){
  let pages=item(world,new T.PlaneGeometry(9.78,6.7),new T.MeshBasicMaterial({map}),0,.572,0);pages.rotation.x=-pi/2
  let key=''
  return t=>{
- let now=[S.income,S.sold,S.level,S.market,S.logs[0],S.cash,S.chapter].join('|')
+ let now=[S.income,S.sold,S.level,S.market,S.logs[0],S.cash,S.chapter,S.exchange.laureate].join('|')
  if(key!==now){
  key=now
  const paper=g.createLinearGradient(0,0,1800,0)
@@ -7163,7 +7423,7 @@ function makeOffice(){
  let diary=S.logs.slice(0,5)
  if(!diary.length)diary=[[0,'抵达巴伊亚 · 采集第一批木材']]
  diary.forEach(([at,text],i)=>{letters('第 '+(floor((at+90)/288)+1)+' 天',1015,360+137*i,35,'left','#986a3a');letters(text,1015,420+i*137,44,'left','#482b20',674)})
- letters(S.chapter===chapters.length?'帝国目标已达成':'第 '+(S.chapter+1)+' 章 · '+chapters[S.chapter].name,450,1091,49,'center','#9c3922')
+ letters(worldLaureate()?'★ 环球商王':S.chapter===chapters.length?'帝国目标已达成':'第 '+(S.chapter+1)+' 章 · '+chapters[S.chapter].name,450,1091,49,'center','#9c3922')
  letters(built(2)?'下次出港 · '+routes[S.market].name:'等待港口建成',1350,1091,47,'center','#21624b')
  map.needsUpdate=true
  }
@@ -7784,7 +8044,7 @@ function exportFlow(p){
  })
  if(p.importId!=null){
  const i=p.importId,c=colonies[i],rate=S.fleet.reduce((x,s,j)=>x+(s.order===3+i?hulls[j].hold*60/c.days:0),0)
- rates.push([rate*p.out,'进口船'],[S.estates[i].level*120*p.out/c.seconds,c.fruit])
+ rates.push([rate*p.out,'进口船'],[outputAbroad(S.estates[i].level)*60*p.out/c.seconds,c.fruit])
  if(S.logistics)rates.push([cropLoad()*trips*p.out,'进口车厢'])
  }
  return rates.sort((a,b)=>a[0]-b[0])[0]
@@ -7794,7 +8054,7 @@ const fleetLink=()=>act('fleet',0,'管理船队',fleetSize()+' 艘 · 派遣 ›
 function tabs(items,k,s){
  return '<div class="plotTabs voyageTabs" style="grid-template-columns:repeat('+items.length+',1fr)">'+items.map((t,i)=>'<button class="'+(s===i?'active':'')+'" data-action="'+k+'" data-n="'+i+'">'+t+'</button>').join('')+'</div>'
 }
-const worldTabs=i=>tabs(['主船航线','我的船队','海外庄园'],'worldTab',i)
+const worldTabs=i=>tabs(['航线','船队','庄园','行情'],'worldTab',i)
 function showFleet(i){
  selectedHull=i;focus(2);openPanel(11,false)
 }
@@ -7821,16 +8081,16 @@ function fleetPanel(){
  html+=act(own?'order':'overseas',own?3+j:j,c.place+' · '+c.fruit,own?(ship.order===j+3?'已选 ✓':c.days+' 秒 ›'):'开垦 ›',own&&ship.order===j+3,false,'bt')
  })
  html+='<h4>出口巧克力</h4>'
- routes.forEach((r,j)=>html+=act(S.ports[j]?'order':'worldTab',S.ports[j]?j:0,r.name+' · '+r.days+' 秒',S.ports[j]?(ship.order===j?'已选 ✓':'派遣 ›'):'开通航线 ›',ship.order===j,false,'bt'))
+ routes.forEach((r,j)=>html+=act(S.ports[j]?'order':'worldTab',S.ports[j]?j:0,r.name+' · '+sailingTime(j)+' 秒',S.ports[j]?(ship.order===j?'已选 ✓':'派遣 ›'):'开通航线 ›',ship.order===j,false,'bt'))
  html+=act('order',-1,'停航待命','返港后生效',ship.order<0,false,'bt')+act('follow',selectedHull,'跟随'+h.name,'查看航行 ›',false,false,'bt')
  return html+'<p>航线会自动往返。改派保留本趟货物和价格，下一趟生效。出口船依次从港口取货，进口船抵达海外庄园时装货。</p>'
 }
 function overseasPanel(){
  const i=selectedGarden,c=colonies[i],e=S.estates[i],cost=estateCost(i)
  let html=worldTabs(2)+tabs(colonies.map(t=>t.name),'overseas',i)
- html+=line(c.name,e.level?'Lv.'+e.level+'　每 '+c.seconds+' 秒产 '+e.level*2+' 袋':'尚未开垦')
+ html+=line(c.name,e.level?'Lv.'+e.level+'　每 '+c.seconds+' 秒产 '+outputAbroad(e.level)+' 袋':'尚未开垦')
  if(fleetSize()===1)return html+'<p>先购入一艘商船，才能开垦庄园。派船运回'+c.fruit+'，工厂就能生产'+products[i+6].name+'。</p>'+fleetLink()
- if(cost)html+=act('growAbroad',i,(e.level?'升级':'开垦')+c.name,money(cost)+' · '+2*(e.level+1)+' 袋/批',false,!canEstate(i),'bt primary')+(S.cash<cost?'<p>还差 '+money(cost-S.cash)+'</p>':'')
+ if(cost)html+=act('growAbroad',i,(e.level?'升级':'开垦')+c.name,money(cost)+' · '+outputAbroad(e.level+1)+' 袋/批',false,!canEstate(i),'bt primary')+(S.cash<cost?'<p>还差 '+money(cost-S.cash)+'</p>':'')
  if(e.level){
  html+=stats([e.stock,'庄园 / 袋'],[e.pier,'港口 / 袋'],[e.store,'工厂 / 袋'])
  html+=line((c.seconds-e.elapsed)+' 秒后收获','往返 '+c.days+' 秒')
@@ -7850,11 +8110,11 @@ function sailingPanel(){
  const status=sailing?'本船 · '+routes[S.dest].name:S.loading?'集货 · '+routes[S.market].name:'港口待装船'
  const next=sailing?'已锁价 '+money(quote(S.dest)):'下趟 '+routes[S.market].name
  let html=worldTabs(0)+(mode==='globe'?'':chart())+line(status,sailing?next+' · '+(trip()-S.age)+' 秒':next)
- html+='<h4>'+product.name+' · 目的港</h4>'
+ html+=tradeLink()+'<h4>'+product.name+' · 目的港</h4>'
  return html+routes.map((q,j)=>{
- const value=price(j,S.recipe),ship=capacity()*60/q.days,limit=Math.round(value*Math.min(ship,supply))
- return act('route',j,line(q.name+' · '+q.days+' 秒',!S.ports[j]?'开通 '+money(q.cost):j===S.market?'下趟已选 ✓':'选择航线'),
- '<small>'+money(value)+' / 箱　·　约 '+money(limit)+' / 分</small><small>'+q.note+'　·　受限于'+(ship<supply?'船舱':bottleneck)+'</small>'+salesHint(S.marketSales[j],finale.marketMin),j===S.market,!S.ports[j]&&S.cash<q.cost)
+ const value=price(j,S.recipe),ship=capacity()*60/sailingTime(j),limit=Math.round(value*Math.min(ship,supply))
+ return act('route',j,line(q.name+' · '+sailingTime(j)+' 秒',!S.ports[j]?'开通 '+money(q.cost):j===S.market?'下趟已选 ✓':'选择航线'),
+ '<small>'+money(value)+' / 箱　·　约 '+money(limit)+' / 分</small><small>'+marketLabel(j,S.recipe)+'　·　受限于'+(ship<supply?'船舱':bottleneck)+'</small><small>'+q.note+'</small>'+salesHint(S.marketSales[j],finale.marketMin),j===S.market,!S.ports[j]&&S.cash<q.cost)
  }).join('')+'<p>按当前报价、产量、'+(S.logistics?'车队运力':'及时手动搬运')+'和 '+capacity()+' 个货位估算，忽略存货和等货时间。自动收运时，少于半船的伦敦、横滨订单最多等 12、36 秒。每分钟调价，出港锁价，返航结算。切换只影响下次装船，开通费仅收一次。原豆固定走里斯本快线，往返 24 秒。</p>'+
  act('recipes',0,'切换生产配方','前往工厂 ›',false,false,'bt')
 }
@@ -7896,6 +8156,7 @@ function campaignPanel(){
  '<div class="track"><i></i></div>'+requirements(current).map(r=>progress(...r)).join('')+'</div>'
  if(S.legacyWin)html+='<p>★ 初代帝国 · 已保留原版通关荣誉</p>'
  html+=act('ledger',0,'商会目标与销售明细',ledgerOpen?'收起 ↑':'展开 ↓',false,false,'bt')
+ if(!goal)html+=legacyChallenge()
  if(!ledgerOpen)return html
  html+='<p>从第一箱开始累计，返航交货后计入销量。各章之间无需重新积累。'+(S.legacySales?'旧存档的 '+S.legacySales.toLocaleString()+' 箱已计入总数，市场与配方明细从更新后开始记录。':'')+'</p>'
  chapters.forEach((q,i)=>{
@@ -7909,9 +8170,100 @@ function campaignPanel(){
 function salesHint(qty,target){
  return S.chapter===chapters.length?'':'<small>商会 · '+(qty>=target?'销量已达标 ✓':'还需售出 '+(target-qty)+' 箱')+'</small>'
 }
+let exchangeView=0,labBranch=0
+function legacyChallenge(){
+ return '<div class="facility"><b>'+(worldLaureate()?'★ 环球商王 · 荣誉达成':'终章挑战 · 环球商王')+'</b>'+
+ line('研究院技术',sum(S.tech)+' / 15')+line('贸易印章',stampCount()+' / 24')+line('最长连续领先',S.exchange.longest+' / 30 分钟')+
+ act('exchange',2,'查看贸易图鉴','›',false,false,'bt')+'</div>'
+}
+const fairTime=f=>Math.floor((f.end-S.exchange.clock)/60)+':'+String((f.end-S.exchange.clock)%60).padStart(2,'0')
+function tradeLink(){
+ const f=S.exchange.active
+ return act('exchange',0,f?routes[f.port].name+' · '+f.title:'世界行情与订单',f?(f.done===f.target?'已交付 ✓':fairTime(f)+' ›'):'查看 ›',false,false,'bt primary')
+}
+function techLink(){
+ return act('lab',0,'海上研究院',ages[eraLevel()]+' ›',false,false,'bt')
+}
+function openTrade(n){
+ exchangeView=n
+ if(mode!=='globe')focus('globe')
+ openPanel(13,false)
+}
+function frameLab(){
+ const n=eraLevel()
+ features[10]=[labX,[1.55,2.04,2.04,2.75,3.25,3.85][n],labZ,[13,13.7,14,15.3,17.2,20.4][n],.36,.39]
+}
+function openLab(){
+ if(built(1)){frameLab();focus(10)}
+ openPanel(14,false)
+}
+function tradeDesk(){
+ const b=S.exchange,f=b.active
+ let html=worldTabs(3)
+ if(!f)return html+'<p>建成工厂后，商会将收到海外采购订单。每笔订单都能改变市场报价。</p>'+act('site',nextSite(),'前往建设','›',false,false,'bt primary')
+ html+=tabs(['采购订单','全球排名','贸易图鉴'],'tradeTab',exchangeView)
+ if(exchangeView===1){
+ const rows=ranking()
+ const me=rows.find(q=>q.id===0)
+ html+=line('我的排名 · 近 30 分钟',me.value?'第 '+(1+rows.indexOf(me))+' 名　'+me.pct.toFixed(1)+'%':'暂无销售额')
+ for(const q of rows){
+ const firm=competitors[q.id-1],r=b.rivals[q.id-1]
+ const description=!firm?'巴伊亚 · '+money(q.value):firm.style+(r.port<0?' · 筹备中':' · '+routes[r.port].name+' / '+products[r.product].name)
+ html+='<div class="rankLine">'+line(firm?firm.name:'★ 我的公司',q.pct.toFixed(1)+'%')+'<div class="track"><i></i></div><small>'+description+'</small></div>'
+ }
+ return html+line('当前连续领先',b.lead+' 分钟')+line('最长连续领先',b.longest+' / 30 分钟')+line('历史最高份额',b.clock>=1800?b.best.toFixed(1)+'%':'满 30 分钟后记录')+'<p>按近 30 个游戏分钟的销售额排名，每分钟更新同行主力航线。只比较巧克力货款，不计原豆、租金和订单奖金。竞争公司会扩产，离线时只维持现有规模。</p>'
+ }
+ if(exchangeView===2){
+ const count=stampCount()
+ html+=stats([count+' / 24','贸易印章'],[b.completed,'完成订单'],[money(b.bonus),'累计奖金'])
+ html+='<p>首次为一个市场交齐指定口味，点亮一枚印章。每枚让后续研发费降低 1%，最多节省 24%。重复订单仍可赚取奖金。</p>'
+ return html+'<div class="stamps"><b>交付记录</b>'+routes.map(r=>'<b>'+r.name+'</b>').join('')+products.map((p,j)=>'<span>'+p.name+'</span>'+routes.map((_,i)=>(b.stamps&(1<<(8*i+j)))?'<b>✦</b>':'<span>·</span>').join('')).join('')+'</div>'
+ }
+ const {port,product,target,done,reward}=f,p=products[product],r=routes[port],selected=port===S.market&&product===S.recipe
+ const fruit=p.importId!=null?colonies[p.importId].fruit:''
+ const warning=fruit&&!S.estates[p.importId].store&&!S.fleet.some(ship=>ship.order===3+p.importId)
+ html+='<div class="facility fair">'+line(r.name+' · '+f.title,fairTime(f)+' 后换单')+'<strong>'+p.name+'</strong>'+
+ line('需求旺盛 · 报价 +55%',money(price(port,product))+' / 箱')+
+ '<div class="track"><i></i></div>'+line('已交付 '+done+' / '+target+' 箱','奖金 '+money(reward))+
+ act('takeOrder',f.end,done===target?'奖金已入账 ✓':selected?'已安排生产与航线 ✓':'改产并派主船',done===target||selected?'':'下批生效 ›',false,selected||done===target,'bt primary')+'</div>'
+ if(warning&&done<target)html+=act('overseas',p.importId,'缺少'+fruit,'派船取货 ›',false,false,'bt')
+ if(!S.logistics)html+=act('landMap',0,'手动搬运','回岛取货 ›',false,false,'bt')
+ html+='<p>所有船返航时自动交货。超时保留货款，没有罚金。每单持续 15 个游戏分钟。切换配方和航线后会持续执行，直至再次更改。</p>'
+ html+='<h4>'+products[S.recipe].name+' · 各港报价</h4>'
+ return html+routes.map((route,i)=>line(route.name+' · '+marketLabel(i,S.recipe),money(price(i,S.recipe))+' / 箱')).join('')+
+ '<p>同款集中到货会压低当地报价，减少供货后逐分钟恢复。同行也会影响行情。出港锁价，途中不变。</p>'+act('recipes',0,'查看其他口味','调整配方 ›',false,false,'bt')
+}
+function marketLabel(i,j){
+ const f=S.exchange.active
+ const pressure=pressureAt(i,j)
+ return (f&&i===f.port&&j===f.product?'热销 · ':'')+(pressure>230?'供货过剩':pressure>90?'货源充足':'供应偏少')
+}
+function researchPanel(){
+ const i=labBranch,n=S.tech[i],age=eraLevel()
+ let html='<div class="eraBand"><b>'+ages[age]+'</b><span>已研发 '+sum(S.tech)+' / 15</span></div>'
+ if(!built(1))return html+'<p>工厂落成后，灯塔外侧将开放研究院。研发新技术，逐步建成海上总部。</p>'+act('site',nextSite(),'前往建设','›',false,false,'bt primary')
+ html+=tabs(['农业','工业','航运'].map((t,k)=>t+' '+S.tech[k]),'branch',i)
+ const gain=['可可每批 +3 袋，两座海外庄园每批各 +1 袋','工厂增加 1 条生产线，主船增加 8 个货位','成品船程缩短基础值的 6%，巧克力售价增加基础值的 6%'][i]
+ if(n<5)html+='<div class="facility">'+line(inventions[i][n],money(researchCost(n)))+'<div class="gain">'+gain+'</div>'+act('research',i*10+n,'研发 '+(n+1)+' 级',researchLock(i)||'立即投资 ›',false,!!researchLock(i),'bt primary')+'</div>'
+ else html+='<div class="facilityMax">★ 已掌握全部'+['农业','工业','航运'][i]+'技术</div>'
+ html+='<p>每次升级收益叠加。两条路线达到同一级后，可研发下一级。每次进入新时代都会扩建研究院。</p>'
+ html+=act('exchange',2,'贸易印章 · '+stampCount()+' / 24','研发费减免 '+stampCount()+'% ›',false,false,'bt')
+ html+='<h4>技术路线 · 已出口 '+S.sold.toLocaleString()+' 箱</h4>'
+ return html+inventions[i].map((name,k)=>'<div class="techNode">'+line((n>k?'✓ ':'')+name,ages[k+1])+'<small>'+(n>k?'已研发':researchSales[k].toLocaleString()+' 箱 · '+money(researchCost(k)))+'</small></div>').join('')+act('site',4,'回到商会','›',false,false,'bt')
+}
+function invest(code){
+ const before=eraLevel(),i=Math.floor(code/10)
+ if(!research(i,code%10))return
+ oldState='';stillKey='';hud()
+ const after=eraLevel()
+ if(after>before){frameLab();focus(10);celebrate(labX,.5,labZ,3.5,[campus[after]])}
+ announce(inventions[i][S.tech[i]-1]+' · '+(after>before?'进入'+ages[after]:'研发完成'))
+}
 function panelContent(i){
  const route=routes[S.dest],next=routes[S.market],p=products[S.recipe],level=S.level[i]
- let html='<div class="title">'+icon(i===11?'boat':i===10?'home':i>=7?(i===9?'factory':'farm'):i===6?'boat':illustrations[i]||'wood')+'<div><small>'+['BAHIA · CACAO','CHOCOLATERIE','PORTO · BAHIA','TRADE ROUTES','COCOA EMPIRE','TIMBER'+(S.mill?' · Lv.'+S.mill:''),'EXPRESS'+(S.logistics?' · Lv.'+S.logistics:''),crops[0].tag,crops[1].tag,'CHOCOLATERIE','BAHIA · VILA','BAHIA · FLEET','OVERSEAS'][i]+'</small><strong>'+['巴伊亚可可园','巧克力工厂','巴伊亚港','世界航线','帝国商会',S.mill?millLevels[S.mill].name:built(2)?'河口伐木场':'岛上林地',S.logistics?depotLevels[S.logistics].name:'物流办公室',crops[0].name,crops[1].name,'巧克力配方','海湾社区','远洋船队',colonies[selectedGarden].place][i]+'</strong></div><button class="sheetGrip" title="展开或收起" data-action="sheet">'+icon('up')+'</button><button class="x" title="关闭" data-action="close">'+icon('close')+'</button></div>'
+ let html='<div class="title">'+icon(i===14?'factory':i===13?'boat':i===11?'boat':i===10?'home':i>=7?(i===9?'factory':'farm'):i===6?'boat':illustrations[i]||'wood')+'<div><small>'+['BAHIA · CACAO','CHOCOLATERIE','PORTO · BAHIA','TRADE ROUTES','COCOA EMPIRE','TIMBER'+(S.mill?' · Lv.'+S.mill:''),'EXPRESS'+(S.logistics?' · Lv.'+S.logistics:''),crops[0].tag,crops[1].tag,'CHOCOLATERIE','BAHIA · VILA','BAHIA · FLEET','OVERSEAS','WORLD EXCHANGE','BAHIA · ACADEMY'][i]+'</small><strong>'+['巴伊亚可可园','巧克力工厂','巴伊亚港','世界航线','帝国商会',S.mill?millLevels[S.mill].name:built(2)?'河口伐木场':'岛上林地',S.logistics?depotLevels[S.logistics].name:'物流办公室',crops[0].name,crops[1].name,'巧克力配方','海湾社区','远洋船队',colonies[selectedGarden].place,'世界行情','海上研究院'][i]+'</strong></div><button class="sheetGrip" title="展开或收起" data-action="sheet">'+icon('up')+'</button><button class="x" title="关闭" data-action="close">'+icon('close')+'</button></div>'
+ if(i===13)return html+tradeDesk()
+ if(i===14)return html+researchPanel()
  if(i===11)return html+fleetPanel()
  if(i===12)return html+overseasPanel()
  if(i===10)return html+townPanel()
@@ -7943,7 +8295,7 @@ function panelContent(i){
  if(!built(2))return html+'<p>建好港口，回到地图收豆，再点港口交货。</p>'
  }
  if(n<4){
- html+='<div class="plan"><b>'+(n?'升级为':'建造')+titles[i][n]+'</b><p>'+nextLook[i][n]+'。'+(n?['每次收成 '+[5,8,12,17][n]+' 袋。','生产线增至 '+(n+1)+' 条。','每次可装 '+([14,24,39,64][n]+crew())+' 件。'][i]:'')+'</p>'+line('木材　'+S.wood+' / '+wood,cash?'资金　'+money(S.cash)+' / '+money(cash):'')+'</div>'
+ html+='<div class="plan"><b>'+(n?'升级为':'建造')+titles[i][n]+'</b><p>'+nextLook[i][n]+'。'+(n?['每次收成 '+([5,8,12,17][n]+3*S.tech[0])+' 袋。','生产线增至 '+(n+1+S.tech[1])+' 条。','每次可装 '+([14,24,39,64][n]+crew()+8*S.tech[1])+' 件。'][i]:'')+'</p>'+line('木材　'+S.wood+' / '+wood,cash?'资金　'+money(S.cash)+' / '+money(cash):'')+'</div>'
  if(S.wood<wood)html+=forestLink()
  html+=act('up',i,n?'升级'+names[i]:'建造'+names[i],ready?'立即动工 ›':S.wood<wood?'还差 '+(wood-S.wood)+' 根木材':'还差 '+money(cash-S.cash),false,!ready,'bt primary')
  if(S.cash<cash&&!built(1)&&built(2))html+='<p>每袋原豆现价 '+money(rawValue())+'。'+(S.logistics?'配送车会把原豆送往港口。':'回到地图取货，再点港口出口。')+'</p>'+(!built(i)?logisticsLink():'')
@@ -7957,10 +8309,13 @@ function panelContent(i){
  }
  if(i===3&&!built(1))return html+'<p>建好种植园和港口后，可以向里斯本出口原豆。工厂落成后，可开通其他航线。</p>'+act('site',nextSite(),'前往建造'+names[nextSite()],'›',false,false,'bt primary')
  if(i===3)html+=sailingPanel()
- if(i===4)html+=campaignPanel()+townLink()+(built(2)?millLink()+depotLink():'')+'<h4>'+islandName()+' · 建设 '+progressCount()+' / 12</h4>'+[0,2,1].map(j=>act('site',j,names[j],'<b>'+ (built(j)?titles[j][S.level[j]]+'　Lv.'+(S.level[j]+1):'待开发')+' ›</b>',false,false,'bt')).join('')+(hasOld?act('slot',0,slot==='legacy'?'返回新岛存档':'切换到原版存档','⇄',false,false,'bt'):'')+stats([money(S.income),'累计营收'],[S.sold,'出口 / 箱'],[S.ports.filter(Boolean).length+' / 3','海外市场'])+'<h4>商会日志</h4>'+(S.logs.slice(0,4).map(([t,m])=>'<div class="log">第 '+(1+floor((t+90)/288))+' 天　'+m+'</div>').join('')||'<p>登岛后，点击金色木材标记即可砍树。</p>')+'<h4>操作指南</h4><p>单指转动岛屿，双指缩放或平移。轻点底栏进入场景，上拉面板标题展开，下滑收起。点倍速切换速度，点右下角的更多按钮进入电影模式。电脑可按 H 回全景、F 观赏、空格暂停。</p><p>'+(storageOK?'进度自动保存在此浏览器，离线按 1 倍速结算，最多 8 小时。暂停时停止结算。':'此浏览器禁用了本地存储，进度无法保存。')+'</p>'
+ if(i===4)html+=techLink()+(built(1)?act('exchange',1,'全球市场份额',ranking().find(q=>q.id===0).pct.toFixed(1)+'% ›',false,false,'bt'):'')+campaignPanel()+townLink()+(built(2)?millLink()+depotLink():'')+'<h4>'+islandName()+' · 建设 '+progressCount()+' / 12</h4>'+[0,2,1].map(j=>act('site',j,names[j],'<b>'+ (built(j)?titles[j][S.level[j]]+'　Lv.'+(S.level[j]+1):'待开发')+' ›</b>',false,false,'bt')).join('')+(hasOld?act('slot',0,slot==='legacy'?'返回新岛存档':'切换到原版存档','⇄',false,false,'bt'):'')+stats([money(S.income),'累计营收'],[S.sold,'出口 / 箱'],[S.ports.filter(Boolean).length+' / 3','海外市场'])+'<h4>商会日志</h4>'+(S.logs.slice(0,4).map(([t,m])=>'<div class="log">第 '+(1+floor((t+90)/288))+' 天　'+m+'</div>').join('')||'<p>登岛后，点击金色木材标记即可砍树。</p>')+'<h4>操作指南</h4><p>单指转动岛屿，双指缩放或平移。轻点底栏进入场景，上拉面板标题展开，下滑收起。世界上的金点表示有新订单，商会的金点表示可以研发。点倍速切换速度，点右下角的更多按钮进入电影模式。电脑可按 H 回全景、F 观赏、空格暂停。</p><p>'+(storageOK?'进度自动保存在此浏览器，离线按 1 倍速结算，最多 8 小时。暂停时停止结算。':'此浏览器禁用了本地存储，进度无法保存。')+'</p>'
  return html
 }
 function hud(){
+ if(!S.exchange.laureate&&worldLaureate()){
+ S.exchange.laureate=true;note('★ 环球商王 · 科技、贸易与市场挑战全部达成');save()
+ }
  if(events.length){if($('prize').hidden)announce(events.pop());events.length=0}
  let state=[locationId,mode,S.homes,S.roads,S.people,S.logistics,S.mill,S.timber,...S.plots.flatMap(q=>[q.level,q.stock,q.store,q.hand]),S.farm,S.quayBeans,sum(S.quay),carried(),sum(S.choc),S.time,S.speed,panelView,S.level.join(),S.wood,S.recipe,S.market,S.cash].join('/')
  if(state===oldState)return
@@ -7982,9 +8337,9 @@ function hud(){
  $('gesture').hidden=mode!=='home'||panelView!==null||S.wood>0||built(0)||S.time>19
  $('sceneBar').hidden=locationId<0
  $('ports').hidden=mode!=='globe'
- if(locationId>=0)$('manage').textContent=['庄园经营','配方与生产','船运管理','全球航线','商会日志','伐木场','物流办公室','甘蔗园','椰子园','','海湾社区','船队','海外庄园'][locationId]+'  ›'
+ if(locationId>=0)$('manage').textContent=['庄园经营','配方与生产','船运管理','全球航线','商会日志','伐木场','物流办公室','甘蔗园','椰子园','','海湾社区','船队','海外庄园','世界行情','海上研究院'][locationId]+'  ›'
  document.querySelectorAll('nav button').forEach((b,i)=>{
- const chosen=i===locationId||(i===3&&locationId===12)||(i===0&&(locationId===7||locationId===8));b.classList.toggle('chosen',chosen);b.setAttribute('aria-pressed',String(chosen))
+ const chosen=i===locationId||(i===4&&locationId===14)||(i===3&&locationId===12)||(i===0&&(locationId===7||locationId===8));b.classList.toggle('chosen',chosen);b.setAttribute('aria-pressed',String(chosen))
  })
  let r=routes[atSea()?S.dest:S.market]
  navigationHUD(r);freightHUD()
@@ -7998,13 +8353,22 @@ function hud(){
  if(a.tagName==='BUTTON'){a.disabled=b.disabled;a.className=b.className
  for(const name of ['action','n'])if(b.dataset[name]!==undefined&&a.dataset[name]!==b.dataset[name])a.dataset[name]=b.dataset[name]}
  for(let i=0;i<a.childNodes.length;i++)sync(a.childNodes[i],b.childNodes[i])}
- let version=[S.chapter,ledgerOpen,selectedGarden,selectedHull,fleetSize(),S.estates[0].level,S.estates[1].level,S.homes,S.roads,S.civic,panelView].join('/')+'/'+mode+'/'+S.logistics+'/'+S.mill+'/'+S.level.join()+'/'+(S.wood>=buildPrice(panelView<3?panelView:0).wood)
+ let version=[S.tech,exchangeView,labBranch,S.chapter,ledgerOpen,selectedGarden,selectedHull,fleetSize(),S.estates[0].level,S.estates[1].level,S.homes,S.roads,S.civic,panelView].join('/')+'/'+mode+'/'+S.logistics+'/'+S.mill+'/'+S.level.join()+'/'+(S.wood>=buildPrice(panelView<3?panelView:0).wood)
  if(box.dataset.view!==version){box.innerHTML=next.innerHTML;box.dataset.view=version}else sync(box,next)
  box.querySelectorAll('[data-live]').forEach(b=>b.textContent=(b.dataset.live==='boat'?trip()-S.age:12-S.time%12)+' 秒')
  if((panelView===7||panelView===8)&&S.plots[panelView-7].level)box.querySelector('.track i').style.width=100*S.plots[panelView-7].elapsed/crops[panelView-7].seconds+'%'
  if(panelView===11&&S.fleet[selectedHull].owned){
  const v=S.fleet[selectedHull].voyage
  box.querySelector('.track i').style.width=(v?v.age/v.total*100:0)+'%'
+ }
+ if(panelView===13&&S.exchange.active){
+ if(exchangeView===0)box.querySelector('.fair .track i').style.width=100*S.exchange.active.done/S.exchange.active.target+'%'
+ if(exchangeView===1){
+ const rows=ranking()
+ box.querySelectorAll('.rankLine .track i').forEach((bar,j)=>{
+ bar.style.width=rows[j].pct+'%';bar.style.background=rows[j].id?'':'#7ce2c2'
+ })
+ }
  }
  if(panelView===4)box.querySelector('.track i').style.width=min(100,100*S.sold/(chapters[S.chapter]||finale).boxes)+'%'
  if(panelView===10&&cityOpen())box.querySelector('.track i').style.width=prosperity()+'%'
@@ -8020,7 +8384,13 @@ $('ui').addEventListener('click',e=>{
  if(b.id!=='moreTools')setTools(false)
  if(b.parentNode===$('nav'))visit(+d.open)
  else if(b.id==='manage')openPanel(locationId)
- else if(d.action==='worldTab'){if(i===0)visit(3);else if(i===1)showFleet(selectedHull);else showEstate(selectedGarden)}
+ else if(d.action==='worldTab'){if(i===0)visit(3);else if(i===1)showFleet(selectedHull);else if(i===2)showEstate(selectedGarden);else openTrade(0)}
+ else if(d.action==='lab')openLab()
+ else if(d.action==='research')invest(i)
+ else if(d.action==='branch'){labBranch=i;oldState='';hud()}
+ else if(d.action==='exchange')openTrade(i)
+ else if(d.action==='tradeTab'){exchangeView=i;oldState='';hud()}
+ else if(d.action==='takeOrder'){if(takeOrder(i)){viewPort(S.market);oldState='';hud()}}
  else if(d.action==='fleet')showFleet(i)
  else if(d.action==='overseas')showEstate(i)
  else if(d.action==='buyHull'){if(buyHull(i))showFleet(i)}
@@ -8095,7 +8465,7 @@ function drawScene(world,camera){
 function render(now){
  if(document.hidden||now-last<(phone()?29:14))return
  let elapsed=max(0,(now-last)/1000),dt=min(.11,elapsed);last=now
- advance(min(28800,elapsed),elapsed>10&&S.speed?1:S.speed);artTime+=dt*(S.speed?1:0)
+ advance(min(28800,elapsed),elapsed>10&&S.speed?1:S.speed,elapsed>10);artTime+=dt*(S.speed?1:0)
  animateLife(artTime,dt,(S.age+part)/trip());refreshBuildings()
  updateCamera(dt,now/1000);lightWorld(artTime);hud()
  // Paused scenes should not keep drawing identical frames.
@@ -8191,6 +8561,12 @@ function navigationHUD(r){
  $('tier').hidden=panelView!==null||!['home','manual'].includes(mode)
  for(let [j,b] of document.querySelectorAll('nav button').entries()){
  if(j<3)b.classList.toggle('buildable',canBuild(j))
+ if(j===3){
+ const offer=S.exchange.active
+ if(offer&&panelView===13&&exchangeView===0)S.exchange.viewed=offer.end
+ b.classList.toggle('buildable',!!offer&&offer.done<offer.target&&offer.end!==S.exchange.viewed)
+ }
+ if(j===4)b.classList.toggle('buildable',built(1)&&S.tech.some((_,k)=>!researchLock(k)))
  }
 }
 let prizeTimeout
