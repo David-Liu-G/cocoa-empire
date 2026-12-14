@@ -290,6 +290,18 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 @media(orientation:landscape) and (max-width:740px){
  .opened #tools{visibility:hidden}
 }
+#panel .facility,#panel .facilityMax{margin:10px 0 14px;padding:11px 12px;border:1px solid #fed28955;border-radius:12px;background:linear-gradient(115deg,#d492421e,#fece6f09);font-size:13px}
+#panel .facility .row{margin:0;flex-wrap:wrap;line-height:1.4;color:#ffe0a3}
+#panel .facility .row span{color:#ffe6be;font-size:12px}
+#panel .facility .gain{font-size:13px;line-height:1.5;margin-top:6px;color:#ffedcf}
+#panel .facility .bt{min-height:44px;margin-top:9px;flex-wrap:wrap;gap:4px;line-height:1.35}
+#panel .facility .bt:disabled{opacity:1;border:1px solid #b7835266;background:#301e1699;color:#d7b899}
+#panel .facility .bt:disabled span:last-child{color:#ffcb85;font-size:12px}
+#panel .facilityMax{text-align:center;color:#ffda8b}
+@media(max-width:360px){
+ #panel .facility{margin:5px 0;padding:7px 8px}
+ #panel .facility .gain,#panel .facility .row,#panel .facility .bt{font-size:12px}
+}
 </style><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="icon" href="./icon-192.png"></head><body>
 <div id="error" hidden>请用支持 WebGL 2 的浏览器打开，并启用硬件加速。</div>
 <canvas id="stage"></canvas>
@@ -4186,7 +4198,7 @@ const nextLook=[
  ['种下可可树，搭起晒豆架','建起红瓦庄园，扩大可可林','增加梯田和会转动的风车','扩建双塔庄园与花园'],
  ['建起作坊，送入原豆即可加工','增建蒸汽厂房，已有物流办公室时启用铁路','增建双翼厂房与第二根烟囱','建成金顶钟楼和精制车间'],
  ['架起栈桥，小帆船出口原豆','增建吊机和商铺，派出大帆船','海岬升起灯塔，港区亮灯','建造海关大楼与沿海街区']]
-function fresh(){return {v:2,stamp:Date.now(),time:0,speed:1,cash:0,wood:0,mill:0,millTime:0,timber:0,logistics:false,dispatch:0,handBeans:0,handBoxes:[0,0,0],quayBeans:0,quay:[0,0,0],cartBoxes:[0,0,0],forest:Array(14).fill(0),beans:0,farm:0,rail:0,choc:[0,0,0],cargo:[0,0,0],raw:0,level:[-1,-1,-1],recipe:0,market:0,dest:0,age:0,ports:[false,false,false],income:0,sold:0,logs:[],won:false}}
+function fresh(){return {v:2,stamp:Date.now(),time:0,speed:1,cash:0,wood:0,mill:0,millTime:0,timber:0,logistics:0,dispatch:0,handBeans:0,handBoxes:[0,0,0],quayBeans:0,quay:[0,0,0],cartBoxes:[0,0,0],forest:Array(14).fill(0),beans:0,farm:0,rail:0,choc:[0,0,0],cargo:[0,0,0],raw:0,level:[-1,-1,-1],recipe:0,market:0,dest:0,age:0,ports:[false,false,false],income:0,sold:0,logs:[],won:false}}
 let S=fresh(),storageOK=true,events=[],part=0
 function loadIsland(){
  try{
@@ -4197,6 +4209,8 @@ function loadIsland(){
  let data=JSON.parse(localStorage.getItem(key))
  if(data?.v===2)S={...fresh(),...data}
  else if(slot==='legacy')S={...fresh(),...old,v:2,wood:24,stamp:Date.now()}
+ // Legacy saves used a boolean for the first office.
+ S.logistics=Number(S.logistics)
  // Preserve pre-logistics inventory without granting free deliveries.
  if(!S.logistics){
  S.farm+=S.rail;S.rail=0
@@ -4268,9 +4282,19 @@ function checkWin(){
 
 // Produce stays at its source until someone picks it up.
 // The quay is the only inventory a returning vessel can load.
-const depotCost={wood:8,cash:60}
+const depotLevels=[
+ null,
+ {name:'物流办公室',wood:8,cash:60,seconds:24},
+ {name:'货运站',wood:12,cash:180,seconds:12},
+ {name:'中央调度站',wood:20,cash:480,seconds:6}
+]
+const depotPlan=()=>depotLevels[S.logistics+1]
+const dispatchPeriod=()=>depotLevels[S.logistics||1].seconds
 function carried(){return S.handBeans+sum(S.handBoxes)}
-function canDispatch(){return built(2)&&!S.logistics&&S.wood>=depotCost.wood&&S.cash>=depotCost.cash}
+function canDispatch(){
+ const next=depotPlan()
+ return !!next&&built(2)&&S.wood>=next.wood&&S.cash>=next.cash
+}
 function moveBoxes(from,to){
  for(let j=0;j<3;j++){to[j]+=from[j];from[j]=0}
 }
@@ -4304,23 +4328,32 @@ function sendCart(){
  S.rail+=S.farm;S.farm=0
 }
 function dispatchTick(){
- S.dispatch=(S.dispatch+1)%24
+ const period=dispatchPeriod()
+ S.dispatch=(S.dispatch+1)%period
  if(S.dispatch===0)sendCart()
- if(S.dispatch===8&&built(1)){
+ if(S.dispatch===period/3&&built(1)){
  S.beans+=S.rail;S.rail=0
  moveBoxes(S.choc,S.cartBoxes)
  }
- if(S.dispatch===12){
+ if(S.dispatch===period/2){
  S.quayBeans+=S.rail;S.rail=0
  moveBoxes(S.cartBoxes,S.quay)
  }
 }
 function buildDepot(){
  if(!canDispatch())return false
- S.cash-=depotCost.cash;S.wood-=depotCost.wood
- S.logistics=true;S.dispatch=0
+ const next=depotPlan()
+ S.cash-=next.cash;S.wood-=next.wood
+ if(!S.logistics){
+ S.dispatch=0;S.logistics=1
  S.farm+=S.handBeans;S.handBeans=0;moveBoxes(S.handBoxes,S.choc)
- sendCart();note('物流办公室落成 · 开始自动收运',true);save();return true
+ sendCart()
+ }else{
+ // Keep the same leg of the current trip. Never dispatch twice on upgrade.
+ S.dispatch=Math.floor(S.dispatch*next.seconds/dispatchPeriod())
+ S.logistics++
+ }
+ note(next.name+'落成 · 每 '+next.seconds+' 秒自动收运',true);save();return true
 }
 function tick(){
  const t=++S.time
@@ -5210,7 +5243,7 @@ for(let i=0;i<1030;i++){
  if(i%3===0)for(let k=0;k<3;k++)ball(land,pick([0xff5633,0xffcd19,0xffefc9]),x+rand(-r,r)*.7,y+r*.825,z+rand(-r,r)*.72,.06)
  }}
 function animateLife(t,dt,voyage){
- const progress=.557-.346*cos((S.dispatch+part)*tau/24)
+ const progress=.557-.346*cos((S.dispatch+part)*tau/dispatchPeriod())
  for(let i=0;i<cars.length;i++){
  let f=progress-i*1.49/length,p=carPosition(f),v=railway.getTangentAt(f)
  cars[i].position.copy(p);cars[i].rotation.y=-Math.atan2(v.z,v.x)}
@@ -5732,6 +5765,44 @@ box(depotWalls,brass,.27,.671,.776,.091,.091,.051)
 crate(depotWalls,-1.528,.135,.58,.54);crate(depotWalls,-1.511,.675,.575,.436)
 batch(depotWalls)
 label(depotGroup,'EXPRESS',0,1.666,.958,1.41,.324,'#ffe2a1','#155050')
+// The freight platform and station clock grow from the same depot footprint.
+const freightBay=group(depotGroup,-2.18,0,0)
+const signalTower=group(depotGroup,0,0,-.12)
+const minuteDial=group(signalTower,0,2.53,.574),hourDial=group(signalTower,0,2.53,.609)
+function buildStationDetails(){
+ const g=freightBay
+ box(g,bark,-.09,-.094,.11,1.68,.28,1.87)
+ for(let i=0;i<9;i++)box(g,wood,-.09,.063,i*.205-.71,1.7,.076,.193)
+ for(const k of [-1,1])for(const j of [-1,1]){
+ const x=k*.71-.09,z=j*.72+.11
+ cyl(g,bark,x,-.49,z,.092,1.06)
+ box(g,cream,x,.82,z,.119,1.46,.119)
+ box(g,brass,x,.29,z,.151,.084,.151)
+ beam(g,cream,V(x,1.02,z),V(x-k*.37,1.46,z),.049)
+ }
+ const canopy=group(g,-.09,0,.11)
+ roof(canopy,1.58,1.53,1.58,0x166463,.39)
+ box(g,0x1c6255,-.09,1.48,.849,1.65,.147,.099)
+ for(let j=0;j<3;j++)crate(g,-.56+.49*j,.105,-.396,.46)
+ crate(g,-.56,.57,-.396,.43);crate(g,-.552,.105,.318,.436)
+ batch(g)
+ const t=group(signalTower)
+ box(t,0x17635e,0,2.39,0,1.038,1.18,1.106)
+ for(let k of [-1,1])for(let j of [-1,1])box(t,cream,k*.499,2.42,j*.527,.11,1.154,.108)
+ for(let y of [2.071,2.97])box(t,brass,0,y,0,1.182,.09,1.22)
+ roof(t,1.148,3.087,1.183,0x125053,.72)
+ for(const [r,z,c] of [[.42,.565,brass],[.368,.592,ink],[.326,.619,0xffedbc]])
+ cyl(t,c,0,2.53,z,r,.042,r,32).rotation.x=pi/2
+ for(let j=0;j<12;j++){
+ let a=j*tau/12
+ box(t,ink,.27*sin(a),2.53+.27*cos(a),.647,.023,.06,.016,0,-a)
+ }
+ box(minuteDial,ink,0,.096,.088,.03,.276,.027)
+ box(hourDial,ink,0,.065,.087,.049,.184,.029)
+ cyl(t,brass,0,2.53,.719,.047,.058).rotation.x=pi/2
+ batch(t)
+}
+buildStationDetails()
 const lane=group(scene),wagon=group(scene),merchandise=group(wagon)
 for(let j=0;j<=60;j++){
  let f=.18+j*.0125,p=pointOn(railway,f),v=railway.getTangentAt(f),a=-Math.atan2(v.z,v.x)
@@ -5756,13 +5827,20 @@ batch(merchandise,false);batch(chassis,false)
 const courier=person(wagon,.904,0,0,.727,pi/2)
 for(let k of [-1,1])beam(wagon,bark,V(.46,.286,k*.217),V(1.13,.373,k*.217),.029)
 function updateDepot(){
- depotGroup.visible=S.logistics
+ depotGroup.visible=!!S.logistics
+ freightBay.visible=S.logistics>=2
+ signalTower.visible=S.logistics>=3
+ if(signalTower.visible){
+ const time=clockTime()+part
+ minuteDial.rotation.z=-time*tau/12
+ hourDial.rotation.z=-time*tau/144
+ }
  lane.visible=wagon.visible=S.logistics&&!trainReady()
  if(!wagon.visible)return
- let f=.557-.346*cos((S.dispatch+part)*tau/24)
+ let f=.557-.346*cos((S.dispatch+part)*tau/dispatchPeriod())
  const p=pointOn(railway,f),v=railway.getTangentAt(f)
  wagon.position.set(p.x,1.075,p.z)
- wagon.rotation.y=-Math.atan2(v.z,v.x)+(S.dispatch>=12?pi:0)
+ wagon.rotation.y=-Math.atan2(v.z,v.x)+(S.dispatch>=dispatchPeriod()/2?pi:0)
  merchandise.visible=S.rail+sum(S.cartBoxes)>0
  for(let m of rims)m.rotation.z=-f*length/.198
  courier.rotation.z=sin(artTime*9)*.076
@@ -5911,7 +5989,7 @@ function lightWorld(t){
 }
 const look=V(0,2.45,1),target=look.clone()
 let yaw=.105,tilt=.434,distance=48,theta=yaw,phi=tilt,radius=distance,mode='home',movieStart=0,artTime=0
-const features=[[-10.38,2.1,-.26,12.7,.43,.28],[1.44,3.04,.38,15.5,.36,.49],[8.5,1.47,7.8,15,.42,-.54],[15.35,3.69,1.55,12.3,.33,-.51],[-5.22,2.28,-5.85,12.8,.29,.15],[4.18,1.87,6.33,10.7,.37,.28],[millX,2.12,millZ,11.9,.42,.38]]
+const features=[[-10.38,2.1,-.26,12.7,.43,.28],[1.44,3.04,.38,15.5,.36,.49],[8.5,1.47,7.8,15,.42,-.54],[15.35,3.69,1.55,12.3,.33,-.51],[-5.22,2.28,-5.85,12.8,.29,.15],[3.67,2.22,6.33,11.8,.35,.28],[millX,2.12,millZ,11.9,.42,.38]]
 const phone=()=>innerWidth<=680&&innerHeight>=innerWidth
 const lowScreen=()=>innerHeight<=540&&innerWidth>innerHeight
 const intro=()=>phone()?min(182,max(60,(innerHeight<700?59:55.5)/cam.aspect)):min(118,max(46,76/cam.aspect))
@@ -6512,38 +6590,66 @@ function moveHint(){
  if(S.farm)return '到种植园收原豆'
  return '下一批原豆还有 '+(8-S.time%8)+' 秒'
 }
+function facilityStatus(level,ready){
+ if(!level)return '前往建造 ›'
+ return 'Lv.'+level+' · '+(level===3?'已满级':ready?'可升级':'查看升级')+' ›'
+}
+function facilityUpgrade(depot){
+ const level=depot?S.logistics:S.mill,levels=depot?depotLevels:millLevels
+ const prev=levels[level],next=levels[level+1]
+ if(!next)return '<div class="facilityMax">★　Lv.'+level+'　已满级　·　'+(depot?'每 '+prev.seconds+' 秒发车':'堆场容量 '+prev.capacity+' 根')+'</div>'
+ const ready=depot?canDispatch():canBuildMill()
+ const change=field=>(prev?prev[field]+' → ':'')+next[field]
+ const benefit=depot?'发车间隔　'+change('seconds')+' 秒':'每批 '+change('seconds')+' 秒　·　堆场 '+change('capacity')+' 根'
+ const cost='木材 '+next.wood+' 根'+(next.cash?'　·　'+money(next.cash):'')
+ const label=level?'升级'+(depot?'物流':'伐木场'):'建造'+(depot?'物流办公室':'伐木场')
+ const missing=[]
+ if(S.wood<next.wood)missing.push((next.wood-S.wood)+' 根木材')
+ if(S.cash<next.cash)missing.push(money(next.cash-S.cash))
+ return '<div class="facility"><div class="row"><b>Lv.'+(level+1)+'　'+next.name+'</b><span>'+cost+'</span></div>'+
+ '<div class="gain">'+benefit+'</div>'+
+ act(depot?'buildDepot':'buildMill',level+1,label,ready?'立即动工 ›':'还差 '+missing.join('、'),false,!ready,'bt primary')+'</div>'
+}
+function depotLink(){
+ return act('depot',0,'物流办公室',facilityStatus(S.logistics,canDispatch()),false,false,'bt')
+}
 function logisticsLink(){
  let html=''
  if(!S.logistics)html+=act('landMap',0,'返回地图搬运','<b>'+moveHint()+' ›</b>',false,false,'bt')
- if(built(2))html+=act('depot',0,'物流办公室',S.logistics?'自动收运中 ›':'建造以自动收运 ›',false,false,'bt')
+ if(built(2))html+=depotLink()
  return html
 }
 function depotPanel(){
- let html=stats([S.farm,'庄园待收 / 袋'],[S.beans,'工厂原豆 / 袋'],[sum(S.choc),'工厂待取 / 箱'])
+ let html=built(2)?facilityUpgrade(true):''
+ if(S.logistics){
+ html+=line('Lv.'+S.logistics+' · '+moveHint(),(dispatchPeriod()-S.dispatch)+' 秒后发车')
+ html+='<div class="track"><i></i></div>'
+ }
+ html+=stats([S.farm,'庄园待收 / 袋'],[S.beans,'工厂原豆 / 袋'],[sum(S.choc),'工厂待取 / 箱'])
  if(S.mill)html+=line('伐木场',S.timber+' 根待收 · '+(S.logistics?'自动入库':'地图收取'))
  html+=line('港口待装船',S.quayBeans+' 袋原豆 · '+sum(S.quay)+' 箱巧克力')
  if(S.logistics){
- let phase=S.dispatch
- return html+'<h4>'+moveHint()+'</h4>'+line('运输中',S.rail+' 袋原豆 · '+sum(S.cartBoxes)+' 箱巧克力')+
- '<p>每 24 秒从庄园发车。'+(built(1)?'先把原豆送到工厂，再把巧克力送去港口。':'直接将原豆送去港口。')+'<br>下次出发还有 '+(24-phase)+' 秒。离线期间照常收运。</p>'
- }
+ html+=line('运输中',S.rail+' 袋原豆 · '+sum(S.cartBoxes)+' 箱巧克力')+
+ '<p>每 '+dispatchPeriod()+' 秒从庄园发车。'+(built(1)?'先把原豆送到工厂，再把巧克力送去港口。':'直接将原豆送去港口。')+'木材随发车自动入库，离线期间照常收运。</p>'
+ }else{
  html+='<h4>手动搬运</h4>'+line('手上货物',carried()?handText():'空手')+
- '<p>点地图上的种植园收豆，送到港口直接出口，或送进工厂加工。成品也要从工厂取出，再送到港口。</p>'+
+ '<p>点地图上的种植园收豆，送到港口出口或送进工厂加工。成品也要从工厂取出，再送到港口。</p>'+
  act('landMap',0,'返回地图搬运','›',false,false,'bt')
  if(!built(2))return html+'<p>建好港口后，才能建物流办公室。</p>'
- html+='<div class="plan"><b>建造物流办公室</b><p>每 24 秒自动收运一趟，伐木场的木材也会自动入库。建成即配车，二级工厂启用火车。手上的货物也会交给车队。</p>'+line('木材　'+S.wood+' / '+depotCost.wood,'资金　'+money(S.cash)+' / '+money(depotCost.cash))+'</div>'
- if(S.wood<depotCost.wood)html+=forestLink()
- if(S.cash<depotCost.cash)html+='<p>还差 '+money(depotCost.cash-S.cash)+'，把原豆或巧克力送到港口出售。</p>'
- return html+act('buildDepot',0,'建造物流办公室','开启自动收运',false,!canDispatch(),'bt primary')
+ html+='<p>建成即配车，接手手上的货物，自动收取原豆、巧克力和木材。二级工厂启用火车。</p>'
+ }
+ if(depotPlan()&&S.wood<depotPlan().wood)html+=forestLink()
+ return html+millLink()
 }
 function depotBuilt(){
  goDepot();clearTimeout(toastTime);$('toast').style.opacity=0
- celebrate(4.14,1.05,6.37,2.51,[depotGroup])
+ celebrate(4.14,1.05,6.37,2.51,[[null,depotGroup,freightBay,signalTower][S.logistics]])
  const toast=$('prize')
- toast.innerHTML='<small>✦　巴伊亚　·　物流　✦</small><b>物流办公室落成</b><span>'+moveHint()+' · 每 24 秒发车</span>'
+ toast.innerHTML='<small>✦　巴伊亚　·　物流 Lv.'+S.logistics+'　✦</small><b>'+depotLevels[S.logistics].name+'落成</b><span>'+moveHint()+' · 每 '+dispatchPeriod()+' 秒发车</span>'
  toast.hidden=false;toast.getAnimations().forEach(a=>{a.cancel();a.play()})
  clearTimeout(prizeTimeout);prizeTimeout=setTimeout(()=>toast.hidden=true,3000)
 }
+
 function handleFreight(action){
  if(!onIslandMap())return
  const text=handText()
@@ -6583,38 +6689,35 @@ function freightPositions(pin,occupied){
 function freightHUD(){
  const btn=$('dispatchLink')
  btn.hidden=!built(0)||!onIslandMap()
- $('haulTitle').textContent=S.logistics?'物流办公室':carried()?'携带 '+handText():'手动搬运'
+ $('haulTitle').textContent=S.logistics?'物流 Lv.'+S.logistics+' · '+dispatchPeriod()+' 秒/趟':carried()?'携带 '+handText():'手动搬运'
  $('haulInfo').textContent=moveHint()+(S.logistics||!built(2)?' ›':'')
  const link=$('haulBuild')
- link.hidden=S.logistics||!built(2)
- link.textContent=canDispatch()?'✦ 可建物流办公室 ›':'建物流办公室 ›'
+ link.hidden=!built(2)||!!S.logistics&&!canDispatch()
+ link.textContent=S.logistics?'✦ 升级物流 ›':canDispatch()?'✦ 可建物流办公室 ›':'建物流办公室 ›'
  btn.classList.toggle('loaded',!!carried())
 }
 
 function visitMill(){focus(6);openPanel(5,false)}
 function millLink(){
- return act('mill',0,'伐木场',S.mill?'Lv.'+S.mill+' · '+S.timber+' 根待收 ›':'前往建造 ›',false,false,'bt')
+ return act('mill',0,'伐木场',facilityStatus(S.mill,canBuildMill()),false,false,'bt')
 }
 function millPanel(){
- const plan=millPlan(),level=millLevels[S.mill]
+ const level=millLevels[S.mill]
  const trees=[S.forest.filter(t=>t<=S.time).length,'可伐树木'],stock=[S.wood,'库存 / 根']
- let html=level?stats(stock,[S.timber+' / '+level.capacity,'场内 / 根'],trees):stats(stock,trees)
+ let html=(built(2)?facilityUpgrade(false):'')+(level?stats(stock,[S.timber+' / '+level.capacity,'场内 / 根'],trees):stats(stock,trees))
  if(!built(2)){
  return html+'<p>点地图上的树木或金色标记砍树，每棵得 4 根木材，36 秒再生。先建种植园和港口，再用 8 根木材建伐木场。</p>'+forestLink()+act('site',nextSite(),'前往'+names[nextSite()],'›',false,false,'bt primary')
  }
  if(level){
  const full=S.timber>=level.capacity
- html+='<h4>Lv.'+S.mill+' · '+level.name+'</h4>'+line('每批 4 根',full?'堆场已满 · 等待收取':(level.seconds-S.millTime)+' 秒后完成')
+ html+=line('每 '+level.seconds+' 秒产 4 根',full?'堆场已满 · 等待收取':(level.seconds-S.millTime)+' 秒后完成')
  html+='<div class="track"><i style="width:'+ (full?100:100*S.millTime/level.seconds)+'%"></i></div>'
- if(S.logistics)html+='<p>物流办公室每 24 秒收取木材。下次入库还有 '+(24-S.dispatch)+' 秒。</p>'
+ if(S.logistics)html+='<p>物流每 '+dispatchPeriod()+' 秒收取木材。下次入库还有 '+(dispatchPeriod()-S.dispatch)+' 秒。</p>'
  else html+='<p>工人把木材留在堆场，堆满后暂停生产。点地图上的「收木材」入库。</p>'+act('millMap',0,'返回地图',S.timber?'收木材 '+S.timber+' 根 ›':'查看堆场 ›',false,false,'bt')
  }else html+='<p>工人会在专用林地采伐，岛上的树仍可手动砍伐。'+(S.logistics?'物流办公室负责自动入库。':'木材备好后，点地图上的木堆收取。')+'</p>'
- if(plan){
- html+='<div class="plan"><b>'+(level?'升级为':'建造')+plan.name+'</b><p>每 '+plan.seconds+' 秒备好 4 根木材，堆场可存 '+plan.capacity+' 根。</p>'+line('木材　'+S.wood+' / '+plan.wood,plan.cash?'资金　'+money(S.cash)+' / '+money(plan.cash):'')+'</div>'
- html+=act('buildMill',0,level?'升级伐木场':'建造伐木场',canBuildMill()?'立即动工 ›':S.wood<plan.wood?'还差 '+(plan.wood-S.wood)+' 根木材':'还差 '+money(plan.cash-S.cash),false,!canBuildMill(),'bt primary')
- }else html+='<p>★ 伐木场已满级</p>'
+
  html+=forestLink()
- if(level&&!S.logistics)html+=act('depot',0,'物流办公室','开启自动收运 ›',false,false,'bt')
+ if(level)html+=depotLink()
  return html+'<p>点岛上的树可额外获得 4 根木材，36 秒后再生。</p>'
 }
 function millReward(){
@@ -6659,7 +6762,7 @@ function millPosition(pin,occupied,top,bottom){
 
 function panelContent(i){
  const route=routes[S.dest],next=routes[S.market],p=products[S.recipe],level=S.level[i]
- let html='<div class="title">'+icon(i===6?'boat':illustrations[i]||'wood')+'<div><small>'+['BAHIA · ESTATE','CHOCOLATERIE','PORTO · BAHIA','TRADE ROUTES','COCOA EMPIRE','TIMBER','BAHIA · EXPRESS'][i]+'</small><strong>'+['巴伊亚庄园','巧克力工厂','巴伊亚港','世界航线','帝国商会',built(2)?'河口伐木场':'岛上林地','物流办公室'][i]+'</strong></div><button class="sheetGrip" title="展开或收起" data-action="sheet">'+icon('up')+'</button><button class="x" title="关闭" data-action="close">'+icon('close')+'</button></div>'
+ let html='<div class="title">'+icon(i===6?'boat':illustrations[i]||'wood')+'<div><small>'+['BAHIA · ESTATE','CHOCOLATERIE','PORTO · BAHIA','TRADE ROUTES','COCOA EMPIRE','TIMBER'+(S.mill?' · Lv.'+S.mill:''),'EXPRESS'+(S.logistics?' · Lv.'+S.logistics:'')][i]+'</small><strong>'+['巴伊亚庄园','巧克力工厂','巴伊亚港','世界航线','帝国商会',S.mill?millLevels[S.mill].name:built(2)?'河口伐木场':'岛上林地',S.logistics?depotLevels[S.logistics].name:'物流办公室'][i]+'</strong></div><button class="sheetGrip" title="展开或收起" data-action="sheet">'+icon('up')+'</button><button class="x" title="关闭" data-action="close">'+icon('close')+'</button></div>'
  if(i===5)return html+millPanel()
  if(i===6)return html+depotPanel()
  if(i<3){
@@ -6699,7 +6802,7 @@ function panelContent(i){
  }
  if(i===3&&!built(1))return html+'<p>建好种植园和港口后，可以向里斯本出口原豆。工厂落成后，可开通其他航线。</p>'+act('site',nextSite(),'前往建造'+names[nextSite()],'›',false,false,'bt primary')
  if(i===3)html+=(mode==='globe'?'':chart())+'<p>从巴伊亚出发，按当前配方「'+p.name+'」报价。开通费只付一次，切换航线在下次装船时生效。</p>'+routes.map((q,j)=>act('route',j,line(q.name+' · '+q.days+' 秒',!S.ports[j]?'开通 '+money(q.cost):j===S.market?'下趟已选 ✓':'选择航线'),'<small>'+money(price(j,S.recipe))+' / 箱　'+q.note+'</small>',j===S.market,!S.ports[j]&&S.cash<q.cost)).join('')
- if(i===4)html+=(built(2)?millLink()+act('depot',0,'物流办公室',S.logistics?'已建成 ›':'前往建设 ›',false,false,'bt'):'')+'<h4>'+islandName()+' · 建设 '+progressCount()+' / 12</h4>'+[0,2,1].map(j=>act('site',j,names[j],'<b>'+ (built(j)?titles[j][S.level[j]]+'　Lv.'+(S.level[j]+1):'待开发')+' ›</b>',false,false,'bt')).join('')+(hasOld?act('slot',0,slot==='legacy'?'返回新岛存档':'切换到原版存档','⇄',false,false,'bt'):'')+stats([money(S.income),'累计营收'],[S.sold,'出口 / 箱'],[S.ports.filter(Boolean).length+' / 3','海外市场'])+'<h4>'+(S.won?'帝国目标已达成':'帝国目标')+'</h4><p>开通全部航线，累计出口 350 箱巧克力，并完成 6 次升级（已完成 '+upgradeCount()+' 次）。</p><h4>商会日志</h4>'+(S.logs.slice(0,4).map(([t,m])=>'<div class="log">第 '+(1+floor((t+90)/288))+' 天　'+m+'</div>').join('')||'<p>登岛后，点击金色木材标记即可砍树。</p>')+'<h4>操作指南</h4><p>单指转动岛屿，双指缩放或平移。轻点底栏进入场景，上拉面板标题展开，下滑收起。点倍速切换速度，点右下角的更多按钮进入电影模式。电脑可按 H 回全景、F 观赏、空格暂停。</p><p>'+(storageOK?'进度自动保存在此浏览器，离线最多结算 8 小时。暂停时离线经营也会停止。':'此浏览器禁用了本地存储，进度无法保存。')+'</p>'
+ if(i===4)html+=(built(2)?millLink()+depotLink():'')+'<h4>'+islandName()+' · 建设 '+progressCount()+' / 12</h4>'+[0,2,1].map(j=>act('site',j,names[j],'<b>'+ (built(j)?titles[j][S.level[j]]+'　Lv.'+(S.level[j]+1):'待开发')+' ›</b>',false,false,'bt')).join('')+(hasOld?act('slot',0,slot==='legacy'?'返回新岛存档':'切换到原版存档','⇄',false,false,'bt'):'')+stats([money(S.income),'累计营收'],[S.sold,'出口 / 箱'],[S.ports.filter(Boolean).length+' / 3','海外市场'])+'<h4>'+(S.won?'帝国目标已达成':'帝国目标')+'</h4><p>开通全部航线，累计出口 350 箱巧克力，并完成 6 次升级（已完成 '+upgradeCount()+' 次）。</p><h4>商会日志</h4>'+(S.logs.slice(0,4).map(([t,m])=>'<div class="log">第 '+(1+floor((t+90)/288))+' 天　'+m+'</div>').join('')||'<p>登岛后，点击金色木材标记即可砍树。</p>')+'<h4>操作指南</h4><p>单指转动岛屿，双指缩放或平移。轻点底栏进入场景，上拉面板标题展开，下滑收起。点倍速切换速度，点右下角的更多按钮进入电影模式。电脑可按 H 回全景、F 观赏、空格暂停。</p><p>'+(storageOK?'进度自动保存在此浏览器，离线最多结算 8 小时。暂停时离线经营也会停止。':'此浏览器禁用了本地存储，进度无法保存。')+'</p>'
  return html
 }
 function hud(){
@@ -6743,6 +6846,7 @@ function hud(){
  let version=panelView+'/'+mode+'/'+S.logistics+'/'+S.mill+'/'+S.level.join()+'/'+(S.wood>=buildPrice(panelView<3?panelView:0).wood)
  if(box.dataset.view!==version){box.innerHTML=next.innerHTML;box.dataset.view=version}else sync(box,next)
  box.querySelectorAll('[data-live]').forEach(b=>b.textContent=(b.dataset.live==='boat'?trip()-S.age:12-S.time%12)+' 秒')
+ if(panelView===6&&S.logistics)box.querySelector('.track i').style.width=100*S.dispatch/dispatchPeriod()+'%'
  if(panelView===5&&S.mill)box.querySelector('.track i').style.width=(S.timber>=millLevels[S.mill].capacity?100:100*S.millTime/millLevels[S.mill].seconds)+'%'
  }
  updatePanelScroll()
@@ -6755,7 +6859,7 @@ $('ui').addEventListener('click',e=>{
  if(b.parentNode===$('nav'))visit(+d.open)
  else if(b.id==='manage')openPanel(locationId)
  else if(d.action==='mill'||(d.open==='5'&&built(2)))visitMill()
- else if(d.action==='buildMill'){if(buildMill())millReward()}
+ else if(d.action==='buildMill'){if(i===S.mill+1&&buildMill())millReward()}
  else if(d.action==='millMap'){focus('home');closePanel()}
  else if(d.open!=null)openPanel(+d.open,b.parentNode!==$('ports'))
  else if(b.id==='cycleSpeed')setSpeed(S.speed?({1:3,3:10,10:1})[S.speed]:lastPace)
@@ -6772,10 +6876,10 @@ $('ui').addEventListener('click',e=>{
  closePanel();focus(mode==='train'?'ship':'train');announce(mode==='ship'?'跟随商船 · 再点切换火车':'跟随火车 · 再点切换商船')}
  else if(d.move)return
  else if(d.action==='depot')goDepot()
- else if(d.action==='buildDepot'){if(buildDepot())depotBuilt()}
+ else if(d.action==='buildDepot'){if(i===S.logistics+1&&buildDepot())depotBuilt()}
  else if(d.action==='landMap'){focus('home');closePanel();announce(moveHint())}
  else if(d.action==='forest'){
- const goal=panelView===5?Infinity:panelView===6?depotCost.wood:buildPrice(panelView).wood
+ const goal=panelView===5?Infinity:panelView===6?(depotPlan()?.wood||Infinity):buildPrice(panelView).wood
  focus('home');woodTarget=goal;closePanel();announce('点击地图上的树木或金色木材标记')
  }
  else if(d.action==='site')visit(i)
