@@ -81,6 +81,19 @@ header{top:7px}footer{bottom:8px}nav button{height:51px;font-size:10px}nav svg{w
 @media(max-width:360px){.brand strong{display:none}#stock button{gap:3px;padding:6px 4px}#stock b{font-size:14px}#tools button{width:31px;height:31px}}
 #roomBack:hover:not(:disabled){background:#493728}.stats{flex-wrap:wrap;gap:10px}
 #panel{overscroll-behavior:contain}
+/* The system scroll indicator fades out on touch screens. Keep a separate track
+   outside the scrolling content so sticky headers and live updates never move it. */
+#panel{scrollbar-width:none}
+#panel::-webkit-scrollbar{display:none}
+#panelScroll{position:absolute;z-index:2;pointer-events:auto;touch-action:none;cursor:pointer;
+ width:18px;transform:translateX(-100%);border-radius:12px;outline-offset:-3px}
+#panelScroll::before,#panelScroll i{content:"";position:absolute;left:6px;top:0;width:6px;
+ border-radius:8px;pointer-events:none}
+#panelScroll::before{height:100%;background:#ffdc9338;box-shadow:0 0 0 1px #130b06a8}
+#panelScroll i{background:linear-gradient(#ffe9af,#e8ac54);box-shadow:0 0 4px #ffb44840}
+#panelScroll:active i,#panelScroll:focus-visible i{background:#fff3c6;box-shadow:0 0 7px #ffb44880}
+#panelScroll:focus-visible{outline:1px solid #ffda8a}
+
 @media(max-width:960px) and (min-width:881px){.brand small{font-size:7px}.brand strong{font-size:19px}.brand svg{width:32px}#stock button{min-width:80px;padding:4px 10px}#stock b{font-size:18px}}
 @media(max-width:760px) and (min-width:681px){#stock button{min-width:70px;padding:4px 7px}#stock b{font-size:16px}}
 #sceneBar{position:absolute;top:calc(var(--pad) + 76px);left:var(--pad);border-radius:26px;padding:4px;display:flex;align-items:center}
@@ -295,6 +308,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 <button id="tier" class="shell" data-open="4" hidden><b id="tierName"></b><span id="tierValue"></span></button>
 <div id="prize" hidden></div>
 <aside id="panel" hidden></aside>
+<div id="panelScroll" hidden role="scrollbar" tabindex="0" aria-label="面板滚动位置" aria-orientation="vertical" aria-controls="panel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
 <div id="sceneBar" class="shell" hidden><button id="roomBack" title="返回全景 (H)">‹ 全景</button><button id="manage"></button></div>
 <div id="ports" hidden></div><div id="toast" role="status"></div>
 </div>
@@ -6242,10 +6256,66 @@ function setTools(open){
  $('tools').classList.toggle('expanded',open)
  $('moreTools').setAttribute('aria-expanded',String(open))
 }
+// All management views share this scroll container. Keep native swipe inertia.
+function installPanelScroll(){
+ const panel=$('panel'),rail=$('panelScroll'),thumb=rail.firstElementChild
+ let travel=0,limit=0,drag=null
+ function position(){
+ if(!limit)return
+ const f=clamp(panel.scrollTop/limit)
+ thumb.style.transform='translateY('+(f*travel)+'px)'
+ rail.setAttribute('aria-valuenow',Math.round(f*100))
+ }
+ function measure(){
+ limit=panel.hidden?0:panel.scrollHeight-panel.clientHeight
+ rail.hidden=limit<=0
+ if(rail.hidden){drag=null;return}
+ const title=panel.querySelector('.title')
+ const fixed=title&&getComputedStyle(title).position==='sticky'?title.offsetHeight:0
+ const inset=max(20,fixed+8),track=panel.clientHeight-inset-19
+ const size=clamp(Math.round(track*(panel.clientHeight-fixed)/(panel.scrollHeight-fixed)),32,track-8)
+ travel=track-size
+ rail.style.left=panel.offsetLeft+panel.offsetWidth+'px'
+ rail.style.top=panel.offsetTop+panel.clientTop+inset+'px'
+ rail.style.height=track+'px'
+ thumb.style.height=size+'px'
+ position()
+ }
+ function seek(y){
+ if(travel>0)panel.scrollTop=limit*clamp((y-rail.getBoundingClientRect().top-drag.grab)/travel)
+ }
+ rail.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0)return
+ const box=thumb.getBoundingClientRect()
+ const inside=e.clientY>=box.top&&e.clientY<=box.bottom
+ drag={id:e.pointerId,grab:inside?e.clientY-box.top:box.height/2}
+ rail.setPointerCapture(e.pointerId)
+ if(!inside)seek(e.clientY)
+ })
+ rail.addEventListener('pointermove',e=>{if(drag?.id===e.pointerId)seek(e.clientY)})
+ rail.addEventListener('lostpointercapture',()=>drag=null)
+ rail.addEventListener('wheel',e=>{
+ if(e.ctrlKey)return
+ e.preventDefault()
+ panel.scrollTop+=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?panel.clientHeight:1)
+ },{passive:false})
+ rail.addEventListener('keydown',e=>{
+ const step=panel.clientHeight*.75
+ const delta={ArrowUp:-40,ArrowDown:40,PageUp:-step,PageDown:step,Home:-limit,End:limit}[e.key]
+ if(delta===undefined)return
+ e.preventDefault();panel.scrollTop+=delta
+ })
+ panel.addEventListener('scroll',position,{passive:true})
+ new ResizeObserver(measure).observe(panel)
+ window.addEventListener('resize',measure)
+ return measure
+}
+const updatePanelScroll=installPanelScroll()
 function expandSheet(){
  const box=$('panel')
  box.classList.toggle('tall')
  box.scrollTop=0
+ updatePanelScroll()
  stillKey=''
 }
 let swipe=null
@@ -6477,6 +6547,7 @@ function hud(){
  if(box.dataset.view!==version){box.innerHTML=next.innerHTML;box.dataset.view=version}else sync(box,next)
  box.querySelectorAll('[data-live]').forEach(b=>b.textContent=(b.dataset.live==='boat'?trip()-S.age:12-S.time%12)+' 秒')
  }
+ updatePanelScroll()
 }
 function setSpeed(v){if(S.speed)lastPace=S.speed;S.speed=v;save();hud()}
 $('ui').addEventListener('click',e=>{
