@@ -311,6 +311,10 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #panel .bt[data-action="recipes"]{color:#fcdb95;border-color:#d2a464;background:#21645855}
 #pins .freight[data-move=pickCane]{background:linear-gradient(#897125,#725018)}
 #pins .freight[data-move=pickCoconut]{background:linear-gradient(#098180,#14515e)}
+.civicNext{color:#f5c77e;font-size:13px;line-height:1.6;margin:7px 0}
+#panel .bt[data-action="town"]{color:#ffe4a3;border-color:#c69954;background:#1b776035}
+#panel .facility .bt{position:static!important;box-shadow:none!important}
+@media(orientation:portrait) and (max-width:360px){#tier{padding:0 8px}#tierValue{font-size:11px}}
 </style><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="icon" href="./icon-192.png"></head><body>
 <div id="error" hidden>请用支持 WebGL 2 的浏览器打开，并启用硬件加速。</div>
 <canvas id="stage"></canvas>
@@ -4193,10 +4197,67 @@ void main() {
 }`,Jo=class{constructor(){this.texture=null,this.mesh=null,this.depthNear=0,this.depthFar=0}init(t,e){if(this.texture===null){let n=new ds(t.texture);(t.depthNear!==e.depthNear||t.depthFar!==e.depthFar)&&(this.depthNear=t.depthNear,this.depthFar=t.depthFar),this.texture=n}}getMesh(t){if(this.texture!==null&&this.mesh===null){let e=t.cameras[0].viewport,n=new Oe({vertexShader:um,fragmentShader:dm,uniforms:{depthColor:{value:this.texture},depthWidth:{value:e.z},depthHeight:{value:e.w}}});this.mesh=new Me(new Zn(20,20),n)}return this.mesh}reset(){this.texture=null,this.mesh=null}getDepthTexture(){return this.texture}},$o=class extends gn{constructor(t,e){super();let n=this,s=null,r=1,a=null,o="local-floor",c=1,l=null,h=null,d=null,f=null,p=null,g=null,y=typeof XRWebGLBinding<"u",m=new Jo,u={},T=e.getContextAttributes(),b=null,S=null,w=[],A=[],R=new Rt,L=null,M=new ye;M.viewport=new oe;let v=new ye;v.viewport=new oe;let I=[M,v],F=new Pr,V=null,G=null;this.cameraAutoUpdate=!0,this.enabled=!1,this.isPresenting=!1,this.getController=function(Y){let $=w[Y];return $===void 0&&($=new Ci,w[Y]=$),$.getTargetRaySpace()},this.getControllerGrip=function(Y){let $=w[Y];return $===void 0&&($=new Ci,w[Y]=$),$.getGripSpace()},this.getHand=function(Y){let $=w[Y];return $===void 0&&($=new Ci,w[Y]=$),$.getHandSpace()};function q(Y){let $=A.indexOf(Y.inputSource);if($===-1)return;let dt=w[$];dt!==void 0&&(dt.update(Y.inputSource,Y.frame,l||a),dt.dispatchEvent({type:Y.type,data:Y.inputSource}))}function W(){s.removeEventListener("select",q),s.removeEventListener("selectstart",q),s.removeEventListener("selectend",q),s.removeEventListener("squeeze",q),s.removeEventListener("squeezestart",q),s.removeEventListener("squeezeend",q),s.removeEventListener("end",W),s.removeEventListener("inputsourceschange",et);for(let Y=0;Y<w.length;Y++){let $=A[Y];$!==null&&(A[Y]=null,w[Y].disconnect($))}V=null,G=null,m.reset();for(let Y in u)delete u[Y];t.setRenderTarget(b),p=null,f=null,d=null,s=null,S=null,Wt.stop(),n.isPresenting=!1,t.setPixelRatio(L),t.setSize(R.width,R.height,!1),n.dispatchEvent({type:"sessionend"})}this.setFramebufferScaleFactor=function(Y){r=Y,n.isPresenting===!0&&console.warn("THREE.WebXRManager: Cannot change framebuffer scale while presenting.")},this.setReferenceSpaceType=function(Y){o=Y,n.isPresenting===!0&&console.warn("THREE.WebXRManager: Cannot change reference space type while presenting.")},this.getReferenceSpace=function(){return l||a},this.setReferenceSpace=function(Y){l=Y},this.getBaseLayer=function(){return f!==null?f:p},this.getBinding=function(){return d===null&&y&&(d=new XRWebGLBinding(s,e)),d},this.getFrame=function(){return g},this.getSession=function(){return s},this.setSession=async function(Y){if(s=Y,s!==null){if(b=t.getRenderTarget(),s.addEventListener("select",q),s.addEventListener("selectstart",q),s.addEventListener("selectend",q),s.addEventListener("squeeze",q),s.addEventListener("squeezestart",q),s.addEventListener("squeezeend",q),s.addEventListener("end",W),s.addEventListener("inputsourceschange",et),T.xrCompatible!==!0&&await e.makeXRCompatible(),L=t.getPixelRatio(),t.getSize(R),y&&"createProjectionLayer"in XRWebGLBinding.prototype){let dt=null,It=null,Mt=null;T.depth&&(Mt=T.stencil?e.DEPTH24_STENCIL8:e.DEPTH_COMPONENT24,dt=T.stencil?Ui:Ei,It=T.stencil?Di:rn);let kt={colorFormat:e.RGBA8,depthFormat:Mt,scaleFactor:r};d=this.getBinding(),f=d.createProjectionLayer(kt),s.updateRenderState({layers:[f]}),t.setPixelRatio(1),t.setSize(f.textureWidth,f.textureHeight,!1),S=new He(f.textureWidth,f.textureHeight,{format:Pe,type:$e,depthTexture:new Yn(f.textureWidth,f.textureHeight,It,void 0,void 0,void 0,void 0,void 0,void 0,dt),stencilBuffer:T.stencil,colorSpace:t.outputColorSpace,samples:T.antialias?4:0,resolveDepthBuffer:f.ignoreDepthValues===!1,resolveStencilBuffer:f.ignoreDepthValues===!1})}else{let dt={antialias:T.antialias,alpha:!0,depth:T.depth,stencil:T.stencil,framebufferScaleFactor:r};p=new XRWebGLLayer(s,e,dt),s.updateRenderState({baseLayer:p}),t.setPixelRatio(1),t.setSize(p.framebufferWidth,p.framebufferHeight,!1),S=new He(p.framebufferWidth,p.framebufferHeight,{format:Pe,type:$e,colorSpace:t.outputColorSpace,stencilBuffer:T.stencil,resolveDepthBuffer:p.ignoreDepthValues===!1,resolveStencilBuffer:p.ignoreDepthValues===!1})}S.isXRRenderTarget=!0,this.setFoveation(c),l=null,a=await s.requestReferenceSpace(o),Wt.setContext(s),Wt.start(),n.isPresenting=!0,n.dispatchEvent({type:"sessionstart"})}},this.getEnvironmentBlendMode=function(){if(s!==null)return s.environmentBlendMode},this.getDepthTexture=function(){return m.getDepthTexture()};function et(Y){for(let $=0;$<Y.removed.length;$++){let dt=Y.removed[$],It=A.indexOf(dt);It>=0&&(A[It]=null,w[It].disconnect(dt))}for(let $=0;$<Y.added.length;$++){let dt=Y.added[$],It=A.indexOf(dt);if(It===-1){for(let kt=0;kt<w.length;kt++)if(kt>=A.length){A.push(dt),It=kt;break}else if(A[kt]===null){A[kt]=dt,It=kt;break}if(It===-1)break}let Mt=w[It];Mt&&Mt.connect(dt)}}let k=new D,rt=new D;function ct(Y,$,dt){k.setFromMatrixPosition($.matrixWorld),rt.setFromMatrixPosition(dt.matrixWorld);let It=k.distanceTo(rt),Mt=$.projectionMatrix.elements,kt=dt.projectionMatrix.elements,_e=Mt[14]/(Mt[10]-1),C=Mt[14]/(Mt[10]+1),ne=(Mt[9]+1)/Mt[5],Lt=(Mt[9]-1)/Mt[5],wt=(Mt[8]-1)/Mt[0],mt=(kt[8]+1)/kt[0],ie=_e*wt,gt=_e*mt,Ft=It/(-wt+mt),pe=Ft*-wt;if($.matrixWorld.decompose(Y.position,Y.quaternion,Y.scale),Y.translateX(pe),Y.translateZ(Ft),Y.matrixWorld.compose(Y.position,Y.quaternion,Y.scale),Y.matrixWorldInverse.copy(Y.matrixWorld).invert(),Mt[10]===-1)Y.projectionMatrix.copy($.projectionMatrix),Y.projectionMatrixInverse.copy($.projectionMatrixInverse);else{let ce=_e+Ft,E=C+Ft,_=ie-pe,O=gt+(It-pe),X=ne*C/E*ce,J=Lt*C/E*ce;Y.projectionMatrix.makePerspective(_,O,X,J,ce,E),Y.projectionMatrixInverse.copy(Y.projectionMatrix).invert()}}function St(Y,$){$===null?Y.matrixWorld.copy(Y.matrix):Y.matrixWorld.multiplyMatrices($.matrixWorld,Y.matrix),Y.matrixWorldInverse.copy(Y.matrixWorld).invert()}this.updateCamera=function(Y){if(s===null)return;let $=Y.near,dt=Y.far;m.texture!==null&&(m.depthNear>0&&($=m.depthNear),m.depthFar>0&&(dt=m.depthFar)),F.near=v.near=M.near=$,F.far=v.far=M.far=dt,(V!==F.near||G!==F.far)&&(s.updateRenderState({depthNear:F.near,depthFar:F.far}),V=F.near,G=F.far),F.layers.mask=Y.layers.mask|6,M.layers.mask=F.layers.mask&3,v.layers.mask=F.layers.mask&5;let It=Y.parent,Mt=F.cameras;St(F,It);for(let kt=0;kt<Mt.length;kt++)St(Mt[kt],It);Mt.length===2?ct(F,M,v):F.projectionMatrix.copy(M.projectionMatrix),Bt(Y,F,It)};function Bt(Y,$,dt){dt===null?Y.matrix.copy($.matrixWorld):(Y.matrix.copy(dt.matrixWorld),Y.matrix.invert(),Y.matrix.multiply($.matrixWorld)),Y.matrix.decompose(Y.position,Y.quaternion,Y.scale),Y.updateMatrixWorld(!0),Y.projectionMatrix.copy($.projectionMatrix),Y.projectionMatrixInverse.copy($.projectionMatrixInverse),Y.isPerspectiveCamera&&(Y.fov=ur*2*Math.atan(1/Y.projectionMatrix.elements[5]),Y.zoom=1)}this.getCamera=function(){return F},this.getFoveation=function(){if(!(f===null&&p===null))return c},this.setFoveation=function(Y){c=Y,f!==null&&(f.fixedFoveation=Y),p!==null&&p.fixedFoveation!==void 0&&(p.fixedFoveation=Y)},this.hasDepthSensing=function(){return m.texture!==null},this.getDepthSensingMesh=function(){return m.getMesh(F)},this.getCameraTexture=function(Y){return u[Y]};let Kt=null;function ee(Y,$){if(h=$.getViewerPose(l||a),g=$,h!==null){let dt=h.views;p!==null&&(t.setRenderTargetFramebuffer(S,p.framebuffer),t.setRenderTarget(S));let It=!1;dt.length!==F.cameras.length&&(F.cameras.length=0,It=!0);for(let C=0;C<dt.length;C++){let ne=dt[C],Lt=null;if(p!==null)Lt=p.getViewport(ne);else{let mt=d.getViewSubImage(f,ne);Lt=mt.viewport,C===0&&(t.setRenderTargetTextures(S,mt.colorTexture,mt.depthStencilTexture),t.setRenderTarget(S))}let wt=I[C];wt===void 0&&(wt=new ye,wt.layers.enable(C),wt.viewport=new oe,I[C]=wt),wt.matrix.fromArray(ne.transform.matrix),wt.matrix.decompose(wt.position,wt.quaternion,wt.scale),wt.projectionMatrix.fromArray(ne.projectionMatrix),wt.projectionMatrixInverse.copy(wt.projectionMatrix).invert(),wt.viewport.set(Lt.x,Lt.y,Lt.width,Lt.height),C===0&&(F.matrix.copy(wt.matrix),F.matrix.decompose(F.position,F.quaternion,F.scale)),It===!0&&F.cameras.push(wt)}let Mt=s.enabledFeatures;if(Mt&&Mt.includes("depth-sensing")&&s.depthUsage=="gpu-optimized"&&y){d=n.getBinding();let C=d.getDepthInformation(dt[0]);C&&C.isValid&&C.texture&&m.init(C,s.renderState)}if(Mt&&Mt.includes("camera-access")&&y){t.state.unbindTexture(),d=n.getBinding();for(let C=0;C<dt.length;C++){let ne=dt[C].camera;if(ne){let Lt=u[ne];Lt||(Lt=new ds,u[ne]=Lt);let wt=d.getCameraImage(ne);Lt.sourceTexture=wt}}}}for(let dt=0;dt<w.length;dt++){let It=A[dt],Mt=w[dt];It!==null&&Mt!==void 0&&Mt.update(It,$,l||a)}Kt&&Kt(Y,$),$.detectedPlanes&&n.dispatchEvent({type:"planesdetected",data:$}),g=null}let Wt=new Wc;Wt.setAnimationLoop(ee),this.setAnimationLoop=function(Y){Kt=Y},this.dispose=function(){}}},ei=new Ge,fm=new Yt;function pm(i,t){function e(m,u){m.matrixAutoUpdate===!0&&m.updateMatrix(),u.value.copy(m.matrix)}function n(m,u){u.color.getRGB(m.fogColor.value,Lo(i)),u.isFog?(m.fogNear.value=u.near,m.fogFar.value=u.far):u.isFogExp2&&(m.fogDensity.value=u.density)}function s(m,u,T,b,S){u.isMeshBasicMaterial||u.isMeshLambertMaterial?r(m,u):u.isMeshToonMaterial?(r(m,u),d(m,u)):u.isMeshPhongMaterial?(r(m,u),h(m,u)):u.isMeshStandardMaterial?(r(m,u),f(m,u),u.isMeshPhysicalMaterial&&p(m,u,S)):u.isMeshMatcapMaterial?(r(m,u),g(m,u)):u.isMeshDepthMaterial?r(m,u):u.isMeshDistanceMaterial?(r(m,u),y(m,u)):u.isMeshNormalMaterial?r(m,u):u.isLineBasicMaterial?(a(m,u),u.isLineDashedMaterial&&o(m,u)):u.isPointsMaterial?c(m,u,T,b):u.isSpriteMaterial?l(m,u):u.isShadowMaterial?(m.color.value.copy(u.color),m.opacity.value=u.opacity):u.isShaderMaterial&&(u.uniformsNeedUpdate=!1)}function r(m,u){m.opacity.value=u.opacity,u.color&&m.diffuse.value.copy(u.color),u.emissive&&m.emissive.value.copy(u.emissive).multiplyScalar(u.emissiveIntensity),u.map&&(m.map.value=u.map,e(u.map,m.mapTransform)),u.alphaMap&&(m.alphaMap.value=u.alphaMap,e(u.alphaMap,m.alphaMapTransform)),u.bumpMap&&(m.bumpMap.value=u.bumpMap,e(u.bumpMap,m.bumpMapTransform),m.bumpScale.value=u.bumpScale,u.side===ge&&(m.bumpScale.value*=-1)),u.normalMap&&(m.normalMap.value=u.normalMap,e(u.normalMap,m.normalMapTransform),m.normalScale.value.copy(u.normalScale),u.side===ge&&m.normalScale.value.negate()),u.displacementMap&&(m.displacementMap.value=u.displacementMap,e(u.displacementMap,m.displacementMapTransform),m.displacementScale.value=u.displacementScale,m.displacementBias.value=u.displacementBias),u.emissiveMap&&(m.emissiveMap.value=u.emissiveMap,e(u.emissiveMap,m.emissiveMapTransform)),u.specularMap&&(m.specularMap.value=u.specularMap,e(u.specularMap,m.specularMapTransform)),u.alphaTest>0&&(m.alphaTest.value=u.alphaTest);let T=t.get(u),b=T.envMap,S=T.envMapRotation;b&&(m.envMap.value=b,ei.copy(S),ei.x*=-1,ei.y*=-1,ei.z*=-1,b.isCubeTexture&&b.isRenderTargetTexture===!1&&(ei.y*=-1,ei.z*=-1),m.envMapRotation.value.setFromMatrix4(fm.makeRotationFromEuler(ei)),m.flipEnvMap.value=b.isCubeTexture&&b.isRenderTargetTexture===!1?-1:1,m.reflectivity.value=u.reflectivity,m.ior.value=u.ior,m.refractionRatio.value=u.refractionRatio),u.lightMap&&(m.lightMap.value=u.lightMap,m.lightMapIntensity.value=u.lightMapIntensity,e(u.lightMap,m.lightMapTransform)),u.aoMap&&(m.aoMap.value=u.aoMap,m.aoMapIntensity.value=u.aoMapIntensity,e(u.aoMap,m.aoMapTransform))}function a(m,u){m.diffuse.value.copy(u.color),m.opacity.value=u.opacity,u.map&&(m.map.value=u.map,e(u.map,m.mapTransform))}function o(m,u){m.dashSize.value=u.dashSize,m.totalSize.value=u.dashSize+u.gapSize,m.scale.value=u.scale}function c(m,u,T,b){m.diffuse.value.copy(u.color),m.opacity.value=u.opacity,m.size.value=u.size*T,m.scale.value=b*.5,u.map&&(m.map.value=u.map,e(u.map,m.uvTransform)),u.alphaMap&&(m.alphaMap.value=u.alphaMap,e(u.alphaMap,m.alphaMapTransform)),u.alphaTest>0&&(m.alphaTest.value=u.alphaTest)}function l(m,u){m.diffuse.value.copy(u.color),m.opacity.value=u.opacity,m.rotation.value=u.rotation,u.map&&(m.map.value=u.map,e(u.map,m.mapTransform)),u.alphaMap&&(m.alphaMap.value=u.alphaMap,e(u.alphaMap,m.alphaMapTransform)),u.alphaTest>0&&(m.alphaTest.value=u.alphaTest)}function h(m,u){m.specular.value.copy(u.specular),m.shininess.value=Math.max(u.shininess,1e-4)}function d(m,u){u.gradientMap&&(m.gradientMap.value=u.gradientMap)}function f(m,u){m.metalness.value=u.metalness,u.metalnessMap&&(m.metalnessMap.value=u.metalnessMap,e(u.metalnessMap,m.metalnessMapTransform)),m.roughness.value=u.roughness,u.roughnessMap&&(m.roughnessMap.value=u.roughnessMap,e(u.roughnessMap,m.roughnessMapTransform)),u.envMap&&(m.envMapIntensity.value=u.envMapIntensity)}function p(m,u,T){m.ior.value=u.ior,u.sheen>0&&(m.sheenColor.value.copy(u.sheenColor).multiplyScalar(u.sheen),m.sheenRoughness.value=u.sheenRoughness,u.sheenColorMap&&(m.sheenColorMap.value=u.sheenColorMap,e(u.sheenColorMap,m.sheenColorMapTransform)),u.sheenRoughnessMap&&(m.sheenRoughnessMap.value=u.sheenRoughnessMap,e(u.sheenRoughnessMap,m.sheenRoughnessMapTransform))),u.clearcoat>0&&(m.clearcoat.value=u.clearcoat,m.clearcoatRoughness.value=u.clearcoatRoughness,u.clearcoatMap&&(m.clearcoatMap.value=u.clearcoatMap,e(u.clearcoatMap,m.clearcoatMapTransform)),u.clearcoatRoughnessMap&&(m.clearcoatRoughnessMap.value=u.clearcoatRoughnessMap,e(u.clearcoatRoughnessMap,m.clearcoatRoughnessMapTransform)),u.clearcoatNormalMap&&(m.clearcoatNormalMap.value=u.clearcoatNormalMap,e(u.clearcoatNormalMap,m.clearcoatNormalMapTransform),m.clearcoatNormalScale.value.copy(u.clearcoatNormalScale),u.side===ge&&m.clearcoatNormalScale.value.negate())),u.dispersion>0&&(m.dispersion.value=u.dispersion),u.iridescence>0&&(m.iridescence.value=u.iridescence,m.iridescenceIOR.value=u.iridescenceIOR,m.iridescenceThicknessMinimum.value=u.iridescenceThicknessRange[0],m.iridescenceThicknessMaximum.value=u.iridescenceThicknessRange[1],u.iridescenceMap&&(m.iridescenceMap.value=u.iridescenceMap,e(u.iridescenceMap,m.iridescenceMapTransform)),u.iridescenceThicknessMap&&(m.iridescenceThicknessMap.value=u.iridescenceThicknessMap,e(u.iridescenceThicknessMap,m.iridescenceThicknessMapTransform))),u.transmission>0&&(m.transmission.value=u.transmission,m.transmissionSamplerMap.value=T.texture,m.transmissionSamplerSize.value.set(T.width,T.height),u.transmissionMap&&(m.transmissionMap.value=u.transmissionMap,e(u.transmissionMap,m.transmissionMapTransform)),m.thickness.value=u.thickness,u.thicknessMap&&(m.thicknessMap.value=u.thicknessMap,e(u.thicknessMap,m.thicknessMapTransform)),m.attenuationDistance.value=u.attenuationDistance,m.attenuationColor.value.copy(u.attenuationColor)),u.anisotropy>0&&(m.anisotropyVector.value.set(u.anisotropy*Math.cos(u.anisotropyRotation),u.anisotropy*Math.sin(u.anisotropyRotation)),u.anisotropyMap&&(m.anisotropyMap.value=u.anisotropyMap,e(u.anisotropyMap,m.anisotropyMapTransform))),m.specularIntensity.value=u.specularIntensity,m.specularColor.value.copy(u.specularColor),u.specularColorMap&&(m.specularColorMap.value=u.specularColorMap,e(u.specularColorMap,m.specularColorMapTransform)),u.specularIntensityMap&&(m.specularIntensityMap.value=u.specularIntensityMap,e(u.specularIntensityMap,m.specularIntensityMapTransform))}function g(m,u){u.matcap&&(m.matcap.value=u.matcap)}function y(m,u){let T=t.get(u).light;m.referencePosition.value.setFromMatrixPosition(T.matrixWorld),m.nearDistance.value=T.shadow.camera.near,m.farDistance.value=T.shadow.camera.far}return{refreshFogUniforms:n,refreshMaterialUniforms:s}}function mm(i,t,e,n){let s={},r={},a=[],o=i.getParameter(i.MAX_UNIFORM_BUFFER_BINDINGS);function c(T,b){let S=b.program;n.uniformBlockBinding(T,S)}function l(T,b){let S=s[T.id];S===void 0&&(g(T),S=h(T),s[T.id]=S,T.addEventListener("dispose",m));let w=b.program;n.updateUBOMapping(T,w);let A=t.render.frame;r[T.id]!==A&&(f(T),r[T.id]=A)}function h(T){let b=d();T.__bindingPointIndex=b;let S=i.createBuffer(),w=T.__size,A=T.usage;return i.bindBuffer(i.UNIFORM_BUFFER,S),i.bufferData(i.UNIFORM_BUFFER,w,A),i.bindBuffer(i.UNIFORM_BUFFER,null),i.bindBufferBase(i.UNIFORM_BUFFER,b,S),S}function d(){for(let T=0;T<o;T++)if(a.indexOf(T)===-1)return a.push(T),T;return console.error("THREE.WebGLRenderer: Maximum number of simultaneously usable uniforms groups reached."),0}function f(T){let b=s[T.id],S=T.uniforms,w=T.__cache;i.bindBuffer(i.UNIFORM_BUFFER,b);for(let A=0,R=S.length;A<R;A++){let L=Array.isArray(S[A])?S[A]:[S[A]];for(let M=0,v=L.length;M<v;M++){let I=L[M];if(p(I,A,M,w)===!0){let F=I.__offset,V=Array.isArray(I.value)?I.value:[I.value],G=0;for(let q=0;q<V.length;q++){let W=V[q],et=y(W);typeof W=="number"||typeof W=="boolean"?(I.__data[0]=W,i.bufferSubData(i.UNIFORM_BUFFER,F+G,I.__data)):W.isMatrix3?(I.__data[0]=W.elements[0],I.__data[1]=W.elements[1],I.__data[2]=W.elements[2],I.__data[3]=0,I.__data[4]=W.elements[3],I.__data[5]=W.elements[4],I.__data[6]=W.elements[5],I.__data[7]=0,I.__data[8]=W.elements[6],I.__data[9]=W.elements[7],I.__data[10]=W.elements[8],I.__data[11]=0):(W.toArray(I.__data,G),G+=et.storage/Float32Array.BYTES_PER_ELEMENT)}i.bufferSubData(i.UNIFORM_BUFFER,F,I.__data)}}}i.bindBuffer(i.UNIFORM_BUFFER,null)}function p(T,b,S,w){let A=T.value,R=b+"_"+S;if(w[R]===void 0)return typeof A=="number"||typeof A=="boolean"?w[R]=A:w[R]=A.clone(),!0;{let L=w[R];if(typeof A=="number"||typeof A=="boolean"){if(L!==A)return w[R]=A,!0}else if(L.equals(A)===!1)return L.copy(A),!0}return!1}function g(T){let b=T.uniforms,S=0,w=16;for(let R=0,L=b.length;R<L;R++){let M=Array.isArray(b[R])?b[R]:[b[R]];for(let v=0,I=M.length;v<I;v++){let F=M[v],V=Array.isArray(F.value)?F.value:[F.value];for(let G=0,q=V.length;G<q;G++){let W=V[G],et=y(W),k=S%w,rt=k%et.boundary,ct=k+rt;S+=rt,ct!==0&&w-ct<et.storage&&(S+=w-ct),F.__data=new Float32Array(et.storage/Float32Array.BYTES_PER_ELEMENT),F.__offset=S,S+=et.storage}}}let A=S%w;return A>0&&(S+=w-A),T.__size=S,T.__cache={},this}function y(T){let b={boundary:0,storage:0};return typeof T=="number"||typeof T=="boolean"?(b.boundary=4,b.storage=4):T.isVector2?(b.boundary=8,b.storage=8):T.isVector3||T.isColor?(b.boundary=16,b.storage=12):T.isVector4?(b.boundary=16,b.storage=16):T.isMatrix3?(b.boundary=48,b.storage=48):T.isMatrix4?(b.boundary=64,b.storage=64):T.isTexture?console.warn("THREE.WebGLRenderer: Texture samplers can not be part of an uniforms group."):console.warn("THREE.WebGLRenderer: Unsupported uniform value type.",T),b}function m(T){let b=T.target;b.removeEventListener("dispose",m);let S=a.indexOf(b.__bindingPointIndex);a.splice(S,1),i.deleteBuffer(s[b.id]),delete s[b.id],delete r[b.id]}function u(){for(let T in s)i.deleteBuffer(s[T]);a=[],s={},r={}}return{bind:c,update:l,dispose:u}}var Ra=class{constructor(t={}){let{canvas:e=mc(),context:n=null,depth:s=!0,stencil:r=!1,alpha:a=!1,antialias:o=!1,premultipliedAlpha:c=!0,preserveDrawingBuffer:l=!1,powerPreference:h="default",failIfMajorPerformanceCaveat:d=!1,reversedDepthBuffer:f=!1}=t;this.isWebGLRenderer=!0;let p;if(n!==null){if(typeof WebGLRenderingContext<"u"&&n instanceof WebGLRenderingContext)throw new Error("THREE.WebGLRenderer: WebGL 1 is not supported since r163.");p=n.getContextAttributes().alpha}else p=a;let g=new Uint32Array(4),y=new Int32Array(4),m=null,u=null,T=[],b=[];this.domElement=e,this.debug={checkShaderErrors:!0,onShaderError:null},this.autoClear=!0,this.autoClearColor=!0,this.autoClearDepth=!0,this.autoClearStencil=!0,this.sortObjects=!0,this.clippingPlanes=[],this.localClippingEnabled=!1,this.toneMapping=vn,this.toneMappingExposure=1,this.transmissionResolutionScale=1;let S=this,w=!1;this._outputColorSpace=Te;let A=0,R=0,L=null,M=-1,v=null,I=new oe,F=new oe,V=null,G=new Dt(0),q=0,W=e.width,et=e.height,k=1,rt=null,ct=null,St=new oe(0,0,W,et),Bt=new oe(0,0,W,et),Kt=!1,ee=new Pi,Wt=!1,Y=!1,$=new Yt,dt=new D,It=new oe,Mt={background:null,fog:null,environment:null,overrideMaterial:null,isScene:!0},kt=!1;function _e(){return L===null?k:1}let C=n;function ne(x,U){return e.getContext(x,U)}try{let x={alpha:!0,depth:s,stencil:r,antialias:o,premultipliedAlpha:c,preserveDrawingBuffer:l,powerPreference:h,failIfMajorPerformanceCaveat:d};if("setAttribute"in e&&e.setAttribute("data-engine",`three.js r${"180"}`),e.addEventListener("webglcontextlost",it,!1),e.addEventListener("webglcontextrestored",ut,!1),e.addEventListener("webglcontextcreationerror",K,!1),C===null){let U="webgl2";if(C=ne(U,x),C===null)throw ne(U)?new Error("Error creating WebGL context with your selected attributes."):new Error("Error creating WebGL context.")}}catch(x){throw console.error("THREE.WebGLRenderer: "+x.message),x}let Lt,wt,mt,ie,gt,Ft,pe,ce,E,_,O,X,J,H,yt,nt,_t,xt,j,lt,At,vt,at,Nt;function P(){Lt=new Df(C),Lt.init(),vt=new hm(C,Lt),wt=new Af(C,Lt,t,vt),mt=new lm(C,Lt),wt.reversedDepthBuffer&&f&&mt.buffers.depth.setReversed(!0),ie=new Ff(C),gt=new Jp,Ft=new cm(C,Lt,mt,gt,wt,vt,ie),pe=new Cf(S),ce=new Lf(S),E=new kh(C),at=new Ef(C,E),_=new Uf(C,E,ie,at),O=new Bf(C,_,E,ie),j=new Of(C,wt,Ft),nt=new wf(gt),X=new Zp(S,pe,ce,Lt,wt,at,nt),J=new pm(S,gt),H=new Kp,yt=new im(Lt),xt=new bf(S,pe,ce,mt,O,p,c),_t=new am(S,O,wt),Nt=new mm(C,ie,wt,mt),lt=new Tf(C,Lt,ie),At=new Nf(C,Lt,ie),ie.programs=X.programs,S.capabilities=wt,S.extensions=Lt,S.properties=gt,S.renderLists=H,S.shadowMap=_t,S.state=mt,S.info=ie}P();let tt=new $o(S,C);this.xr=tt,this.getContext=function(){return C},this.getContextAttributes=function(){return C.getContextAttributes()},this.forceContextLoss=function(){let x=Lt.get("WEBGL_lose_context");x&&x.loseContext()},this.forceContextRestore=function(){let x=Lt.get("WEBGL_lose_context");x&&x.restoreContext()},this.getPixelRatio=function(){return k},this.setPixelRatio=function(x){x!==void 0&&(k=x,this.setSize(W,et,!1))},this.getSize=function(x){return x.set(W,et)},this.setSize=function(x,U,B=!0){if(tt.isPresenting){console.warn("THREE.WebGLRenderer: Can't change size while VR device is presenting.");return}W=x,et=U,e.width=Math.floor(x*k),e.height=Math.floor(U*k),B===!0&&(e.style.width=x+"px",e.style.height=U+"px"),this.setViewport(0,0,x,U)},this.getDrawingBufferSize=function(x){return x.set(W*k,et*k).floor()},this.setDrawingBufferSize=function(x,U,B){W=x,et=U,k=B,e.width=Math.floor(x*B),e.height=Math.floor(U*B),this.setViewport(0,0,x,U)},this.getCurrentViewport=function(x){return x.copy(I)},this.getViewport=function(x){return x.copy(St)},this.setViewport=function(x,U,B,z){x.isVector4?St.set(x.x,x.y,x.z,x.w):St.set(x,U,B,z),mt.viewport(I.copy(St).multiplyScalar(k).round())},this.getScissor=function(x){return x.copy(Bt)},this.setScissor=function(x,U,B,z){x.isVector4?Bt.set(x.x,x.y,x.z,x.w):Bt.set(x,U,B,z),mt.scissor(F.copy(Bt).multiplyScalar(k).round())},this.getScissorTest=function(){return Kt},this.setScissorTest=function(x){mt.setScissorTest(Kt=x)},this.setOpaqueSort=function(x){rt=x},this.setTransparentSort=function(x){ct=x},this.getClearColor=function(x){return x.copy(xt.getClearColor())},this.setClearColor=function(){xt.setClearColor(...arguments)},this.getClearAlpha=function(){return xt.getClearAlpha()},this.setClearAlpha=function(){xt.setClearAlpha(...arguments)},this.clear=function(x=!0,U=!0,B=!0){let z=0;if(x){let N=!1;if(L!==null){let Q=L.texture.format;N=Q===Jr||Q===Zr||Q===Yr}if(N){let Q=L.texture.type,ot=Q===$e||Q===rn||Q===Li||Q===Di||Q===Wr||Q===Xr,ft=xt.getClearColor(),ht=xt.getClearAlpha(),Tt=ft.r,Ct=ft.g,bt=ft.b;ot?(g[0]=Tt,g[1]=Ct,g[2]=bt,g[3]=ht,C.clearBufferuiv(C.COLOR,0,g)):(y[0]=Tt,y[1]=Ct,y[2]=bt,y[3]=ht,C.clearBufferiv(C.COLOR,0,y))}else z|=C.COLOR_BUFFER_BIT}U&&(z|=C.DEPTH_BUFFER_BIT),B&&(z|=C.STENCIL_BUFFER_BIT,this.state.buffers.stencil.setMask(4294967295)),C.clear(z)},this.clearColor=function(){this.clear(!0,!1,!1)},this.clearDepth=function(){this.clear(!1,!0,!1)},this.clearStencil=function(){this.clear(!1,!1,!0)},this.dispose=function(){e.removeEventListener("webglcontextlost",it,!1),e.removeEventListener("webglcontextrestored",ut,!1),e.removeEventListener("webglcontextcreationerror",K,!1),xt.dispose(),H.dispose(),yt.dispose(),gt.dispose(),pe.dispose(),ce.dispose(),O.dispose(),at.dispose(),Nt.dispose(),X.dispose(),tt.dispose(),tt.removeEventListener("sessionstart",Qe),tt.removeEventListener("sessionend",Qo),Fn.stop()};function it(x){x.preventDefault(),console.log("THREE.WebGLRenderer: Context Lost."),w=!0}function ut(){console.log("THREE.WebGLRenderer: Context Restored."),w=!1;let x=ie.autoReset,U=_t.enabled,B=_t.autoUpdate,z=_t.needsUpdate,N=_t.type;P(),ie.autoReset=x,_t.enabled=U,_t.autoUpdate=B,_t.needsUpdate=z,_t.type=N}function K(x){console.error("THREE.WebGLRenderer: A WebGL context could not be created. Reason: ",x.statusMessage)}function Z(x){let U=x.target;U.removeEventListener("dispose",Z),pt(U)}function pt(x){Pt(x),gt.remove(x)}function Pt(x){let U=gt.get(x).programs;U!==void 0&&(U.forEach(function(B){X.releaseProgram(B)}),x.isShaderMaterial&&X.releaseShaderCache(x))}this.renderBufferDirect=function(x,U,B,z,N,Q){U===null&&(U=Mt);let ot=N.isMesh&&N.matrixWorld.determinant()<0,ft=Jc(x,U,B,z,N);mt.setMaterial(z,ot);let ht=B.index,Tt=1;if(z.wireframe===!0){if(ht=_.getWireframeAttribute(B),ht===void 0)return;Tt=2}let Ct=B.drawRange,bt=B.attributes.position,Vt=Ct.start*Tt,Zt=(Ct.start+Ct.count)*Tt;Q!==null&&(Vt=Math.max(Vt,Q.start*Tt),Zt=Math.min(Zt,(Q.start+Q.count)*Tt)),ht!==null?(Vt=Math.max(Vt,0),Zt=Math.min(Zt,ht.count)):bt!=null&&(Vt=Math.max(Vt,0),Zt=Math.min(Zt,bt.count));let le=Zt-Vt;if(le<0||le===1/0)return;at.setup(N,z,ft,B,ht);let jt,$t=lt;if(ht!==null&&(jt=E.get(ht),$t=At,$t.setIndex(jt)),N.isMesh)z.wireframe===!0?(mt.setLineWidth(z.wireframeLinewidth*_e()),$t.setMode(C.LINES)):$t.setMode(C.TRIANGLES);else if(N.isLine){let Et=z.linewidth;Et===void 0&&(Et=1),mt.setLineWidth(Et*_e()),N.isLineSegments?$t.setMode(C.LINES):N.isLineLoop?$t.setMode(C.LINE_LOOP):$t.setMode(C.LINE_STRIP)}else N.isPoints?$t.setMode(C.POINTS):N.isSprite&&$t.setMode(C.TRIANGLES);if(N.isBatchedMesh)if(N._multiDrawInstances!==null)Ti("THREE.WebGLRenderer: renderMultiDrawInstances has been deprecated and will be removed in r184. Append to renderMultiDraw arguments and use indirection."),$t.renderMultiDrawInstances(N._multiDrawStarts,N._multiDrawCounts,N._multiDrawCount,N._multiDrawInstances);else if(Lt.get("WEBGL_multi_draw"))$t.renderMultiDraw(N._multiDrawStarts,N._multiDrawCounts,N._multiDrawCount);else{let Et=N._multiDrawStarts,re=N._multiDrawCounts,Gt=N._multiDrawCount,Le=ht?E.get(ht).bytesPerElement:1,si=gt.get(z).currentProgram.getUniforms();for(let De=0;De<Gt;De++)si.setValue(C,"_gl_DrawID",De),$t.render(Et[De]/Le,re[De])}else if(N.isInstancedMesh)$t.renderInstances(Vt,le,N.count);else if(B.isInstancedBufferGeometry){let Et=B._maxInstanceCount!==void 0?B._maxInstanceCount:1/0,re=Math.min(B.instanceCount,Et);$t.renderInstances(Vt,le,re)}else $t.render(Vt,le)};function Qt(x,U,B){x.transparent===!0&&x.side===We&&x.forceSinglePass===!1?(x.side=ge,x.needsUpdate=!0,Ns(x,U,B),x.side=Je,x.needsUpdate=!0,Ns(x,U,B),x.side=We):Ns(x,U,B)}this.compile=function(x,U,B=null){B===null&&(B=x),u=yt.get(B),u.init(U),b.push(u),B.traverseVisible(function(N){N.isLight&&N.layers.test(U.layers)&&(u.pushLight(N),N.castShadow&&u.pushShadow(N))}),x!==B&&x.traverseVisible(function(N){N.isLight&&N.layers.test(U.layers)&&(u.pushLight(N),N.castShadow&&u.pushShadow(N))}),u.setupLights();let z=new Set;return x.traverse(function(N){if(!(N.isMesh||N.isPoints||N.isLine||N.isSprite))return;let Q=N.material;if(Q)if(Array.isArray(Q))for(let ot=0;ot<Q.length;ot++){let ft=Q[ot];Qt(ft,B,N),z.add(ft)}else Qt(Q,B,N),z.add(Q)}),u=b.pop(),z},this.compileAsync=function(x,U,B=null){let z=this.compile(x,U,B);return new Promise(N=>{function Q(){if(z.forEach(function(ot){gt.get(ot).currentProgram.isReady()&&z.delete(ot)}),z.size===0){N(x);return}setTimeout(Q,10)}Lt.get("KHR_parallel_shader_compile")!==null?Q():setTimeout(Q,10)})};let Xt=null;function on(x){Xt&&Xt(x)}function Qe(){Fn.stop()}function Qo(){Fn.start()}let Fn=new Wc;Fn.setAnimationLoop(on),typeof self<"u"&&Fn.setContext(self),this.setAnimationLoop=function(x){Xt=x,tt.setAnimationLoop(x),x===null?Fn.stop():Fn.start()},tt.addEventListener("sessionstart",Qe),tt.addEventListener("sessionend",Qo),this.render=function(x,U){if(U!==void 0&&U.isCamera!==!0){console.error("THREE.WebGLRenderer.render: camera is not an instance of THREE.Camera.");return}if(w===!0)return;if(x.matrixWorldAutoUpdate===!0&&x.updateMatrixWorld(),U.parent===null&&U.matrixWorldAutoUpdate===!0&&U.updateMatrixWorld(),tt.enabled===!0&&tt.isPresenting===!0&&(tt.cameraAutoUpdate===!0&&tt.updateCamera(U),U=tt.getCamera()),x.isScene===!0&&x.onBeforeRender(S,x,U,L),u=yt.get(x,b.length),u.init(U),b.push(u),$.multiplyMatrices(U.projectionMatrix,U.matrixWorldInverse),ee.setFromProjectionMatrix($,Ze,U.reversedDepth),Y=this.localClippingEnabled,Wt=nt.init(this.clippingPlanes,Y),m=H.get(x,T.length),m.init(),T.push(m),tt.enabled===!0&&tt.isPresenting===!0){let Q=S.xr.getDepthSensingMesh();Q!==null&&Pa(Q,U,-1/0,S.sortObjects)}Pa(x,U,0,S.sortObjects),m.finish(),S.sortObjects===!0&&m.sort(rt,ct),kt=tt.enabled===!1||tt.isPresenting===!1||tt.hasDepthSensing()===!1,kt&&xt.addToRenderList(m,x),this.info.render.frame++,Wt===!0&&nt.beginShadows();let B=u.state.shadowsArray;_t.render(B,x,U),Wt===!0&&nt.endShadows(),this.info.autoReset===!0&&this.info.reset();let z=m.opaque,N=m.transmissive;if(u.setupLights(),U.isArrayCamera){let Q=U.cameras;if(N.length>0)for(let ot=0,ft=Q.length;ot<ft;ot++){let ht=Q[ot];tl(z,N,x,ht)}kt&&xt.render(x);for(let ot=0,ft=Q.length;ot<ft;ot++){let ht=Q[ot];jo(m,x,ht,ht.viewport)}}else N.length>0&&tl(z,N,x,U),kt&&xt.render(x),jo(m,x,U);L!==null&&R===0&&(Ft.updateMultisampleRenderTarget(L),Ft.updateRenderTargetMipmap(L)),x.isScene===!0&&x.onAfterRender(S,x,U),at.resetDefaultState(),M=-1,v=null,b.pop(),b.length>0?(u=b[b.length-1],Wt===!0&&nt.setGlobalState(S.clippingPlanes,u.state.camera)):u=null,T.pop(),T.length>0?m=T[T.length-1]:m=null};function Pa(x,U,B,z){if(x.visible===!1)return;if(x.layers.test(U.layers)){if(x.isGroup)B=x.renderOrder;else if(x.isLOD)x.autoUpdate===!0&&x.update(U);else if(x.isLight)u.pushLight(x),x.castShadow&&u.pushShadow(x);else if(x.isSprite){if(!x.frustumCulled||ee.intersectsSprite(x)){z&&It.setFromMatrixPosition(x.matrixWorld).applyMatrix4($);let ot=O.update(x),ft=x.material;ft.visible&&m.push(x,ot,ft,B,It.z,null)}}else if((x.isMesh||x.isLine||x.isPoints)&&(!x.frustumCulled||ee.intersectsObject(x))){let ot=O.update(x),ft=x.material;if(z&&(x.boundingSphere!==void 0?(x.boundingSphere===null&&x.computeBoundingSphere(),It.copy(x.boundingSphere.center)):(ot.boundingSphere===null&&ot.computeBoundingSphere(),It.copy(ot.boundingSphere.center)),It.applyMatrix4(x.matrixWorld).applyMatrix4($)),Array.isArray(ft)){let ht=ot.groups;for(let Tt=0,Ct=ht.length;Tt<Ct;Tt++){let bt=ht[Tt],Vt=ft[bt.materialIndex];Vt&&Vt.visible&&m.push(x,ot,Vt,B,It.z,bt)}}else ft.visible&&m.push(x,ot,ft,B,It.z,null)}}let Q=x.children;for(let ot=0,ft=Q.length;ot<ft;ot++)Pa(Q[ot],U,B,z)}function jo(x,U,B,z){let N=x.opaque,Q=x.transmissive,ot=x.transparent;u.setupLightsView(B),Wt===!0&&nt.setGlobalState(S.clippingPlanes,B),z&&mt.viewport(I.copy(z)),N.length>0&&Us(N,U,B),Q.length>0&&Us(Q,U,B),ot.length>0&&Us(ot,U,B),mt.buffers.depth.setTest(!0),mt.buffers.depth.setMask(!0),mt.buffers.color.setMask(!0),mt.setPolygonOffset(!1)}function tl(x,U,B,z){if((B.isScene===!0?B.overrideMaterial:null)!==null)return;u.state.transmissionRenderTarget[z.id]===void 0&&(u.state.transmissionRenderTarget[z.id]=new He(1,1,{generateMipmaps:!0,type:Lt.has("EXT_color_buffer_half_float")||Lt.has("EXT_color_buffer_float")?Nn:$e,minFilter:Un,samples:4,stencilBuffer:r,resolveDepthBuffer:!1,resolveStencilBuffer:!1,colorSpace:Ht.workingColorSpace}));let Q=u.state.transmissionRenderTarget[z.id],ot=z.viewport||I;Q.setSize(ot.z*S.transmissionResolutionScale,ot.w*S.transmissionResolutionScale);let ft=S.getRenderTarget(),ht=S.getActiveCubeFace(),Tt=S.getActiveMipmapLevel();S.setRenderTarget(Q),S.getClearColor(G),q=S.getClearAlpha(),q<1&&S.setClearColor(16777215,.5),S.clear(),kt&&xt.render(B);let Ct=S.toneMapping;S.toneMapping=vn;let bt=z.viewport;if(z.viewport!==void 0&&(z.viewport=void 0),u.setupLightsView(z),Wt===!0&&nt.setGlobalState(S.clippingPlanes,z),Us(x,B,z),Ft.updateMultisampleRenderTarget(Q),Ft.updateRenderTargetMipmap(Q),Lt.has("WEBGL_multisampled_render_to_texture")===!1){let Vt=!1;for(let Zt=0,le=U.length;Zt<le;Zt++){let jt=U[Zt],$t=jt.object,Et=jt.geometry,re=jt.material,Gt=jt.group;if(re.side===We&&$t.layers.test(z.layers)){let Le=re.side;re.side=ge,re.needsUpdate=!0,el($t,B,z,Et,re,Gt),re.side=Le,re.needsUpdate=!0,Vt=!0}}Vt===!0&&(Ft.updateMultisampleRenderTarget(Q),Ft.updateRenderTargetMipmap(Q))}S.setRenderTarget(ft,ht,Tt),S.setClearColor(G,q),bt!==void 0&&(z.viewport=bt),S.toneMapping=Ct}function Us(x,U,B){let z=U.isScene===!0?U.overrideMaterial:null;for(let N=0,Q=x.length;N<Q;N++){let ot=x[N],ft=ot.object,ht=ot.geometry,Tt=ot.group,Ct=ot.material;Ct.allowOverride===!0&&z!==null&&(Ct=z),ft.layers.test(B.layers)&&el(ft,U,B,ht,Ct,Tt)}}function el(x,U,B,z,N,Q){x.onBeforeRender(S,U,B,z,N,Q),x.modelViewMatrix.multiplyMatrices(B.matrixWorldInverse,x.matrixWorld),x.normalMatrix.getNormalMatrix(x.modelViewMatrix),N.onBeforeRender(S,U,B,z,x,Q),N.transparent===!0&&N.side===We&&N.forceSinglePass===!1?(N.side=ge,N.needsUpdate=!0,S.renderBufferDirect(B,U,z,N,x,Q),N.side=Je,N.needsUpdate=!0,S.renderBufferDirect(B,U,z,N,x,Q),N.side=We):S.renderBufferDirect(B,U,z,N,x,Q),x.onAfterRender(S,U,B,z,N,Q)}function Ns(x,U,B){U.isScene!==!0&&(U=Mt);let z=gt.get(x),N=u.state.lights,Q=u.state.shadowsArray,ot=N.state.version,ft=X.getParameters(x,N.state,Q,U,B),ht=X.getProgramCacheKey(ft),Tt=z.programs;z.environment=x.isMeshStandardMaterial?U.environment:null,z.fog=U.fog,z.envMap=(x.isMeshStandardMaterial?ce:pe).get(x.envMap||z.environment),z.envMapRotation=z.environment!==null&&x.envMap===null?U.environmentRotation:x.envMapRotation,Tt===void 0&&(x.addEventListener("dispose",Z),Tt=new Map,z.programs=Tt);let Ct=Tt.get(ht);if(Ct!==void 0){if(z.currentProgram===Ct&&z.lightsStateVersion===ot)return il(x,ft),Ct}else ft.uniforms=X.getUniforms(x),x.onBeforeCompile(ft,S),Ct=X.acquireProgram(ft,ht),Tt.set(ht,Ct),z.uniforms=ft.uniforms;let bt=z.uniforms;return(!x.isShaderMaterial&&!x.isRawShaderMaterial||x.clipping===!0)&&(bt.clippingPlanes=nt.uniform),il(x,ft),z.needsLights=Kc(x),z.lightsStateVersion=ot,z.needsLights&&(bt.ambientLightColor.value=N.state.ambient,bt.lightProbe.value=N.state.probe,bt.directionalLights.value=N.state.directional,bt.directionalLightShadows.value=N.state.directionalShadow,bt.spotLights.value=N.state.spot,bt.spotLightShadows.value=N.state.spotShadow,bt.rectAreaLights.value=N.state.rectArea,bt.ltc_1.value=N.state.rectAreaLTC1,bt.ltc_2.value=N.state.rectAreaLTC2,bt.pointLights.value=N.state.point,bt.pointLightShadows.value=N.state.pointShadow,bt.hemisphereLights.value=N.state.hemi,bt.directionalShadowMap.value=N.state.directionalShadowMap,bt.directionalShadowMatrix.value=N.state.directionalShadowMatrix,bt.spotShadowMap.value=N.state.spotShadowMap,bt.spotLightMatrix.value=N.state.spotLightMatrix,bt.spotLightMap.value=N.state.spotLightMap,bt.pointShadowMap.value=N.state.pointShadowMap,bt.pointShadowMatrix.value=N.state.pointShadowMatrix),z.currentProgram=Ct,z.uniformsList=null,Ct}function nl(x){if(x.uniformsList===null){let U=x.currentProgram.getUniforms();x.uniformsList=Oi.seqWithValue(U.seq,x.uniforms)}return x.uniformsList}function il(x,U){let B=gt.get(x);B.outputColorSpace=U.outputColorSpace,B.batching=U.batching,B.batchingColor=U.batchingColor,B.instancing=U.instancing,B.instancingColor=U.instancingColor,B.instancingMorph=U.instancingMorph,B.skinning=U.skinning,B.morphTargets=U.morphTargets,B.morphNormals=U.morphNormals,B.morphColors=U.morphColors,B.morphTargetsCount=U.morphTargetsCount,B.numClippingPlanes=U.numClippingPlanes,B.numIntersection=U.numClipIntersection,B.vertexAlphas=U.vertexAlphas,B.vertexTangents=U.vertexTangents,B.toneMapping=U.toneMapping}function Jc(x,U,B,z,N){U.isScene!==!0&&(U=Mt),Ft.resetTextureUnits();let Q=U.fog,ot=z.isMeshStandardMaterial?U.environment:null,ft=L===null?S.outputColorSpace:L.isXRRenderTarget===!0?L.texture.colorSpace:Xn,ht=(z.isMeshStandardMaterial?ce:pe).get(z.envMap||ot),Tt=z.vertexColors===!0&&!!B.attributes.color&&B.attributes.color.itemSize===4,Ct=!!B.attributes.tangent&&(!!z.normalMap||z.anisotropy>0),bt=!!B.morphAttributes.position,Vt=!!B.morphAttributes.normal,Zt=!!B.morphAttributes.color,le=vn;z.toneMapped&&(L===null||L.isXRRenderTarget===!0)&&(le=S.toneMapping);let jt=B.morphAttributes.position||B.morphAttributes.normal||B.morphAttributes.color,$t=jt!==void 0?jt.length:0,Et=gt.get(z),re=u.state.lights;if(Wt===!0&&(Y===!0||x!==v)){let be=x===v&&z.id===M;nt.setState(z,x,be)}let Gt=!1;z.version===Et.__version?(Et.needsLights&&Et.lightsStateVersion!==re.state.version||Et.outputColorSpace!==ft||N.isBatchedMesh&&Et.batching===!1||!N.isBatchedMesh&&Et.batching===!0||N.isBatchedMesh&&Et.batchingColor===!0&&N.colorTexture===null||N.isBatchedMesh&&Et.batchingColor===!1&&N.colorTexture!==null||N.isInstancedMesh&&Et.instancing===!1||!N.isInstancedMesh&&Et.instancing===!0||N.isSkinnedMesh&&Et.skinning===!1||!N.isSkinnedMesh&&Et.skinning===!0||N.isInstancedMesh&&Et.instancingColor===!0&&N.instanceColor===null||N.isInstancedMesh&&Et.instancingColor===!1&&N.instanceColor!==null||N.isInstancedMesh&&Et.instancingMorph===!0&&N.morphTexture===null||N.isInstancedMesh&&Et.instancingMorph===!1&&N.morphTexture!==null||Et.envMap!==ht||z.fog===!0&&Et.fog!==Q||Et.numClippingPlanes!==void 0&&(Et.numClippingPlanes!==nt.numPlanes||Et.numIntersection!==nt.numIntersection)||Et.vertexAlphas!==Tt||Et.vertexTangents!==Ct||Et.morphTargets!==bt||Et.morphNormals!==Vt||Et.morphColors!==Zt||Et.toneMapping!==le||Et.morphTargetsCount!==$t)&&(Gt=!0):(Gt=!0,Et.__version=z.version);let Le=Et.currentProgram;Gt===!0&&(Le=Ns(z,U,N));let si=!1,De=!1,zi=!1,ae=Le.getUniforms(),ze=Et.uniforms;if(mt.useProgram(Le.program)&&(si=!0,De=!0,zi=!0),z.id!==M&&(M=z.id,De=!0),si||v!==x){mt.buffers.depth.getReversed()&&x.reversedDepth!==!0&&(x._reversedDepth=!0,x.updateProjectionMatrix()),ae.setValue(C,"projectionMatrix",x.projectionMatrix),ae.setValue(C,"viewMatrix",x.matrixWorldInverse);let Re=ae.map.cameraPosition;Re!==void 0&&Re.setValue(C,dt.setFromMatrixPosition(x.matrixWorld)),wt.logarithmicDepthBuffer&&ae.setValue(C,"logDepthBufFC",2/(Math.log(x.far+1)/Math.LN2)),(z.isMeshPhongMaterial||z.isMeshToonMaterial||z.isMeshLambertMaterial||z.isMeshBasicMaterial||z.isMeshStandardMaterial||z.isShaderMaterial)&&ae.setValue(C,"isOrthographic",x.isOrthographicCamera===!0),v!==x&&(v=x,De=!0,zi=!0)}if(N.isSkinnedMesh){ae.setOptional(C,N,"bindMatrix"),ae.setOptional(C,N,"bindMatrixInverse");let be=N.skeleton;be&&(be.boneTexture===null&&be.computeBoneTexture(),ae.setValue(C,"boneTexture",be.boneTexture,Ft))}N.isBatchedMesh&&(ae.setOptional(C,N,"batchingTexture"),ae.setValue(C,"batchingTexture",N._matricesTexture,Ft),ae.setOptional(C,N,"batchingIdTexture"),ae.setValue(C,"batchingIdTexture",N._indirectTexture,Ft),ae.setOptional(C,N,"batchingColorTexture"),N._colorsTexture!==null&&ae.setValue(C,"batchingColorTexture",N._colorsTexture,Ft));let Ve=B.morphAttributes;if((Ve.position!==void 0||Ve.normal!==void 0||Ve.color!==void 0)&&j.update(N,B,Le),(De||Et.receiveShadow!==N.receiveShadow)&&(Et.receiveShadow=N.receiveShadow,ae.setValue(C,"receiveShadow",N.receiveShadow)),z.isMeshGouraudMaterial&&z.envMap!==null&&(ze.envMap.value=ht,ze.flipEnvMap.value=ht.isCubeTexture&&ht.isRenderTargetTexture===!1?-1:1),z.isMeshStandardMaterial&&z.envMap===null&&U.environment!==null&&(ze.envMapIntensity.value=U.environmentIntensity),De&&(ae.setValue(C,"toneMappingExposure",S.toneMappingExposure),Et.needsLights&&$c(ze,zi),Q&&z.fog===!0&&J.refreshFogUniforms(ze,Q),J.refreshMaterialUniforms(ze,z,k,et,u.state.transmissionRenderTarget[x.id]),Oi.upload(C,nl(Et),ze,Ft)),z.isShaderMaterial&&z.uniformsNeedUpdate===!0&&(Oi.upload(C,nl(Et),ze,Ft),z.uniformsNeedUpdate=!1),z.isSpriteMaterial&&ae.setValue(C,"center",N.center),ae.setValue(C,"modelViewMatrix",N.modelViewMatrix),ae.setValue(C,"normalMatrix",N.normalMatrix),ae.setValue(C,"modelMatrix",N.matrixWorld),z.isShaderMaterial||z.isRawShaderMaterial){let be=z.uniformsGroups;for(let Re=0,La=be.length;Re<La;Re++){let On=be[Re];Nt.update(On,Le),Nt.bind(On,Le)}}return Le}function $c(x,U){x.ambientLightColor.needsUpdate=U,x.lightProbe.needsUpdate=U,x.directionalLights.needsUpdate=U,x.directionalLightShadows.needsUpdate=U,x.pointLights.needsUpdate=U,x.pointLightShadows.needsUpdate=U,x.spotLights.needsUpdate=U,x.spotLightShadows.needsUpdate=U,x.rectAreaLights.needsUpdate=U,x.hemisphereLights.needsUpdate=U}function Kc(x){return x.isMeshLambertMaterial||x.isMeshToonMaterial||x.isMeshPhongMaterial||x.isMeshStandardMaterial||x.isShadowMaterial||x.isShaderMaterial&&x.lights===!0}this.getActiveCubeFace=function(){return A},this.getActiveMipmapLevel=function(){return R},this.getRenderTarget=function(){return L},this.setRenderTargetTextures=function(x,U,B){let z=gt.get(x);z.__autoAllocateDepthBuffer=x.resolveDepthBuffer===!1,z.__autoAllocateDepthBuffer===!1&&(z.__useRenderToTexture=!1),gt.get(x.texture).__webglTexture=U,gt.get(x.depthTexture).__webglTexture=z.__autoAllocateDepthBuffer?void 0:B,z.__hasExternalTextures=!0},this.setRenderTargetFramebuffer=function(x,U){let B=gt.get(x);B.__webglFramebuffer=U,B.__useDefaultFramebuffer=U===void 0};let Qc=C.createFramebuffer();this.setRenderTarget=function(x,U=0,B=0){L=x,A=U,R=B;let z=!0,N=null,Q=!1,ot=!1;if(x){let ht=gt.get(x);if(ht.__useDefaultFramebuffer!==void 0)mt.bindFramebuffer(C.FRAMEBUFFER,null),z=!1;else if(ht.__webglFramebuffer===void 0)Ft.setupRenderTarget(x);else if(ht.__hasExternalTextures)Ft.rebindTextures(x,gt.get(x.texture).__webglTexture,gt.get(x.depthTexture).__webglTexture);else if(x.depthBuffer){let bt=x.depthTexture;if(ht.__boundDepthTexture!==bt){if(bt!==null&&gt.has(bt)&&(x.width!==bt.image.width||x.height!==bt.image.height))throw new Error("WebGLRenderTarget: Attached DepthTexture is initialized to the incorrect size.");Ft.setupDepthRenderbuffer(x)}}let Tt=x.texture;(Tt.isData3DTexture||Tt.isDataArrayTexture||Tt.isCompressedArrayTexture)&&(ot=!0);let Ct=gt.get(x).__webglFramebuffer;x.isWebGLCubeRenderTarget?(Array.isArray(Ct[U])?N=Ct[U][B]:N=Ct[U],Q=!0):x.samples>0&&Ft.useMultisampledRTT(x)===!1?N=gt.get(x).__webglMultisampledFramebuffer:Array.isArray(Ct)?N=Ct[B]:N=Ct,I.copy(x.viewport),F.copy(x.scissor),V=x.scissorTest}else I.copy(St).multiplyScalar(k).floor(),F.copy(Bt).multiplyScalar(k).floor(),V=Kt;if(B!==0&&(N=Qc),mt.bindFramebuffer(C.FRAMEBUFFER,N)&&z&&mt.drawBuffers(x,N),mt.viewport(I),mt.scissor(F),mt.setScissorTest(V),Q){let ht=gt.get(x.texture);C.framebufferTexture2D(C.FRAMEBUFFER,C.COLOR_ATTACHMENT0,C.TEXTURE_CUBE_MAP_POSITIVE_X+U,ht.__webglTexture,B)}else if(ot){let ht=U;for(let Tt=0;Tt<x.textures.length;Tt++){let Ct=gt.get(x.textures[Tt]);C.framebufferTextureLayer(C.FRAMEBUFFER,C.COLOR_ATTACHMENT0+Tt,Ct.__webglTexture,B,ht)}}else if(x!==null&&B!==0){let ht=gt.get(x.texture);C.framebufferTexture2D(C.FRAMEBUFFER,C.COLOR_ATTACHMENT0,C.TEXTURE_2D,ht.__webglTexture,B)}M=-1},this.readRenderTargetPixels=function(x,U,B,z,N,Q,ot,ft=0){if(!(x&&x.isWebGLRenderTarget)){console.error("THREE.WebGLRenderer.readRenderTargetPixels: renderTarget is not THREE.WebGLRenderTarget.");return}let ht=gt.get(x).__webglFramebuffer;if(x.isWebGLCubeRenderTarget&&ot!==void 0&&(ht=ht[ot]),ht){mt.bindFramebuffer(C.FRAMEBUFFER,ht);try{let Tt=x.textures[ft],Ct=Tt.format,bt=Tt.type;if(!wt.textureFormatReadable(Ct)){console.error("THREE.WebGLRenderer.readRenderTargetPixels: renderTarget is not in RGBA or implementation defined format.");return}if(!wt.textureTypeReadable(bt)){console.error("THREE.WebGLRenderer.readRenderTargetPixels: renderTarget is not in UnsignedByteType or implementation defined type.");return}U>=0&&U<=x.width-z&&B>=0&&B<=x.height-N&&(x.textures.length>1&&C.readBuffer(C.COLOR_ATTACHMENT0+ft),C.readPixels(U,B,z,N,vt.convert(Ct),vt.convert(bt),Q))}finally{let Tt=L!==null?gt.get(L).__webglFramebuffer:null;mt.bindFramebuffer(C.FRAMEBUFFER,Tt)}}},this.readRenderTargetPixelsAsync=async function(x,U,B,z,N,Q,ot,ft=0){if(!(x&&x.isWebGLRenderTarget))throw new Error("THREE.WebGLRenderer.readRenderTargetPixels: renderTarget is not THREE.WebGLRenderTarget.");let ht=gt.get(x).__webglFramebuffer;if(x.isWebGLCubeRenderTarget&&ot!==void 0&&(ht=ht[ot]),ht)if(U>=0&&U<=x.width-z&&B>=0&&B<=x.height-N){mt.bindFramebuffer(C.FRAMEBUFFER,ht);let Tt=x.textures[ft],Ct=Tt.format,bt=Tt.type;if(!wt.textureFormatReadable(Ct))throw new Error("THREE.WebGLRenderer.readRenderTargetPixelsAsync: renderTarget is not in RGBA or implementation defined format.");if(!wt.textureTypeReadable(bt))throw new Error("THREE.WebGLRenderer.readRenderTargetPixelsAsync: renderTarget is not in UnsignedByteType or implementation defined type.");let Vt=C.createBuffer();C.bindBuffer(C.PIXEL_PACK_BUFFER,Vt),C.bufferData(C.PIXEL_PACK_BUFFER,Q.byteLength,C.STREAM_READ),x.textures.length>1&&C.readBuffer(C.COLOR_ATTACHMENT0+ft),C.readPixels(U,B,z,N,vt.convert(Ct),vt.convert(bt),0);let Zt=L!==null?gt.get(L).__webglFramebuffer:null;mt.bindFramebuffer(C.FRAMEBUFFER,Zt);let le=C.fenceSync(C.SYNC_GPU_COMMANDS_COMPLETE,0);return C.flush(),await gc(C,le,4),C.bindBuffer(C.PIXEL_PACK_BUFFER,Vt),C.getBufferSubData(C.PIXEL_PACK_BUFFER,0,Q),C.deleteBuffer(Vt),C.deleteSync(le),Q}else throw new Error("THREE.WebGLRenderer.readRenderTargetPixelsAsync: requested read bounds are out of range.")},this.copyFramebufferToTexture=function(x,U=null,B=0){let z=Math.pow(2,-B),N=Math.floor(x.image.width*z),Q=Math.floor(x.image.height*z),ot=U!==null?U.x:0,ft=U!==null?U.y:0;Ft.setTexture2D(x,0),C.copyTexSubImage2D(C.TEXTURE_2D,B,0,0,ot,ft,N,Q),mt.unbindTexture()};let jc=C.createFramebuffer(),th=C.createFramebuffer();this.copyTextureToTexture=function(x,U,B=null,z=null,N=0,Q=null){Q===null&&(N!==0?(Ti("WebGLRenderer: copyTextureToTexture function signature has changed to support src and dst mipmap levels."),Q=N,N=0):Q=0);let ot,ft,ht,Tt,Ct,bt,Vt,Zt,le,jt=x.isCompressedTexture?x.mipmaps[Q]:x.image;if(B!==null)ot=B.max.x-B.min.x,ft=B.max.y-B.min.y,ht=B.isBox3?B.max.z-B.min.z:1,Tt=B.min.x,Ct=B.min.y,bt=B.isBox3?B.min.z:0;else{let Ve=Math.pow(2,-N);ot=Math.floor(jt.width*Ve),ft=Math.floor(jt.height*Ve),x.isDataArrayTexture?ht=jt.depth:x.isData3DTexture?ht=Math.floor(jt.depth*Ve):ht=1,Tt=0,Ct=0,bt=0}z!==null?(Vt=z.x,Zt=z.y,le=z.z):(Vt=0,Zt=0,le=0);let $t=vt.convert(U.format),Et=vt.convert(U.type),re;U.isData3DTexture?(Ft.setTexture3D(U,0),re=C.TEXTURE_3D):U.isDataArrayTexture||U.isCompressedArrayTexture?(Ft.setTexture2DArray(U,0),re=C.TEXTURE_2D_ARRAY):(Ft.setTexture2D(U,0),re=C.TEXTURE_2D),C.pixelStorei(C.UNPACK_FLIP_Y_WEBGL,U.flipY),C.pixelStorei(C.UNPACK_PREMULTIPLY_ALPHA_WEBGL,U.premultiplyAlpha),C.pixelStorei(C.UNPACK_ALIGNMENT,U.unpackAlignment);let Gt=C.getParameter(C.UNPACK_ROW_LENGTH),Le=C.getParameter(C.UNPACK_IMAGE_HEIGHT),si=C.getParameter(C.UNPACK_SKIP_PIXELS),De=C.getParameter(C.UNPACK_SKIP_ROWS),zi=C.getParameter(C.UNPACK_SKIP_IMAGES);C.pixelStorei(C.UNPACK_ROW_LENGTH,jt.width),C.pixelStorei(C.UNPACK_IMAGE_HEIGHT,jt.height),C.pixelStorei(C.UNPACK_SKIP_PIXELS,Tt),C.pixelStorei(C.UNPACK_SKIP_ROWS,Ct),C.pixelStorei(C.UNPACK_SKIP_IMAGES,bt);let ae=x.isDataArrayTexture||x.isData3DTexture,ze=U.isDataArrayTexture||U.isData3DTexture;if(x.isDepthTexture){let Ve=gt.get(x),be=gt.get(U),Re=gt.get(Ve.__renderTarget),La=gt.get(be.__renderTarget);mt.bindFramebuffer(C.READ_FRAMEBUFFER,Re.__webglFramebuffer),mt.bindFramebuffer(C.DRAW_FRAMEBUFFER,La.__webglFramebuffer);for(let On=0;On<ht;On++)ae&&(C.framebufferTextureLayer(C.READ_FRAMEBUFFER,C.COLOR_ATTACHMENT0,gt.get(x).__webglTexture,N,bt+On),C.framebufferTextureLayer(C.DRAW_FRAMEBUFFER,C.COLOR_ATTACHMENT0,gt.get(U).__webglTexture,Q,le+On)),C.blitFramebuffer(Tt,Ct,ot,ft,Vt,Zt,ot,ft,C.DEPTH_BUFFER_BIT,C.NEAREST);mt.bindFramebuffer(C.READ_FRAMEBUFFER,null),mt.bindFramebuffer(C.DRAW_FRAMEBUFFER,null)}else if(N!==0||x.isRenderTargetTexture||gt.has(x)){let Ve=gt.get(x),be=gt.get(U);mt.bindFramebuffer(C.READ_FRAMEBUFFER,jc),mt.bindFramebuffer(C.DRAW_FRAMEBUFFER,th);for(let Re=0;Re<ht;Re++)ae?C.framebufferTextureLayer(C.READ_FRAMEBUFFER,C.COLOR_ATTACHMENT0,Ve.__webglTexture,N,bt+Re):C.framebufferTexture2D(C.READ_FRAMEBUFFER,C.COLOR_ATTACHMENT0,C.TEXTURE_2D,Ve.__webglTexture,N),ze?C.framebufferTextureLayer(C.DRAW_FRAMEBUFFER,C.COLOR_ATTACHMENT0,be.__webglTexture,Q,le+Re):C.framebufferTexture2D(C.DRAW_FRAMEBUFFER,C.COLOR_ATTACHMENT0,C.TEXTURE_2D,be.__webglTexture,Q),N!==0?C.blitFramebuffer(Tt,Ct,ot,ft,Vt,Zt,ot,ft,C.COLOR_BUFFER_BIT,C.NEAREST):ze?C.copyTexSubImage3D(re,Q,Vt,Zt,le+Re,Tt,Ct,ot,ft):C.copyTexSubImage2D(re,Q,Vt,Zt,Tt,Ct,ot,ft);mt.bindFramebuffer(C.READ_FRAMEBUFFER,null),mt.bindFramebuffer(C.DRAW_FRAMEBUFFER,null)}else ze?x.isDataTexture||x.isData3DTexture?C.texSubImage3D(re,Q,Vt,Zt,le,ot,ft,ht,$t,Et,jt.data):U.isCompressedArrayTexture?C.compressedTexSubImage3D(re,Q,Vt,Zt,le,ot,ft,ht,$t,jt.data):C.texSubImage3D(re,Q,Vt,Zt,le,ot,ft,ht,$t,Et,jt):x.isDataTexture?C.texSubImage2D(C.TEXTURE_2D,Q,Vt,Zt,ot,ft,$t,Et,jt.data):x.isCompressedTexture?C.compressedTexSubImage2D(C.TEXTURE_2D,Q,Vt,Zt,jt.width,jt.height,$t,jt.data):C.texSubImage2D(C.TEXTURE_2D,Q,Vt,Zt,ot,ft,$t,Et,jt);C.pixelStorei(C.UNPACK_ROW_LENGTH,Gt),C.pixelStorei(C.UNPACK_IMAGE_HEIGHT,Le),C.pixelStorei(C.UNPACK_SKIP_PIXELS,si),C.pixelStorei(C.UNPACK_SKIP_ROWS,De),C.pixelStorei(C.UNPACK_SKIP_IMAGES,zi),Q===0&&U.generateMipmaps&&C.generateMipmap(re),mt.unbindTexture()},this.initRenderTarget=function(x){gt.get(x).__webglFramebuffer===void 0&&Ft.setupRenderTarget(x)},this.initTexture=function(x){x.isCubeTexture?Ft.setTextureCube(x,0):x.isData3DTexture?Ft.setTexture3D(x,0):x.isDataArrayTexture||x.isCompressedArrayTexture?Ft.setTexture2DArray(x,0):Ft.setTexture2D(x,0),mt.unbindTexture()},this.resetState=function(){A=0,R=0,L=null,mt.reset(),at.reset()},typeof __THREE_DEVTOOLS__<"u"&&__THREE_DEVTOOLS__.dispatchEvent(new CustomEvent("observe",{detail:this}))}get coordinateSystem(){return Ze}get outputColorSpace(){return this._outputColorSpace}set outputColorSpace(t){this._outputColorSpace=t;let e=this.getContext();e.drawingBufferColorSpace=Ht._getDrawingBufferColorSpace(t),e.unpackColorSpace=Ht._getUnpackColorSpace()}};return ah(gm);})();
 
 // One deterministic second per simulation step, also used for suspended tabs.
+// Game seconds are round trips. Each port quotes its own wholesale prices, in product order.
 const routes=[
- {name:'里斯本',days:48,rate:32,cost:0,coord:[-9,39],note:'短航线，回款快'},
- {name:'伦敦',days:72,rate:48,cost:900,coord:[0,52],note:'偏爱浓醇黑巧，额外加价 25%'},
- {name:'横滨',days:96,rate:69,cost:2200,coord:[140,35],note:'远洋市场，礼盒额外加价 35%'}]
+ {name:'里斯本',days:48,rates:[42,40,52,80,58,72],cost:0,note:'近洋 · 经典与焦糖'},
+ {name:'伦敦',days:60,rates:[35,58,62,62,105,87],cost:900,note:'北大西洋 · 两款黑巧'},
+ {name:'横滨',days:120,rates:[39,52,94,68,91,117],cost:2200,note:'绕好望角 · 两款礼盒'}]
+const townPlans={
+ homes:[['海湾木屋',12,200],['红瓦联排屋',24,1400],['花园公寓',44,6200],['海滨街区',80,21000]],
+ roads:[['铺设土路',8,160],['铺设石板路',18,1300],['修建灯火大道',36,6400]]
+}
+const homesAt=[0,12,36,72,144],moveInAt=[12,9,6,3]
+const townPlan=k=>townPlans[k]?.[S[k]]
+const beds=()=>homesAt[S.homes]
+const crew=()=>Math.floor(S.people/12)
+const prosperity=()=>S.homes?Math.min(100,Math.floor(S.people/3)+8*S.homes+6*S.roads+S.ports.filter(Boolean).length-1):0
+const civicStage=()=>Math.floor(prosperity()/25)
+const civicNames=['海湾社区','露天市集','喷泉广场','市政厅','金色海湾']
+const townRent=()=>S.people*(1+civicStage())
+const cityOpen=()=>built(2)
+function canDevelop(k){
+ const plan=townPlan(k)
+ return cityOpen()&&!!plan&&(k==='homes'||S.homes>0)&&S.wood>=plan[1]&&S.cash>=plan[2]
+}
+function develop(k){
+ if(!canDevelop(k))return false
+ const [name,wood,cost]=townPlan(k)
+ S.cash-=cost;S.wood-=wood
+ if(k==='roads')S.settle=Math.floor(S.settle*moveInAt[S.roads+1]/moveInAt[S.roads])
+ S[k]++
+ if(k==='homes'&&S.homes===1)S.people=3
+ note(name+'落成 · '+beds()+' 个住宅床位',true)
+ markCivicStage();save();return true
+}
+function markCivicStage(){
+ const stage=civicStage()
+ if(stage>S.civic){
+ S.civic=stage;note('繁荣度 '+prosperity()+' · '+civicNames[stage]+' 落成')
+ }
+}
+function townTick(){
+ if(!S.homes)return
+ if(S.people<beds()&&++S.settle>=moveInAt[S.roads]){
+ S.settle=0;S.people++;markCivicStage()
+ }
+ if(++S.rentTime===60){
+ S.rentTime=0;const n=townRent()
+ S.cash+=n;S.income+=n;S.rents+=n
+ }
+}
+// Each scheduled run has individual bays for cocoa, crops and finished goods.
+const beanLoad=()=>[18,24,32,42][S.roads]
+const cropLoad=()=>[4,5,7,9][S.roads]
+const boxLoad=()=>[8,10,12,16][S.roads]
+function collectBoxes(){
+ let space=boxLoad()
+ for(let i=0;i<products.length&&space;i++){
+ const j=(S.nextBox+i)%products.length,n=Math.min(space,S.choc[j])
+ S.cartBoxes[j]+=n;S.choc[j]-=n;space-=n
+ if(!space){S.nextBox=(j+1)%products.length;break}
+ }
+}
+
 // Crops stay separate at every stage. Only finished chocolate is loaded at the port.
 const crops=[
  {name:'甘蔗园',fruit:'甘蔗',unit:'捆',tag:'SUGAR CANE',x:-11.68,z:11.95,seconds:16,levels:[[8,100],[12,340],[16,860]],looks:['开垦蔗田','扩种两排甘蔗','盖起榨糖坊']},
@@ -4249,7 +4310,7 @@ const nextLook=[
  ['种下可可树，搭起晒豆架','建起红瓦庄园，扩大可可林','增加梯田和会转动的风车','扩建双塔庄园与花园'],
  ['建起作坊，送入原豆即可加工','增建蒸汽厂房，已有物流办公室时启用铁路','增建双翼厂房与第二根烟囱','建成金顶钟楼和精制车间'],
  ['架起栈桥，小帆船出口原豆','增建吊机和商铺，派出大帆船','海岬升起灯塔，港区亮灯','建造海关大楼与沿海街区']]
-function fresh(){return {v:2,stamp:Date.now(),time:0,speed:1,cash:0,wood:0,plots:newPlots(),mill:0,millTime:0,timber:0,logistics:0,dispatch:0,handBeans:0,handBoxes:emptyBoxes(),quayBeans:0,quay:emptyBoxes(),cartBoxes:emptyBoxes(),forest:Array(14).fill(0),beans:0,farm:0,rail:0,choc:emptyBoxes(),cargo:emptyBoxes(),raw:0,level:[-1,-1,-1],recipe:0,market:0,dest:0,age:0,ports:[false,false,false],income:0,sold:0,logs:[],won:false}}
+function fresh(){return {v:2,stamp:Date.now(),time:0,speed:1,cash:0,wood:0,homes:0,roads:0,people:0,civic:0,rents:0,rentTime:0,settle:0,nextBox:0,loading:0,contract:null,voyageSecs:0,plots:newPlots(),mill:0,millTime:0,timber:0,logistics:0,dispatch:0,handBeans:0,handBoxes:emptyBoxes(),quayBeans:0,quay:emptyBoxes(),cartBoxes:emptyBoxes(),forest:Array(14).fill(0),beans:0,farm:0,rail:0,choc:emptyBoxes(),cargo:emptyBoxes(),raw:0,level:[-1,-1,-1],recipe:0,market:0,dest:0,age:0,ports:[false,false,false],income:0,sold:0,logs:[],won:false}}
 let S=fresh(),storageOK=true,events=[],part=0
 function loadIsland(){
  try{
@@ -4265,6 +4326,12 @@ function loadIsland(){
  // Extend existing inventories in place of resetting old goods and voyages.
  for(const k of ['handBoxes','quay','cartBoxes','choc','cargo']){
  S[k]=products.map((_,i)=>S[k][i]||0)
+ }
+ // Honour the remaining time and the price formula on voyages saved before town districts.
+ if(!S.voyageSecs&&(S.raw||S.cargo.some(Boolean))){
+ S.voyageSecs=S.raw?24:[48,72,96][S.dest]
+ S.contract=S.raw?[0]:products.map((p,j)=>Math.round([32,48,69][S.dest]*p.rate*(S.dest===1&&j===1?1.25:S.dest===2&&(j===2||j===5)?1.35:1)*(1+.161*Math.sin(Math.floor((S.time+S.voyageSecs-S.age)/60)*2.65+S.dest*4.54+.37))))
+ if(S.raw)S.contract[0]=6+Math.round(1.6*Math.sin(Math.floor((S.time+24-S.age)/60)*2.1))
  }
  // Preserve pre-logistics inventory without granting free deliveries.
  if(!S.logistics){
@@ -4324,13 +4391,17 @@ function harvest(index){
  S.forest[index]=S.time+36;S.wood+=4;save();return true
 }
 const rawValue=()=>6+Math.round(1.6*Math.sin(Math.floor(S.time/60)*2.1))
-const trip=()=>built(1)&&!S.raw?routes[S.dest].days:24
+const trip=()=>S.voyageSecs||(built(1)&&!S.raw?routes[S.dest].days:24)
 const upgradeCount=()=>S.level.reduce((v,n)=>v+Math.max(n,0),0)
 const money=n=>'£'+n.toLocaleString('en-US'),sum=a=>a.reduce((x,y)=>x+y,0)
 function save(){try{S.stamp=Date.now();localStorage.setItem(key,JSON.stringify(S))}catch{storageOK=false}}
 function note(msg,brief=false){S.logs.unshift([S.time,msg]);S.logs.length=Math.min(12,S.logs.length);if(!brief)events.push(msg)}
-const yieldFarm=()=>[5,8,12,17][S.level[0]],machines=()=>1+S.level[1],capacity=()=>[14,24,39,64][S.level[2]],price=(i,j)=>Math.round(routes[i].rate*products[j].rate*(i===1&&j===1?1.25:i===2&&(j===2||j===5)?1.35:1)*(1+.161*Math.sin(Math.floor(S.time/60)*2.65+i*4.54+.37)))
-const quote=i=>S.raw*rawValue()+S.cargo.reduce((n,q,j)=>n+q*price(i,j),0)
+const yieldFarm=()=>[5,8,12,17][S.level[0]],machines=()=>1+S.level[1],capacity=()=>[14,24,39,64][S.level[2]]+crew()
+const price=(i,j)=>Math.round(routes[i].rates[j]*(1+.14*Math.sin(Math.floor(S.time/60)*2.65+i*4.54+j*1.37+.37)))
+const atSea=()=>!!(S.raw||sum(S.cargo))
+const booked=(i,j)=>S.contract&&S.dest===i?S.contract[j]:price(i,j)
+const quote=i=>S.raw?S.raw*(S.contract?.[0]??rawValue()):S.cargo.reduce((n,q,j)=>n+q*booked(i,j),0)
+const waitLimit=()=>S.logistics?[0,12,36][S.market]:0
 function checkWin(){
  if(!S.won&&S.sold>=350&&S.ports.every(Boolean)&&sum(S.level)>=6){S.won=true;note('达成「可可帝国」 · 三大市场已连通，经营仍在继续')}
 }
@@ -4355,15 +4426,21 @@ function moveBoxes(from,to){
 }
 function loadHold(preferBoxes=false){
  if(!built(2)||S.raw||sum(S.cargo))return
+ if(!S.quayBeans&&!sum(S.quay)){S.loading=0;return}
  S.age=0
  if(S.quayBeans&&(!preferBoxes||!sum(S.quay))){
  S.dest=0
  S.raw=Math.min(S.quayBeans,capacity());S.quayBeans-=S.raw
  }else{
+ // A scheduled long-haul sailing can wait briefly for a second delivery.
+ if(sum(S.quay)<capacity()/2&&S.loading<waitLimit()){S.loading++;return}
  S.dest=S.market
  for(let i=0;i<products.length;i++){
  let j=(i+S.recipe)%products.length,n=Math.min(S.quay[j],capacity()-sum(S.cargo));S.cargo[j]=n;S.quay[j]-=n}
  }
+ S.loading=0
+ S.voyageSecs=S.raw?24:routes[S.dest].days
+ S.contract=S.raw?[rawValue()]:products.map((_,j)=>price(S.dest,j))
 }
 function handMove(action){
  if(S.logistics||!built(0))return false
@@ -4385,8 +4462,12 @@ function handMove(action){
 }
 function sendCart(){
  if(S.logistics&&S.timber)storeTimber()
- S.rail+=S.farm;S.farm=0
- for(const q of S.plots)transferPlot(q,'stock','cart')
+ const beans=Math.min(S.farm,beanLoad())
+ S.rail+=beans;S.farm-=beans
+ for(const q of S.plots){
+ const n=Math.min(q.stock,cropLoad())
+ q.cart+=n;q.stock-=n
+ }
 }
 function dispatchTick(){
  const period=dispatchPeriod()
@@ -4395,7 +4476,7 @@ function dispatchTick(){
  if(S.dispatch===period/3&&built(1)){
  S.beans+=S.rail;S.rail=0
  for(const q of S.plots)transferPlot(q,'cart','store')
- moveBoxes(S.choc,S.cartBoxes)
+ collectBoxes()
  }
  if(S.dispatch===period/2){
  S.quayBeans+=S.rail;S.rail=0
@@ -4421,6 +4502,7 @@ function buildDepot(){
 function tick(){
  const t=++S.time
  if(!built(0))return
+ townTick()
  workMill()
  harvestPlots()
  if(t%8===0)S.farm+=yieldFarm()
@@ -4436,7 +4518,7 @@ function tick(){
  let boxes=sum(S.cargo),paid=quote(S.dest)
  S.cash+=paid;S.income+=paid;S.sold+=boxes
  note(routes[S.dest].name+' · 售出 '+(S.raw?S.raw+' 袋原豆':boxes+' 箱巧克力')+'，到账 '+money(paid))
- S.age=0;S.raw=0;S.cargo=emptyBoxes();loadHold(!boxes);checkWin()
+ S.age=0;S.raw=0;S.cargo=emptyBoxes();S.voyageSecs=0;S.contract=null;loadHold(!boxes);checkWin()
  }
 }
 function advance(seconds){
@@ -4452,12 +4534,12 @@ function buy(type,i){
  if(i===2&&n===0)S.ports[0]=true
  note(titles[i][n]+'落成 · '+islandName(),true)
  }else if(type==='route'){
- if(!built(1))return false
+ if(!built(1)||!routes[i])return false
  if(!S.ports[i]){
  if(S.cash<routes[i].cost)return false
  S.cash-=routes[i].cost;S.ports[i]=true
  }
- S.market=i;note('下次装船后驶往'+routes[i].name)
+ markCivicStage();S.market=i;S.loading=Math.min(S.loading,waitLimit());note('下次装船后驶往'+routes[i].name)
  }else if(type==='make'){if(!built(1)||!products[i]||missingPlot(products[i])>=0)return false;S.recipe=i;note('下批改产'+products[i].name)}
  else return false
  checkWin();save();return true
@@ -4575,11 +4657,13 @@ function beachMaterial(){
  return m
 }
 
+const bayX=-1.66,bayZ=11.6
 function terrain(){
  let pos=[],col=[],idx=[]
  for(let i=0;i<grid;i++)for(let j=0;j<grid;j++){
  let n=i*grid+j,x=(j/grid-.5)*span,z=(i/grid-.5)*span,y=height(x,z)
  for(const crop of crops)if(abs(z-crop.z)<5&&abs(x-crop.x)<5)y=max(y,cayHeight(x-crop.x,z-crop.z))
+ if(abs(x-bayX)<6&&abs(z-bayZ)<4)y=max(y,bayGround(x-bayX,z-bayZ))
  hs[n*4]=Math.round(clamp((y+3)/6)*255)
  let tone=.5+.19*sin(2*x+z)*cos(z*1.4)+.22*cos(x*.6-z*.4)+rand(-.12,.12)
  let c=C(0x599543).lerp(C(0xb6c84f),tone).lerp(C(0x408442),smooth(-2,-8,z))
@@ -5269,7 +5353,7 @@ function ship(scale,paint){
  batch(wake,false);boats.push({root,wake,s});return root
 }
 const mainBoat=ship(.94,teal),localBoat=ship(.57,red),trader=ship(.61,0x324c73)
-const shipping=new T.CatmullRomCurve3([[8,12],[1,15],[-11,18],[-21,9],[-26,-7],[-19,-23],[4,-28],[24,-14],[25,4],[19,15],[8,12]].map(([x,z])=>V(x,0,z)),false)
+const shipping=new T.CatmullRomCurve3([[8,12],[5.2,16],[-1,18.6],[-11,18],[-21,9],[-26,-7],[-19,-23],[4,-28],[24,-14],[25,4],[19,15],[8,12]].map(([x,z])=>V(x,0,z)),false)
 function sail(i,f){
  let {root,wake,s}=boats[i],p=shipping.getPointAt(f),v=shipping.getTangentAt(f)
  root.position.copy(p);root.rotation.y=-Math.atan2(v.z,v.x);wake.visible=true
@@ -6114,11 +6198,153 @@ function updateGardens(){
  })
 }
 
+// Waterfront district. The boardwalk, buildings and night windows are batched by milestone.
+function bayGround(x,z){
+ const r=((abs(x)/4.95)**4+(abs(z)/2.98)**4)**.25
+ return min(.69,4.45*(1-r)+.069*sin(3*x+4*z)+.06*cos(6*z-2*x))
+}
+function buildBay(){
+ const old=seed;seed=16802
+ const bay=group(scene,bayX,.7,bayZ)
+ const block=()=>({shell:group(bay),windows:group(bay)})
+ const houses=Array.from({length:4},block),streets=Array.from({length:3},block),civic=Array.from({length:4},block)
+ const coast=group(bay)
+ for(let j=0;j<58;j++){
+ let a=tau*j/58,x=4.72*Math.sign(cos(a))*sqrt(abs(cos(a))),z=2.85*Math.sign(sin(a))*sqrt(abs(sin(a)))
+ rock(coast,x,bayGround(x,z)-.76,z,rand(.096,.241),.18,.21,pick([0xffddaf,0xb98759,0x92765d]))
+ }
+ for(const k of [-1,1])for(let j=0;j<9;j++){
+ const x=k*rand(3.83,4.16),z=j*.47-1.92
+ ball(coast,pick(leaf),x,0,z,.25,.35,.32)
+ if(j%3===0)ball(coast,0xf57450,x,.28,z,.122)
+ }
+ batch(coast)
+ function windowAt(b,x,y,z,w,h){
+ box(b.shell,cream,x,y,z,w+.071,h+.072,.075)
+ box(b.shell,ink,x,y,z+.042,w,h,.031)
+ box(b.windows,0xffbf66,x,y,z+.062,w,h,.012)
+ box(b.shell,cream,x,y,z+.081,.023,h,.02)
+ box(b.shell,cream,x,y+.028,z+.081,w,.026,.019)
+ box(b.shell,bark,x,y-h*.54,z+.083,w+.086,.056,.114)
+ }
+ function villa(b,x,z,levels,wall,tile){
+ const g=b.shell,h=.96*levels+.05
+ box(g,wall,x,h/2,z,1.23,h,1.08)
+ for(let k of [-1,1])for(let j of [-1,1])box(g,cream,x+k*.586,h/2,z+j*.516,.09,h,.085)
+ for(let y=0;y<levels;y++){
+ box(g,cream,x,y*.96+.067,z,1.31,.086,1.16)
+ for(let k of [-1,1])windowAt(b,x+.388*k,y*.96+.517,z+.55,.2,.341)
+ if(y){
+ windowAt(b,x,y*.96+.517,z+.55,.228,.435)
+ box(g,cream,x,y*.96+.23,z+.687,1.19,.085,.304)
+ for(let j=-3;j<=3;j++)box(g,ink,x+j*.171,y*.96+.343,z+.821,.024,.204,.029)
+ box(g,wood,x,y*.96+.46,z+.821,1.12,.037,.033)
+ }}
+ box(g,bark,x,.364,z+.565,.322,.724,.087)
+ box(g,teal,x,.344,z+.617,.243,.688,.032)
+ box(g,brass,x+.077,.35,z+.645,.042,.04,.032)
+ roof(group(g,x,0,z),1.24,h+.033,1.08,tile,.564)
+ box(g,wall,x+.33,h+.374,z-.226,.179,.545,.17)
+ box(g,cream,x+.33,h+.65,z-.226,.227,.072,.213)
+ }
+ for(let side of [-1,1]){
+ villa(houses[0],side*3.06,-1.285,1,side>0?0xf4b052:0xe88563,side>0?teal:red)
+ villa(houses[1],side*3.09,1.16,1,side>0?0x66b699:0xffc367,0xbf4424)
+ villa(houses[2],side*1.58,-1.31,2,side>0?0xe97854:0x5baaa4,side>0?0x175060:0xc44b27)
+ villa(houses[3],side*3.06,-1.285,2,side>0?0xffb446:0xe98166,side>0?teal:red)
+ }
+ // The final pair of houses replaces the first cottages.
+ const dock=streets[0].shell
+ for(let j=0;j<23;j++){
+ let z=-2.18-j*.201
+ box(dock,j%2?0xc78648:0xaf6739,0,.091,z,1.09,.095,.193)
+ if(j%5===0)for(let k of [-1,1]){
+ cyl(dock,bark,.52*k,-.341,z,.081,1.41)
+ if(j)beam(dock,wood,V(.52*k,.3,z),V(.52*k,.3,z+1),.035)
+ }}
+ for(let j=0;j<2;j++){
+ let g=streets[j].shell
+ if(!j){
+ box(g,0xd99854,0,.02,0,7.72,.071,.89)
+ box(g,0xd99854,0,.022,-1.18,1,.072,2.39)
+ }else{
+ for(let k=0;k<23;k++)for(let a=0;a<3;a++)box(g,pick([0xeec999,0xdbbb8c,0xf0d5a4]),(k-11)*.334,.087,(a-1)*.29,.325,.08,.281)
+ for(let k=0;k<6;k++)for(let a=0;a<3;a++)box(g,0xead4ac,(a-1)*.31,.087,-.59-k*.31,.3,.083,.295)
+ for(let s of [-1,1])box(g,cream,0,.123,s*.466,7.81,.08,.079)
+ }}
+ // A seafront promenade with visible lamp posts and a pair of paths to the main street.
+ const pavers=streets[1].shell
+ for(let j=-11;j<=11;j++)for(let k=0;k<2;k++)
+ box(pavers,j%2?0xf4d299:0xe5b886,j*.294,.078,2.02+.225*k,.286,.081,.219)
+ for(let k of [-1,1])for(let j=0;j<6;j++)
+ box(pavers,0xead4ac,k*2.251,.078,.602+.238*j,.33,.081,.232)
+ for(let x of [-3.22,-1.19,1.19,3.22]){
+ const g=streets[2].shell
+ cyl(g,ink,x,.54,1.906,.035,.972)
+ cyl(g,brass,x,.19,1.906,.065,.19)
+ box(g,brass,x,1.04,1.906,.15,.19,.15)
+ box(streets[2].windows,0xffde81,x,1.04,1.906,.16,.197,.16)
+ cyl(g,teal,x,1.202,1.906,.154,.134,.026,4)
+ }
+ for(let k of [-1,1]){
+ const g=civic[0].shell,x=k*1.56
+ box(g,wood,x,.255,1.28,.968,.473,.532)
+ for(let s of [-1,1])cyl(g,bark,x+s*.444,.62,1.13,.031,1.18)
+ for(let j=-3;j<=3;j++){
+ box(g,j%2?cream:k===1?0xc83e24:teal,x+j*.157,1.069,1.267,.155,.047,.823,0,0,.27)
+ ball(g,pick([0xf6921b,0xe3502c,0x92b341]),x+j*.114,.532,1.29,.093)
+ }}
+ const fountain=civic[1].shell
+ cyl(fountain,cream,0,.126,1.344,.722,.25,.701,20)
+ cyl(fountain,0x42b9c1,0,.263,1.344,.622,.052,.619,20)
+ cyl(fountain,cream,0,.523,1.344,.178,.56,.095)
+ cyl(fountain,cream,0,.823,1.344,.167,.151,.387,14)
+ ball(fountain,brass,0,.995,1.344,.122)
+ const hall=civic[2].shell
+ box(hall,0xf8c574,0,1.213,-1.37,1.406,2.426,1.28)
+ for(let x of [-.59,-.257,.257,.59])cyl(hall,cream,x,1.24,-.694,.064,2.44)
+ for(let k of [-1,1])for(let y of [.64,1.686])windowAt(civic[2],k*.42,y,-.713,.203,.463)
+ box(hall,teal,0,.455,-.693,.425,.91,.044)
+ for(let y of [.08,1.187,2.433])box(hall,cream,0,y,-1.369,1.615,.138,1.525)
+ cyl(hall,teal,0,2.877,-1.37,1.172,.812,.132,4).rotation.y=pi/4
+ cyl(hall,brass,0,3.45,-1.37,.027,.73)
+ face(hall,0xf38729,[0,3.822,-1.37],[.718,3.648,-1.37],[0,3.49,-1.37])
+ cyl(hall,brass,0,1.824,-.627,.227,.087,.227,16).rotation.x=pi/2
+ const crown=civic[3].shell
+ for(let k of [-1,1]){
+ cyl(crown,cream,k*.871,1.506,-1.46,.219,3.05,.213,8)
+ cyl(crown,brass,k*.871,3.28,-1.46,.308,.59,.024,8)
+ ball(crown,brass,k*.871,3.63,-1.46,.077)
+ }
+ const glass=new T.MeshBasicMaterial({vertexColors:true,transparent:true})
+ for(let block of [...houses,...streets,...civic]){
+ batch(block.shell)
+ batch(block.windows,false,glass)
+ }
+ const locals=Array.from({length:6},(_,j)=>person(bay,0,0,0,.462,j%2?1.57:-1.57))
+ seed=old
+ return ()=>{
+ glass.opacity=lights.opacity
+ for(const [list,level] of [[houses,S.homes],[streets,S.roads],[civic,S.civic]])list.forEach((b,i)=>{
+ const show=i<level&&!(list===houses&&i===0&&level===4)
+ b.shell.visible=show;b.windows.visible=show&&glass.opacity>.02
+ })
+ locals.forEach((g,j)=>{
+ g.visible=S.people>j*19
+ const a=artTime*(.37+j*.017)+j*2.26
+ const front=S.roads>=2&&j%2
+ g.position.set((front?2.96:3.35)*sin(a),(S.roads>1?.13:S.roads?.06:0)+.017*abs(sin(artTime*7+j)),front?2.173:-.186)
+ g.rotation.y=cos(a)>0?1.57:-1.57
+ })
+ }
+}
+const refreshBay=buildBay()
+
 const lights=new T.MeshBasicMaterial({vertexColors:true,transparent:true})
 batch(litParts,false,lights)
 let lv=''
 function refreshBuildings(){
- const state=S.level.join('/')+'/'+S.logistics+'/'+S.mill+'/'+S.plots.map(q=>q.level).join('/')
+ const state=[S.homes,S.roads,S.civic,...S.level].join('/')+'/'+S.logistics+'/'+S.mill+'/'+S.plots.map(q=>q.level).join('/')
  updateGardens()
  updateYard()
  updateDepot()
@@ -6135,7 +6361,7 @@ function refreshBuildings(){
  lv=state;expansions.forEach((list,i)=>list.forEach((g,j)=>g.visible=j<S.level[i]))
  renderer.shadowMap.needsUpdate=true
 }
-const lamps=[]
+const lamps=[],streetLamps=[]
 const glowMat=(()=>{
  let cv=document.createElement('canvas');cv.width=cv.height=128;let ctx=cv.getContext('2d'),grad=ctx.createRadialGradient(64,64,0,64,64,64)
  grad.addColorStop(0,'#fffadd');grad.addColorStop(.15,'#ffbf566d');grad.addColorStop(.37,'#ffac4029');grad.addColorStop(1,'#ff9e1600')
@@ -6143,6 +6369,11 @@ const glowMat=(()=>{
  return new T.SpriteMaterial({map:new T.CanvasTexture(cv),blending:T.AdditiveBlending,depthWrite:false,transparent:true})})()
 for(let [x,y,z,s] of [[15.47,6.27,1.91,4.2],[-1.11,5.26,-.38,2.1],[8,2.7,5.9,2.4],[-12.3,3,-1.36,2.1],[1.68,2.39,2.27,2.5],[11,3.17,9.2,2.1]]){
  let spr=new T.Sprite(glowMat);spr.position.set(x,y,z);spr.scale.setScalar(s);scene.add(spr);lamps.push(spr)
+}
+for(let x of [-3.22,-1.19,1.19,3.22]){
+ const halo=new T.Sprite(glowMat)
+ halo.position.set(bayX+x,1.74,bayZ+1.98);halo.scale.setScalar(1.37)
+ scene.add(halo);streetLamps.push(halo)
 }
 let day=1,dusk=0
 function clockTime(){return (S.time+90)%288}
@@ -6164,11 +6395,13 @@ function lightWorld(t){
  lamps.forEach((lamp,i)=>lamp.visible=[S.level[2]>=2,S.level[1]>=3,S.level[1]>=1,S.level[0]>=1,built(1),S.level[2]>=1][i])
  for(let p of phases)if(p.litParts.children.length)p.litParts.children[0].material.opacity=1-smooth(.24,.9,day)
  lights.opacity=1-smooth(.24,.9,day);litParts.visible=lights.opacity>.02
+ refreshBay()
+ streetLamps.forEach(l=>l.visible=S.roads===3&&day<.9)
  glowMat.opacity=lights.opacity*(.69+sin(t*2)*.073)
 }
 const look=V(0,2.45,1),target=look.clone()
 let yaw=.105,tilt=.434,distance=48,theta=yaw,phi=tilt,radius=distance,mode='home',movieStart=0,artTime=0
-const features=[[-10.38,2.1,-.26,12.7,.43,.28],[1.44,3.04,.38,15.5,.36,.49],[8.5,1.47,7.8,15,.42,-.54],[15.35,3.69,1.55,12.3,.33,-.51],[-5.22,2.28,-5.85,12.8,.29,.15],[3.67,2.22,6.33,11.8,.35,.28],[millX,2.12,millZ,11.9,.42,.38],...crops.map((q,i)=>[q.x,1.94,q.z,15.26,.494,i?.34:-.28])]
+const features=[[-10.38,2.1,-.26,12.7,.43,.28],[1.44,3.04,.38,15.5,.36,.49],[8.5,1.47,7.8,15,.42,-.54],[15.35,3.69,1.55,12.3,.33,-.51],[-5.22,2.28,-5.85,12.8,.29,.15],[3.67,2.22,6.33,11.8,.35,.28],[millX,2.12,millZ,11.9,.42,.38],...crops.map((q,i)=>[q.x,1.94,q.z,15.26,.494,i?.34:-.28]),[bayX,2,bayZ,18.85,.465,.186]]
 const phone=()=>innerWidth<=680&&innerHeight>=innerWidth
 const lowScreen=()=>innerHeight<=540&&innerWidth>innerHeight
 const intro=()=>phone()?min(182,max(60,(innerHeight<700?64:61.5)/cam.aspect)):min(118,max(46,81/cam.aspect))
@@ -6199,8 +6432,9 @@ function focus(view){
  if(view===1)locationId=1
  if(view===5)locationId=6
  if(view===6)locationId=5
+ if(view===9)locationId=10
  if(view===7||view===8)locationId=view
- if(view==='globe'){mapYaw=.45;mapTilt=.235;mapZoom=1}
+ if(view==='globe'){mapYaw=.45;mapTilt=.235;mapZoom=1;if((atSea()?S.dest:S.market)===2)viewPort(2)}
  pointers.clear()
  mode=view
  if(view==='home')frameHome()
@@ -6215,12 +6449,13 @@ function updateCamera(dt,wall){
  let shot=mode,move=wall-movieStart
  if(mode==='film'){
  // A wide approach, quiet details, then the waterfront. Cut between subjects, dolly during a shot.
- const sequence=['bay','falls','grove',...(built(1)?['works']:[]),...(trainReady()?['train']:[]),'strand',...(built(2)?['ship']:[]),'ridge']
+ const sequence=['bay','falls','grove',...(S.homes?['town']:[]),...(built(1)?['works']:[]),...(trainReady()?['train']:[]),'strand',...(built(2)?['ship']:[]),'ridge']
  const index=floor(max(0,move)/10)%sequence.length
  shot=sequence[index]
  let f=(max(0,move)%10)/10
  let [x,y,z,d,a,b,travel]=({
  bay:[0,2.4,0,53-8*f,.217+.19*f,-.21,.35],
+ town:[bayX,1.65,bayZ,18.4-2.2*f,.36+.13*f,-.52,.82],
  falls:[-5.55,2.58,-5.4,15-3.3*f,.261-.062*f,.014,.16],
  grove:[-10.47,built(0)?2.4:2.1,.58,17.6-3*f,.414,-.46,.81],
  works:[1.73,3.56,.89,18+3*f,.23+.11*f,.39,-.62],
@@ -6288,12 +6523,13 @@ canvas.onpointerup=e=>{
  if(chopAt(e.clientX,e.clientY))return
  if(mode==='globe'){if(panelView!==null)closePanel();return}
  let nearest=Infinity,hit
- for(let [x,y,z,r,id] of [...features.slice(0,built(1)?9:built(2)?7:5).map(([x,y,z],i)=>[x,y,z,i>=7?2.91:i===6?1.85:i===5?1.62:3.45,i]),[...cars[0].position,1.35,'train'],[...mainBoat.position.clone().add(V(0,1,0)),2.5,'ship']]){
+ for(let [x,y,z,r,id] of [...features.slice(0,built(1)?9:built(2)?7:5).map(([x,y,z],i)=>[x,y,z,i>=7?2.91:i===6?1.85:i===5?1.62:3.45,i]),...(cityOpen()?[[bayX,1.9,bayZ,3.98,9]]:[]),[...cars[0].position,1.35,'train'],[...mainBoat.position.clone().add(V(0,1,0)),2.5,'ship']]){
  let pos=V(x,y,z),dist=pos.distanceTo(cam.position),ndc=pos.project(cam),d=hypot((1+ndc.x)*innerWidth*.5-e.clientX,(1-ndc.y)*innerHeight*.5-e.clientY)
  if(ndc.z<1&&d<max(22,innerHeight*1.66*r/dist)&&d<nearest){nearest=d;hit=id}
  }
  if(hit!==undefined&&((hit==='train'&&!trainReady())||(hit==='ship'&&!built(2))))hit=undefined
- if(hit===7||hit===8)visitPlot(hit-7)
+ if(hit===9)visitTown()
+ else if(hit===7||hit===8)visitPlot(hit-7)
  else if(hit===6&&built(2))visitMill()
  else if(hit===5&&built(2))goDepot()
  else if(typeof hit==='number'&&hit<3)visit(hit)
@@ -6501,19 +6737,25 @@ function makeGlobe(){
  item(earth,new T.SphereGeometry(3,100,70),new T.MeshLambertMaterial({map}),0,0,0).rotation.y=-pi/2
  item(earth,new T.SphereGeometry(3.035,100,70),new T.MeshBasicMaterial({side:T.BackSide,color:0x68ebea}),0,0,0)
  function sphere(x,y,r=3.05){let a=(x/398-.5)*tau,b=(.5-y/190)*pi;return V(sin(a)*cos(b),sin(b),cos(a)*cos(b)).multiplyScalar(r)}
- const ports=[[189,60],[195,50],[346,63],[148,116]]
+ const ports=chartPorts
  const dots=ports.map(([x,y],i)=>{
  let p=sphere(x,y,3.065)
  ball(earth,mat(0x4b2917,false),...p,.099)
  let pin=ball(earth,mat(i===3?0xffa64d:0xffed8c,false),...p.clone().multiplyScalar(1.02),.086)
  let b=document.createElement('button');b.textContent=routes[i]?.name||'巴伊亚'
- b.dataset.open=i===3?'2':'3';$('ports').append(b)
+ b.dataset.action='chartPort';b.dataset.n=i;$('ports').append(b)
  return {pin,b}
  })
  const paths=ports.slice(0,3).map(([x,y],j)=>{
- let control=[ports[3],...[[[157,91],[172,72]],[[146,96],[154,68],[176,49]],[[175,141],[215,161],[252,149],[290,119],[344,126],[359,96]]][j],ports[j]]
- let curve=new T.CatmullRomCurve3(control.map(([a,b])=>V(a,b,0)))
- let point=f=>{let p=curve.getPoint(f);return sphere(p.x,p.y,3.05+.27*sin(pi*f))}
+ const pts=seaTracks[j].map(([a,b])=>V(a,b,0)),lengths=[0]
+ for(let k=1;k<pts.length;k++)lengths.push(lengths[k-1]+pts[k].distanceTo(pts[k-1]))
+ const point=f=>{
+ const d=clamp(f)*lengths[lengths.length-1]
+ let k=1
+ while(k<pts.length-1&&lengths[k]<d)k++
+ const v=pts[k-1].clone().lerp(pts[k],(d-lengths[k-1])/(lengths[k]-lengths[k-1]))
+ return sphere(v.x,v.y,3.05+.085*sin(pi*f))
+ }
  let arc=group(earth),n=j===2?144:50
  for(let k=0;k<n;k++)beam(arc,cream,point(k/n),point((k+.65)/n),.014)
  let m=batch(arc,false,new T.MeshBasicMaterial())
@@ -6524,7 +6766,7 @@ function makeGlobe(){
  return t=>{
  eye.aspect=cam.aspect;eye.position.z=max(15.5,12.45/eye.aspect)/mapZoom;eye.updateProjectionMatrix()
  earth.rotation.set(mapTilt,mapYaw,0,'XYZ')
- paths.forEach(({m},j)=>m.material.color.set(built(2)&&j===S.dest?0xffd14f:S.ports[j]?0x9ae8dc:0x628492))
+ paths.forEach(({m},j)=>m.material.color.set(built(2)&&j===(atSea()?S.dest:S.market)?0xffd14f:S.ports[j]?0x9ae8dc:0x628492))
  let f=(S.age+part)/trip()
  marker.visible=flame.visible=built(2)&&!!(S.raw||sum(S.cargo))
  marker.position.copy(paths[S.dest].point(1-abs(1-2*f)));flame.position.copy(marker.position)
@@ -6535,7 +6777,7 @@ function makeGlobe(){
  if(!b.hidden){
  let x=innerWidth*(1+n.x)*.5,y=innerHeight*(1-n.y)*.5
  b.style.left=clamp(x+(i===0||i===3?-b.offsetWidth-12:12),8,innerWidth-10-b.offsetWidth)+'px'
- b.style.top=y+'px';b.classList.toggle('selected',i===S.dest&&built(2))
+ b.style.top=y+'px';b.classList.toggle('selected',i===(atSea()?S.dest:S.market)&&built(2))
  }}
  }
 }
@@ -6747,9 +6989,22 @@ function toggleSound(){
  $('mute').innerHTML=icon(playing?'sound':'mute');$('mute').title=playing?'关闭海浪声':'开启海浪声'
 }
 const continents=['7,35 29,21 56,25 68,15 94,20 82,27 99,33 103,21 124,34 127,42 115,43 111,51 103,54 96,65 99,74 88,65 83,69 81,77 91,78 96,85 105,92 95,94 75,82 56,67 51,56 44,44 49,36 37,33 33,36 14,45 24,34','99,94 110,87 129,91 138,99 138,103 155,109 150,118 149,126 137,130 135,142 124,149 118,156 117,171 124,177 111,174 108,162 109,145 108,129 98,124 91,110 94,98','134,12 178,10 156,36','178,79 188,71 207,70 215,77 221,75 232,78 244,100 255,100 250,110 239,117 237,129 222,145 212,146 204,127 207,118 199,105 183,106 173,100 173,85','188,60 190,54 196,51 202,43 212,42 219,31 227,27 235,29 229,38 241,35 255,25 268,26 280,17 296,21 312,19 322,24 340,18 358,26 379,25 386,32 361,39 354,52 344,41 335,43 341,55 333,63 326,58 324,67 329,70 319,79 310,82 314,91 310,95 300,84 305,98 297,91 294,79 285,78 276,95 268,84 267,77 246,74 254,84 241,92 230,77 233,70 220,66 214,59 216,68 205,57 198,59 195,65 188,65','311,134 343,115 363,139 347,152 315,152','318,89 329,92 327,102 315,100','307,103 327,110 312,108','333,102 356,109 350,114','339,64 348,54 345,63','191,44 196,48 195,51 190,50','245,139 250,125 251,135','370,137 375,140 362,157']
+// Coordinates in the hand-drawn chart's 398 × 190 grid, shared with the globe.
+const chartPorts=[[188,60],[195,51],[348,54],[154.3,111]]
+const seaTracks=[
+ [[158,97],[166,79],[178,65]],
+ [[156,90],[166,70],[180,55],[188,52.6]],
+ [[177,132],[208,151],[224,152],[249,148],[266,130],[282,111],[296,99],[306,100],[313,96],[315,90],[322,81],[339,72],[350,65],[351,57]]
+].map((points,i)=>[chartPorts[3],[157,110],...points,chartPorts[i]])
+function viewPort(i){
+ if(mode!=='globe')return
+ const [x,y]=chartPorts[i]
+ mapYaw=(.5-x/398)*tau;mapTilt=(.5-y/190)*pi;mapZoom=1
+ stillKey=''
+}
 function chart(){
- let path=['M148 116Q143 69 189 60','M148 116Q130 61 197 46','M148 116Q183 189 249 151Q313 71 350 128Q369 83 346 63']
- return '<svg viewBox="0 0 398 190" id="chart"><defs><pattern id="mesh" width="33" height="32" patternUnits="userSpaceOnUse"><path d="M33 0H0V32" fill="none" stroke="#e0c69240"/></pattern></defs><rect width="398" height="190" fill="url(#mesh)"/>'+continents.map(s=>'<polygon points="'+s+'" fill="#72937a" stroke="#cbb88d" stroke-width="1.4"/>').join('')+path.map((p,i)=>'<path class="courses" d="'+p+'" fill="none" stroke="'+(S.dest===i?'#ffce72':'#c8e1d788')+'" stroke-width="2" stroke-dasharray="5 5"/>').join('')+[[189,60],[195,50],[346,63],[148,116]].map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="#ffd483"/><text x="'+(x+(i===1?6:-47))+'" y="'+(y+1)+'">'+(routes[i]?.name||'巴伊亚')+'</text>').join('')+'</svg>'
+ let path=seaTracks.map(track=>'M'+track.map(p=>p.join(' ')).join('L'))
+ return '<svg viewBox="0 0 398 190" id="chart"><defs><pattern id="mesh" width="33" height="32" patternUnits="userSpaceOnUse"><path d="M33 0H0V32" fill="none" stroke="#e0c69240"/></pattern></defs><rect width="398" height="190" fill="url(#mesh)"/>'+continents.map(s=>'<polygon points="'+s+'" fill="#72937a" stroke="#cbb88d" stroke-width="1.4"/>').join('')+path.map((p,i)=>'<path class="courses" d="'+p+'" fill="none" stroke="'+((atSea()?S.dest:S.market)===i?'#ffce72':'#c8e1d788')+'" stroke-width="2" stroke-dasharray="5 5"/>').join('')+chartPorts.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="#ffd483"/><text x="'+(x+(i===1?6:-47))+'" y="'+(y+1)+'">'+(routes[i]?.name||'巴伊亚')+'</text>').join('')+'</svg>'
 }
 function act(kind,i,t,v='',active=false,locked=false,style='option'){
  return '<button class="'+style+(active?' on':'')+'" data-action="'+kind+'" data-n="'+i+'" '+(locked?'disabled':'')+'> '+(style.startsWith('bt')?'<span>'+t+'</span><span>'+v+'</span>':t+v)+'</button>'
@@ -6818,6 +7073,8 @@ function depotPanel(){
  if(S.mill)html+=line('伐木场',S.timber+' 根待收 · '+(S.logistics?'自动入库':'地图收取'))
  html+=line('港口待装船',S.quayBeans+' 袋原豆 · '+sum(S.quay)+' 箱巧克力')
  if(S.logistics){
+ html+=line('每趟运力',beanLoad()+' 袋豆 · 各 '+cropLoad()+' 份辅料 · '+boxLoad()+' 箱')
+ html+=townLink()
  html+=line('运输中',S.rail+' 袋原豆 · '+sum(S.cartBoxes)+' 箱巧克力')+
  '<p>每 '+dispatchPeriod()+' 秒从庄园发车。'+(built(1)?'先把原豆送到工厂，再把巧克力送去港口。':'直接将原豆送去港口。')+'木材随发车自动入库，离线期间照常收运。</p>'
  }else{
@@ -7029,9 +7286,65 @@ function formulaList(){
  }).join('')+'<p>点击已解锁的配方切换生产。缺料时等待补货，报价每分钟变化一次。</p>'+act('site',1,'回到工厂','›',false,false,'bt')
 }
 
+// Sustainable rates ignore the temporary inventory buffer, idle time and loading delays.
+function exportFlow(p){
+ const rates=[[machines()*5*p.out,'生产线'],[yieldFarm()*7.5*p.out/p.use,'可可豆']]
+ const trips=60/dispatchPeriod()
+ if(S.logistics)rates.push([beanLoad()*trips*p.out/p.use,'原豆车厢'],[boxLoad()*trips,'成品车厢'])
+ p.extra?.forEach((n,i)=>{
+ if(!n)return
+ rates.push([S.plots[i].level*120/crops[i].seconds*p.out/n,crops[i].fruit])
+ if(S.logistics)rates.push([cropLoad()*trips*p.out/n,crops[i].fruit+'车厢'])
+ })
+ return rates.sort((a,b)=>a[0]-b[0])[0]
+}
+function sailingPanel(){
+ const product=products[S.recipe],sailing=atSea(),[supply,bottleneck]=exportFlow(product)
+ const status=sailing?'本船 · '+routes[S.dest].name:S.loading?'集货 · '+routes[S.market].name:'港口待装船'
+ const next=sailing?'已锁价 '+money(quote(S.dest)):'下趟 '+routes[S.market].name
+ let html=(mode==='globe'?'':chart())+line(status,sailing?next+' · '+(trip()-S.age)+' 秒':next)
+ html+='<h4>'+product.name+' · 目的港</h4>'
+ return html+routes.map((q,j)=>{
+ const value=price(j,S.recipe),ship=capacity()*60/q.days,limit=Math.round(value*Math.min(ship,supply))
+ return act('route',j,line(q.name+' · '+q.days+' 秒',!S.ports[j]?'开通 '+money(q.cost):j===S.market?'下趟已选 ✓':'选择航线'),
+ '<small>'+money(value)+' / 箱　·　约 '+money(limit)+' / 分</small><small>'+q.note+'　·　受限于'+(ship<supply?'船舱':bottleneck)+'</small>',j===S.market,!S.ports[j]&&S.cash<q.cost)
+ }).join('')+'<p>按当前报价、产量、'+(S.logistics?'车队运力':'及时手动搬运')+'和 '+capacity()+' 个货位估算，忽略存货和等货时间。自动收运时，少于半船的伦敦、横滨订单最多等 12、36 秒。每分钟调价，出港锁价，返航结算。切换只影响下次装船，开通费仅收一次。原豆固定走里斯本快线，往返 24 秒。</p>'+
+ act('recipes',0,'切换生产配方','前往工厂 ›',false,false,'bt')
+}
+function townLink(){return act('town',0,'海湾社区',S.homes?S.people+' 人 · 繁荣 '+prosperity()+' ›':'建设住宅与道路 ›',false,false,'bt')}
+function visitTown(){focus(9);openPanel(10,false)}
+function townPanel(){
+ const score=prosperity(),stage=civicStage()
+ let html=stats([S.people+' / '+beds(),'居民 / 床位'],[score+' / 100','繁荣度'],[money(townRent()),'租金 / 分'])
+ if(!cityOpen())return html+'<p>建成港口后，居民就能乘船到这里定居。先从海湾木屋开始。</p>'+act('site',nextSite(),'前往建造'+names[nextSite()],'›',false,false,'bt primary')
+ html+='<div class="track"><i></i></div><div class="civicNext">'+(stage===4?'★ 金色海湾 · 社区已建成':'繁荣 '+(stage+1)*25+' 解锁'+civicNames[stage+1])+'</div>'
+ for(const k of ['homes','roads']){
+ const lv=S[k],p=townPlan(k),home=k==='homes'
+ if(!p){html+=line(townPlans[k][lv-1][0],'★ 已满级');continue}
+ const [name,wood,cash]=p,lack=[]
+ if(wood>S.wood)lack.push((wood-S.wood)+' 根木材')
+ if(cash>S.cash)lack.push(money(cash-S.cash))
+ const benefit=home?'住宅容量 '+beds()+' → '+homesAt[lv+1]+' 人':'每 '+moveInAt[lv+1]+' 秒入住 1 人 · 每趟可运 '+[8,10,12,16][lv+1]+' 箱'
+ html+='<div class="facility"><div class="row"><b>'+name+'</b><span>木材 '+wood+' 根 · '+money(cash)+'</span></div><div class="gain">'+benefit+'</div>'+
+ act(k,lv+1,(lv?'升级':'建设')+(home?'住宅':'道路'),!home&&!S.homes?'先建设住宅':lack.length?'还差 '+lack.join('、'):'立即动工 ›',false,!canDevelop(k),'bt primary')+'</div>'
+ }
+ if(S.homes)html+=line(S.people<beds()?moveInAt[S.roads]-S.settle+' 秒后入住 1 人':'住宅已满',60-S.rentTime+' 秒后收租')+line('累计租金',money(S.rents))
+ html+='<p>每 12 位居民为商船增加 1 个货位，当前增加 '+crew()+' 个。住宅、道路、居民和海外市场都会增加繁荣度。每升一档，每人每分钟多交 £1 租金。</p>'
+ html+='<p>道路提高收运量，建好物流办公室后才会自动收货。</p>'
+ if(['homes','roads'].some(k=>townPlan(k)?.[1]>S.wood))html+=forestLink()
+ return html+depotLink()+millLink()
+}
+function townReward(k){
+ visitTown();celebrate(bayX,.82,bayZ,4.86)
+ const toast=$('prize')
+ toast.innerHTML='<small>✦　巴伊亚　·　海湾社区　✦</small><b>'+townPlans[k][S[k]-1][0]+'</b><span>'+(k==='homes'?'可容纳 '+beds()+' 位居民':'每 '+moveInAt[S.roads]+' 秒入住 1 人')+'</span>'
+ toast.hidden=false;toast.getAnimations().forEach(a=>{a.cancel();a.play()})
+ clearTimeout(prizeTimeout);prizeTimeout=setTimeout(()=>toast.hidden=true,2500)
+}
 function panelContent(i){
  const route=routes[S.dest],next=routes[S.market],p=products[S.recipe],level=S.level[i]
- let html='<div class="title">'+icon(i>=7?(i===9?'factory':'farm'):i===6?'boat':illustrations[i]||'wood')+'<div><small>'+['BAHIA · CACAO','CHOCOLATERIE','PORTO · BAHIA','TRADE ROUTES','COCOA EMPIRE','TIMBER'+(S.mill?' · Lv.'+S.mill:''),'EXPRESS'+(S.logistics?' · Lv.'+S.logistics:''),crops[0].tag,crops[1].tag,'CHOCOLATERIE'][i]+'</small><strong>'+['巴伊亚可可园','巧克力工厂','巴伊亚港','世界航线','帝国商会',S.mill?millLevels[S.mill].name:built(2)?'河口伐木场':'岛上林地',S.logistics?depotLevels[S.logistics].name:'物流办公室',crops[0].name,crops[1].name,'巧克力配方'][i]+'</strong></div><button class="sheetGrip" title="展开或收起" data-action="sheet">'+icon('up')+'</button><button class="x" title="关闭" data-action="close">'+icon('close')+'</button></div>'
+ let html='<div class="title">'+icon(i===10?'home':i>=7?(i===9?'factory':'farm'):i===6?'boat':illustrations[i]||'wood')+'<div><small>'+['BAHIA · CACAO','CHOCOLATERIE','PORTO · BAHIA','TRADE ROUTES','COCOA EMPIRE','TIMBER'+(S.mill?' · Lv.'+S.mill:''),'EXPRESS'+(S.logistics?' · Lv.'+S.logistics:''),crops[0].tag,crops[1].tag,'CHOCOLATERIE','BAHIA · VILA'][i]+'</small><strong>'+['巴伊亚可可园','巧克力工厂','巴伊亚港','世界航线','帝国商会',S.mill?millLevels[S.mill].name:built(2)?'河口伐木场':'岛上林地',S.logistics?depotLevels[S.logistics].name:'物流办公室',crops[0].name,crops[1].name,'巧克力配方','海湾社区'][i]+'</strong></div><button class="sheetGrip" title="展开或收起" data-action="sheet">'+icon('up')+'</button><button class="x" title="关闭" data-action="close">'+icon('close')+'</button></div>'
+ if(i===10)return html+townPanel()
  if(i===0)html+=plantationTabs(-1)
  if(i===7||i===8)return html+newPlotPanel(i-7)
  if(i===9)return html+formulaList()
@@ -7050,9 +7363,9 @@ function panelContent(i){
  html+='<h4>Lv.'+(level+1)+' · '+titles[i][level]+'</h4>'
  if(i===0)html+=stats([yieldFarm(),'每次成熟'],[S.farm,'待收 / 袋'],[S.handBeans,'手持 / 袋'])+'<p>每 8 秒成熟一次。'+(S.logistics?moveHint()+'。':'请在地图上点种植园收豆。')+'</p>'
  if(i===1)html+=act('recipes',0,'配方 · '+p.name,'切换 ›',false,false,'bt')+factoryStock()+'<p>'+ingredients(p)+'<br>'+shortages(p)+' · 下次生产还需 <em data-live="rail"></em></p>'+line(machines()+' 条生产线',sum(S.choc)+' 箱待取')
- if(i===2)html+=stats([(S.raw||sum(S.cargo))+' / '+capacity(),S.raw?'在船 / 袋':'在船 / 箱'],[S.quayBeans,'待运 / 袋'],[sum(S.quay),'待运 / 箱'])+line('本船估值',money(quote(S.dest)))+'<p>'+(!S.raw&&!sum(S.cargo)?'船在等货。送到码头后自动装船。':'商船往返'+route.name+'，<em data-live="boat"></em>后按市价结算。')+'</p>'
+ if(i===2)html+=stats([(S.raw||sum(S.cargo))+' / '+capacity(),S.raw?'在船 / 袋':'在船 / 箱'],[S.quayBeans,'待运 / 袋'],[sum(S.quay),'待运 / 箱'])+line('本船锁定货款',money(quote(S.dest)))+'<p>'+(!S.raw&&!sum(S.cargo)?(S.loading?'等待集货，最多再等 '+(waitLimit()-S.loading+1)+' 秒':'船在等货。货物送到码头后自动装船。'):'商船往返'+route.name+'，<em data-live="boat"></em>后按出港价结算。')+'</p>'
  html+=logisticsLink()
- if(i===2)html+=millLink()
+ if(i===2)html+=millLink()+townLink()
  }
  if(built(i)&&!built(1)){
  const q=nextSite()
@@ -7060,7 +7373,7 @@ function panelContent(i){
  if(!built(2))return html+'<p>建好港口，回到地图收豆，再点港口交货。</p>'
  }
  if(n<4){
- html+='<div class="plan"><b>'+(n?'升级为':'建造')+titles[i][n]+'</b><p>'+nextLook[i][n]+'。'+(n?['每次收成 '+[5,8,12,17][n]+' 袋。','生产线增至 '+(n+1)+' 条。','每次可装 '+[14,24,39,64][n]+' 件。'][i]:'')+'</p>'+line('木材　'+S.wood+' / '+wood,cash?'资金　'+money(S.cash)+' / '+money(cash):'')+'</div>'
+ html+='<div class="plan"><b>'+(n?'升级为':'建造')+titles[i][n]+'</b><p>'+nextLook[i][n]+'。'+(n?['每次收成 '+[5,8,12,17][n]+' 袋。','生产线增至 '+(n+1)+' 条。','每次可装 '+([14,24,39,64][n]+crew())+' 件。'][i]:'')+'</p>'+line('木材　'+S.wood+' / '+wood,cash?'资金　'+money(S.cash)+' / '+money(cash):'')+'</div>'
  if(S.wood<wood)html+=forestLink()
  html+=act('up',i,n?'升级'+names[i]:'建造'+names[i],ready?'立即动工 ›':S.wood<wood?'还差 '+(wood-S.wood)+' 根木材':'还差 '+money(cash-S.cash),false,!ready,'bt primary')
  if(S.cash<cash&&!built(1)&&built(2))html+='<p>每袋原豆现价 '+money(rawValue())+'。'+(S.logistics?'配送车会把原豆送往港口。':'回到地图取货，再点港口出口。')+'</p>'+(!built(i)?logisticsLink():'')
@@ -7068,18 +7381,18 @@ function panelContent(i){
  if(!built(i))return html
 
  if(i===1&&mode!=='room')html+=act('workshop',0,'进入巧克力车间','↗',false,false,'bt')
- if(i===2&&S.raw)html+=line('原豆货单',S.raw+' 袋 × '+money(rawValue()))
- if(i===2&&built(1))html+=act('go',3,'下一航次 · '+next.name,'<b>切换航线 ›</b>',false,false,'bt')+'<h4>本船货单</h4>'+products.map((q,j)=>line(q.name,S.cargo[j]+' 箱 × '+money(price(S.dest,j)))).join('')
+ if(i===2&&S.raw)html+=line('原豆货单',S.raw+' 袋 × '+money(S.contract?.[0]??rawValue()))
+ if(i===2&&built(1))html+=act('go',3,'下一航次 · '+next.name,'<b>切换航线 ›</b>',false,false,'bt')+'<h4>本船货单</h4>'+products.map((q,j)=>line(q.name,S.cargo[j]+' 箱 × '+money(booked(S.dest,j)))).join('')
  if(i===1||locationId!==i)html+=act('focus',i,i===1?'查看工厂外观':'查看'+names[i]+'近景','↗',false,false,'bt')
  }
  if(i===3&&!built(1))return html+'<p>建好种植园和港口后，可以向里斯本出口原豆。工厂落成后，可开通其他航线。</p>'+act('site',nextSite(),'前往建造'+names[nextSite()],'›',false,false,'bt primary')
- if(i===3)html+=(mode==='globe'?'':chart())+'<p>从巴伊亚出发，按当前配方「'+p.name+'」报价。开通费只付一次，切换航线在下次装船时生效。</p>'+routes.map((q,j)=>act('route',j,line(q.name+' · '+q.days+' 秒',!S.ports[j]?'开通 '+money(q.cost):j===S.market?'下趟已选 ✓':'选择航线'),'<small>'+money(price(j,S.recipe))+' / 箱　'+q.note+'</small>',j===S.market,!S.ports[j]&&S.cash<q.cost)).join('')
- if(i===4)html+=(built(2)?millLink()+depotLink():'')+'<h4>'+islandName()+' · 建设 '+progressCount()+' / 12</h4>'+[0,2,1].map(j=>act('site',j,names[j],'<b>'+ (built(j)?titles[j][S.level[j]]+'　Lv.'+(S.level[j]+1):'待开发')+' ›</b>',false,false,'bt')).join('')+(hasOld?act('slot',0,slot==='legacy'?'返回新岛存档':'切换到原版存档','⇄',false,false,'bt'):'')+stats([money(S.income),'累计营收'],[S.sold,'出口 / 箱'],[S.ports.filter(Boolean).length+' / 3','海外市场'])+'<h4>'+(S.won?'帝国目标已达成':'帝国目标')+'</h4><p>开通全部航线，累计出口 350 箱巧克力，并完成 6 次升级（已完成 '+upgradeCount()+' 次）。</p><h4>商会日志</h4>'+(S.logs.slice(0,4).map(([t,m])=>'<div class="log">第 '+(1+floor((t+90)/288))+' 天　'+m+'</div>').join('')||'<p>登岛后，点击金色木材标记即可砍树。</p>')+'<h4>操作指南</h4><p>单指转动岛屿，双指缩放或平移。轻点底栏进入场景，上拉面板标题展开，下滑收起。点倍速切换速度，点右下角的更多按钮进入电影模式。电脑可按 H 回全景、F 观赏、空格暂停。</p><p>'+(storageOK?'进度自动保存在此浏览器，离线最多结算 8 小时。暂停时离线经营也会停止。':'此浏览器禁用了本地存储，进度无法保存。')+'</p>'
+ if(i===3)html+=sailingPanel()
+ if(i===4)html+=townLink()+(built(2)?millLink()+depotLink():'')+'<h4>'+islandName()+' · 建设 '+progressCount()+' / 12</h4>'+[0,2,1].map(j=>act('site',j,names[j],'<b>'+ (built(j)?titles[j][S.level[j]]+'　Lv.'+(S.level[j]+1):'待开发')+' ›</b>',false,false,'bt')).join('')+(hasOld?act('slot',0,slot==='legacy'?'返回新岛存档':'切换到原版存档','⇄',false,false,'bt'):'')+stats([money(S.income),'累计营收'],[S.sold,'出口 / 箱'],[S.ports.filter(Boolean).length+' / 3','海外市场'])+'<h4>'+(S.won?'帝国目标已达成':'帝国目标')+'</h4><p>开通全部航线，累计出口 350 箱巧克力，并完成 6 次升级（已完成 '+upgradeCount()+' 次）。</p><h4>商会日志</h4>'+(S.logs.slice(0,4).map(([t,m])=>'<div class="log">第 '+(1+floor((t+90)/288))+' 天　'+m+'</div>').join('')||'<p>登岛后，点击金色木材标记即可砍树。</p>')+'<h4>操作指南</h4><p>单指转动岛屿，双指缩放或平移。轻点底栏进入场景，上拉面板标题展开，下滑收起。点倍速切换速度，点右下角的更多按钮进入电影模式。电脑可按 H 回全景、F 观赏、空格暂停。</p><p>'+(storageOK?'进度自动保存在此浏览器，离线最多结算 8 小时。暂停时离线经营也会停止。':'此浏览器禁用了本地存储，进度无法保存。')+'</p>'
  return html
 }
 function hud(){
  if(events.length){if($('prize').hidden)announce(events.pop());events.length=0}
- let state=[locationId,mode,S.logistics,S.mill,S.timber,...S.plots.flatMap(q=>[q.level,q.stock,q.store,q.hand]),S.farm,S.quayBeans,sum(S.quay),carried(),sum(S.choc),S.time,S.speed,panelView,S.level.join(),S.wood,S.recipe,S.market,S.cash].join('/')
+ let state=[locationId,mode,S.homes,S.roads,S.people,S.logistics,S.mill,S.timber,...S.plots.flatMap(q=>[q.level,q.stock,q.store,q.hand]),S.farm,S.quayBeans,sum(S.quay),carried(),sum(S.choc),S.time,S.speed,panelView,S.level.join(),S.wood,S.recipe,S.market,S.cash].join('/')
  if(state===oldState)return
  oldState=state
  ;[money(S.cash),rawTotal().toLocaleString(),boxTotal().toLocaleString(),S.wood.toLocaleString()].forEach((v,i)=>{
@@ -7099,11 +7412,11 @@ function hud(){
  $('gesture').hidden=mode!=='home'||panelView!==null||S.wood>0||built(0)||S.time>19
  $('sceneBar').hidden=locationId<0
  $('ports').hidden=mode!=='globe'
- if(locationId>=0)$('manage').textContent=['庄园经营','配方与生产','船运管理','全球航线','商会日志','伐木场','物流办公室','甘蔗园','椰子园'][locationId]+'  ›'
+ if(locationId>=0)$('manage').textContent=['庄园经营','配方与生产','船运管理','全球航线','商会日志','伐木场','物流办公室','甘蔗园','椰子园','','海湾社区'][locationId]+'  ›'
  document.querySelectorAll('nav button').forEach((b,i)=>{
- const chosen=i===locationId||(i===0&&locationId>=7);b.classList.toggle('chosen',chosen);b.setAttribute('aria-pressed',String(chosen))
+ const chosen=i===locationId||(i===0&&(locationId===7||locationId===8));b.classList.toggle('chosen',chosen);b.setAttribute('aria-pressed',String(chosen))
  })
- let r=routes[S.dest]
+ let r=routes[atSea()?S.dest:S.market]
  navigationHUD(r);freightHUD()
  if(panelView!==null){
  const box=$('panel'),next=document.createElement('div')
@@ -7115,10 +7428,11 @@ function hud(){
  if(a.tagName==='BUTTON'){a.disabled=b.disabled;a.className=b.className
  for(const name of ['action','n'])if(b.dataset[name]!==undefined&&a.dataset[name]!==b.dataset[name])a.dataset[name]=b.dataset[name]}
  for(let i=0;i<a.childNodes.length;i++)sync(a.childNodes[i],b.childNodes[i])}
- let version=panelView+'/'+mode+'/'+S.logistics+'/'+S.mill+'/'+S.level.join()+'/'+(S.wood>=buildPrice(panelView<3?panelView:0).wood)
+ let version=[S.homes,S.roads,S.civic,panelView].join('/')+'/'+mode+'/'+S.logistics+'/'+S.mill+'/'+S.level.join()+'/'+(S.wood>=buildPrice(panelView<3?panelView:0).wood)
  if(box.dataset.view!==version){box.innerHTML=next.innerHTML;box.dataset.view=version}else sync(box,next)
  box.querySelectorAll('[data-live]').forEach(b=>b.textContent=(b.dataset.live==='boat'?trip()-S.age:12-S.time%12)+' 秒')
  if((panelView===7||panelView===8)&&S.plots[panelView-7].level)box.querySelector('.track i').style.width=100*S.plots[panelView-7].elapsed/crops[panelView-7].seconds+'%'
+ if(panelView===10&&cityOpen())box.querySelector('.track i').style.width=prosperity()+'%'
  if(panelView===6&&S.logistics)box.querySelector('.track i').style.width=100*S.dispatch/dispatchPeriod()+'%'
  if(panelView===5&&S.mill)box.querySelector('.track i').style.width=(S.timber>=millLevels[S.mill].capacity?100:100*S.millTime/millLevels[S.mill].seconds)+'%'
  }
@@ -7131,6 +7445,13 @@ $('ui').addEventListener('click',e=>{
  if(b.id!=='moreTools')setTools(false)
  if(b.parentNode===$('nav'))visit(+d.open)
  else if(b.id==='manage')openPanel(locationId)
+ else if(d.action==='chartPort'){
+ if(i===3)visit(2)
+ else{viewPort(i);openPanel(3,false);$('panel').querySelector('[data-action=route][data-n="'+i+'"]')?.scrollIntoView({block:'nearest'})}
+ }
+ else if(d.action==='route'){if(buy('route',i)){viewPort(i);hud()}}
+ else if(d.action==='town'||(b.id==='tier'&&cityOpen()))visitTown()
+ else if(d.action==='homes'||d.action==='roads'){if(i===S[d.action]+1&&develop(d.action))townReward(d.action)}
  else if(d.action==='plot')visitPlot(i)
  else if(d.action==='plant'){if(plantPlot(i))plotBuilt(i)}
  else if(d.action==='recipes'){if(mode!=='room')focus('room');openPanel(9,false)}
@@ -7276,10 +7597,10 @@ function navigationHUD(r){
  shipment.removeAttribute('data-open');shipment.dataset.action='site';shipment.dataset.n=builtAll?2:next
  $('routeName').textContent=builtAll?'巴伊亚  →  '+r.name:islandName()+' · '+names[next]
  let sailing=S.raw||sum(S.cargo)
- $('routeInfo').textContent=builtAll?(sailing?sailing+(S.raw?' 袋':' 箱')+'在途 · '+(S.speed?trip()-S.age+' 秒后结算':'暂停'):'等待装货'):S.wood<build.wood?'砍树采集木材　'+S.wood+' / '+build.wood:S.cash<build.cash?(sailing?trip()-S.age+' 秒后售豆':(S.logistics?'等待配送':moveHint()))+' · '+money(S.cash)+' / '+money(build.cash):'材料齐全，点击前往建造'
+ $('routeInfo').textContent=builtAll?(sailing?sailing+(S.raw?' 袋':' 箱')+'在途 · '+(S.speed?trip()-S.age+' 秒后结算':'暂停'):S.loading?'集货中 · 最多 '+(waitLimit()-S.loading+1)+' 秒':'等待装货'):S.wood<build.wood?'砍树采集木材　'+S.wood+' / '+build.wood:S.cash<build.cash?(sailing?trip()-S.age+' 秒后售豆':(S.logistics?'等待配送':moveHint()))+' · '+money(S.cash)+' / '+money(build.cash):'材料齐全，点击前往建造'
  $('progress').style.width=100*(builtAll?S.age/trip():Math.min(1,S.wood/build.wood,build.cash?S.cash/build.cash:1))+'%'
  $('tierName').textContent=islandName()
- $('tierValue').textContent=progressCount()+' / 12'
+ $('tierValue').textContent=cityOpen()?(S.homes?S.people+' 人 ›':'＋ 社区'):progressCount()+' / 12'
  $('tier').hidden=panelView!==null||!['home','manual'].includes(mode)
  for(let [j,b] of document.querySelectorAll('nav button').entries()){
  if(j<3)b.classList.toggle('buildable',canBuild(j))
