@@ -302,6 +302,15 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  #panel .facility{margin:5px 0;padding:7px 8px}
  #panel .facility .gain,#panel .facility .row,#panel .facility .bt{font-size:12px}
 }
+.plotTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.plotTabs button{display:grid;justify-items:center;align-content:center;gap:2px;padding:7px 2px;border:1px solid #ffda873f;background:#ffdc9910;color:#ffe5b6;border-radius:11px;font-size:14px;min-height:54px}
+.plotTabs button.active{background:linear-gradient(135deg,#277567,#154941);border-color:#ffd289;color:#ffeaab}
+.plotTabs button small{font-size:11px;color:#eed4aa}
+#panel .option small+small{color:#ffc977}
+#panel .option.on{border-color:#fbd17e;background:#17645880}
+#panel .bt[data-action="recipes"]{color:#fcdb95;border-color:#d2a464;background:#21645855}
+#pins .freight[data-move=pickCane]{background:linear-gradient(#897125,#725018)}
+#pins .freight[data-move=pickCoconut]{background:linear-gradient(#098180,#14515e)}
 </style><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="icon" href="./icon-192.png"></head><body>
 <div id="error" hidden>请用支持 WebGL 2 的浏览器打开，并启用硬件加速。</div>
 <canvas id="stage"></canvas>
@@ -4188,7 +4197,49 @@ const routes=[
  {name:'里斯本',days:48,rate:32,cost:0,coord:[-9,39],note:'短航线，回款快'},
  {name:'伦敦',days:72,rate:48,cost:900,coord:[0,52],note:'偏爱浓醇黑巧，额外加价 25%'},
  {name:'横滨',days:96,rate:69,cost:2200,coord:[140,35],note:'远洋市场，礼盒额外加价 35%'}]
-const products=[{name:'经典巧克力',use:6,out:3,rate:1},{name:'浓醇黑巧',use:8,out:3,rate:1.42},{name:'手工礼盒',use:7,out:2,rate:1.86}]
+// Crops stay separate at every stage. Only finished chocolate is loaded at the port.
+const crops=[
+ {name:'甘蔗园',fruit:'甘蔗',unit:'捆',tag:'SUGAR CANE',x:-11.68,z:11.95,seconds:16,levels:[[8,100],[12,340],[16,860]],looks:['开垦蔗田','扩种两排甘蔗','盖起榨糖坊']},
+ {name:'椰子园',fruit:'椰子',unit:'筐',tag:'COCONUT',x:16.25,z:9.43,seconds:20,levels:[[10,160],[14,420],[18,980]],looks:['种植椰林','扩种海岸椰林','盖起椰蓉工坊']}
+]
+const products=[
+ {name:'经典巧克力',use:6,out:3,rate:1},
+ {name:'浓醇黑巧',use:8,out:3,rate:1.42},
+ {name:'手工礼盒',use:7,out:2,rate:1.86},
+ {name:'焦糖巧克力',use:6,extra:[2,0],out:3,rate:1.68},
+ {name:'椰香黑巧',use:7,extra:[0,2],out:3,rate:1.95},
+ {name:'海岛臻选礼盒',use:8,extra:[2,2],out:3,rate:2.64}
+]
+const emptyBoxes=()=>products.map(()=>0)
+const newPlots=()=>crops.map(()=>({level:0,elapsed:0,stock:0,hand:0,cart:0,store:0}))
+function canPlant(i){
+ const cost=crops[i].levels[S.plots[i].level]
+ return !!cost&&built(1)&&S.wood>=cost[0]&&S.cash>=cost[1]
+}
+function plantPlot(i){
+ if(!canPlant(i))return false
+ const plot=S.plots[i],[wood,cash]=crops[i].levels[plot.level]
+ S.wood-=wood;S.cash-=cash;plot.level++
+ note(crops[i].name+' Lv.'+plot.level+' · '+crops[i].looks[plot.level-1],true)
+ save();return true
+}
+function harvestPlots(){
+ for(let i=0;i<crops.length;i++){
+ const plot=S.plots[i]
+ if(plot.level&&++plot.elapsed>=crops[i].seconds){
+ plot.stock+=plot.level*2;plot.elapsed=0
+ }
+ }
+}
+function transferPlot(plot,from,to){plot[to]+=plot[from];plot[from]=0}
+const handPlot=()=>S.plots.findIndex(plot=>plot.hand)
+function missingPlot(p){return p.extra?p.extra.findIndex((n,i)=>n&&!S.plots[i].level):-1}
+function availableJobs(p){
+ let runs=Math.min(machines(),Math.floor(S.beans/p.use))
+ if(p.extra)p.extra.forEach((n,i)=>{if(n)runs=Math.min(runs,Math.floor(S.plots[i].store/n))})
+ return runs
+}
+
 const upgrades=[[360,1040,2600],[450,1250,3200],[520,1450,3500]]
 const baseKey='cocoa.bahia',oldKey=baseKey+'.v1'
 let slot='island',key=baseKey+'.island',hasOld=false
@@ -4198,7 +4249,7 @@ const nextLook=[
  ['种下可可树，搭起晒豆架','建起红瓦庄园，扩大可可林','增加梯田和会转动的风车','扩建双塔庄园与花园'],
  ['建起作坊，送入原豆即可加工','增建蒸汽厂房，已有物流办公室时启用铁路','增建双翼厂房与第二根烟囱','建成金顶钟楼和精制车间'],
  ['架起栈桥，小帆船出口原豆','增建吊机和商铺，派出大帆船','海岬升起灯塔，港区亮灯','建造海关大楼与沿海街区']]
-function fresh(){return {v:2,stamp:Date.now(),time:0,speed:1,cash:0,wood:0,mill:0,millTime:0,timber:0,logistics:0,dispatch:0,handBeans:0,handBoxes:[0,0,0],quayBeans:0,quay:[0,0,0],cartBoxes:[0,0,0],forest:Array(14).fill(0),beans:0,farm:0,rail:0,choc:[0,0,0],cargo:[0,0,0],raw:0,level:[-1,-1,-1],recipe:0,market:0,dest:0,age:0,ports:[false,false,false],income:0,sold:0,logs:[],won:false}}
+function fresh(){return {v:2,stamp:Date.now(),time:0,speed:1,cash:0,wood:0,plots:newPlots(),mill:0,millTime:0,timber:0,logistics:0,dispatch:0,handBeans:0,handBoxes:emptyBoxes(),quayBeans:0,quay:emptyBoxes(),cartBoxes:emptyBoxes(),forest:Array(14).fill(0),beans:0,farm:0,rail:0,choc:emptyBoxes(),cargo:emptyBoxes(),raw:0,level:[-1,-1,-1],recipe:0,market:0,dest:0,age:0,ports:[false,false,false],income:0,sold:0,logs:[],won:false}}
 let S=fresh(),storageOK=true,events=[],part=0
 function loadIsland(){
  try{
@@ -4211,6 +4262,10 @@ function loadIsland(){
  else if(slot==='legacy')S={...fresh(),...old,v:2,wood:24,stamp:Date.now()}
  // Legacy saves used a boolean for the first office.
  S.logistics=Number(S.logistics)
+ // Extend existing inventories in place of resetting old goods and voyages.
+ for(const k of ['handBoxes','quay','cartBoxes','choc','cargo']){
+ S[k]=products.map((_,i)=>S[k][i]||0)
+ }
  // Preserve pre-logistics inventory without granting free deliveries.
  if(!S.logistics){
  S.farm+=S.rail;S.rail=0
@@ -4274,7 +4329,7 @@ const upgradeCount=()=>S.level.reduce((v,n)=>v+Math.max(n,0),0)
 const money=n=>'£'+n.toLocaleString('en-US'),sum=a=>a.reduce((x,y)=>x+y,0)
 function save(){try{S.stamp=Date.now();localStorage.setItem(key,JSON.stringify(S))}catch{storageOK=false}}
 function note(msg,brief=false){S.logs.unshift([S.time,msg]);S.logs.length=Math.min(12,S.logs.length);if(!brief)events.push(msg)}
-const yieldFarm=()=>[5,8,12,17][S.level[0]],machines=()=>1+S.level[1],capacity=()=>[14,24,39,64][S.level[2]],price=(i,j)=>Math.round(routes[i].rate*products[j].rate*(i===1&&j===1?1.25:i===2&&j===2?1.35:1)*(1+.161*Math.sin(Math.floor(S.time/60)*2.65+i*4.54+.37)))
+const yieldFarm=()=>[5,8,12,17][S.level[0]],machines=()=>1+S.level[1],capacity=()=>[14,24,39,64][S.level[2]],price=(i,j)=>Math.round(routes[i].rate*products[j].rate*(i===1&&j===1?1.25:i===2&&(j===2||j===5)?1.35:1)*(1+.161*Math.sin(Math.floor(S.time/60)*2.65+i*4.54+.37)))
 const quote=i=>S.raw*rawValue()+S.cargo.reduce((n,q,j)=>n+q*price(i,j),0)
 function checkWin(){
  if(!S.won&&S.sold>=350&&S.ports.every(Boolean)&&sum(S.level)>=6){S.won=true;note('达成「可可帝国」 · 三大市场已连通，经营仍在继续')}
@@ -4290,13 +4345,13 @@ const depotLevels=[
 ]
 const depotPlan=()=>depotLevels[S.logistics+1]
 const dispatchPeriod=()=>depotLevels[S.logistics||1].seconds
-function carried(){return S.handBeans+sum(S.handBoxes)}
+function carried(){return S.handBeans+sum(S.handBoxes)+S.plots.reduce((n,q)=>n+q.hand,0)}
 function canDispatch(){
  const next=depotPlan()
  return !!next&&built(2)&&S.wood>=next.wood&&S.cash>=next.cash
 }
 function moveBoxes(from,to){
- for(let j=0;j<3;j++){to[j]+=from[j];from[j]=0}
+ for(let j=0;j<products.length;j++){to[j]+=from[j];from[j]=0}
 }
 function loadHold(preferBoxes=false){
  if(!built(2)||S.raw||sum(S.cargo))return
@@ -4306,19 +4361,24 @@ function loadHold(preferBoxes=false){
  S.raw=Math.min(S.quayBeans,capacity());S.quayBeans-=S.raw
  }else{
  S.dest=S.market
- for(let i=0;i<3;i++){
- let j=(i+S.recipe)%3,n=Math.min(S.quay[j],capacity()-sum(S.cargo));S.cargo[j]=n;S.quay[j]-=n}
+ for(let i=0;i<products.length;i++){
+ let j=(i+S.recipe)%products.length,n=Math.min(S.quay[j],capacity()-sum(S.cargo));S.cargo[j]=n;S.quay[j]-=n}
  }
 }
 function handMove(action){
  if(S.logistics||!built(0))return false
- if(action==='pickBeans'&&!carried()&&S.farm){
+ const plot=S.plots[['pickCane','pickCoconut'].indexOf(action)]
+ if(plot&&plot.stock&&!carried()&&built(1)){
+ transferPlot(plot,'stock','hand')
+ }else if(action==='pickBeans'&&!carried()&&S.farm){
  S.handBeans=S.farm;S.farm=0
  }else if(action==='pickBoxes'&&built(1)&&!carried()&&sum(S.choc)){
  moveBoxes(S.choc,S.handBoxes)
+ }else if(action==='toMill'&&built(1)&&handPlot()>=0){
+ transferPlot(S.plots[handPlot()],'hand','store')
  }else if(action==='toMill'&&built(1)&&S.handBeans){
  S.beans+=S.handBeans;S.handBeans=0
- }else if(action==='toPier'&&built(2)&&carried()){
+ }else if(action==='toPier'&&built(2)&&carried()&&handPlot()<0){
  S.quayBeans+=S.handBeans;S.handBeans=0;moveBoxes(S.handBoxes,S.quay);loadHold()
  }else return false
  save();return true
@@ -4326,6 +4386,7 @@ function handMove(action){
 function sendCart(){
  if(S.logistics&&S.timber)storeTimber()
  S.rail+=S.farm;S.farm=0
+ for(const q of S.plots)transferPlot(q,'stock','cart')
 }
 function dispatchTick(){
  const period=dispatchPeriod()
@@ -4333,6 +4394,7 @@ function dispatchTick(){
  if(S.dispatch===0)sendCart()
  if(S.dispatch===period/3&&built(1)){
  S.beans+=S.rail;S.rail=0
+ for(const q of S.plots)transferPlot(q,'cart','store')
  moveBoxes(S.choc,S.cartBoxes)
  }
  if(S.dispatch===period/2){
@@ -4346,6 +4408,7 @@ function buildDepot(){
  S.cash-=next.cash;S.wood-=next.wood
  if(!S.logistics){
  S.dispatch=0;S.logistics=1
+ for(const q of S.plots)transferPlot(q,'hand','stock')
  S.farm+=S.handBeans;S.handBeans=0;moveBoxes(S.handBoxes,S.choc)
  sendCart()
  }else{
@@ -4359,10 +4422,12 @@ function tick(){
  const t=++S.time
  if(!built(0))return
  workMill()
+ harvestPlots()
  if(t%8===0)S.farm+=yieldFarm()
  if(S.logistics)dispatchTick()
  if(built(1)&&t%12===0){
- let p=products[S.recipe],jobs=Math.min(machines(),Math.floor(S.beans/p.use))
+ let p=products[S.recipe],jobs=availableJobs(p)
+ if(p.extra)p.extra.forEach((n,i)=>S.plots[i].store-=jobs*n)
  S.beans-=jobs*p.use;S.choc[S.recipe]+=jobs*p.out
  }
  if(!built(2))return
@@ -4371,7 +4436,7 @@ function tick(){
  let boxes=sum(S.cargo),paid=quote(S.dest)
  S.cash+=paid;S.income+=paid;S.sold+=boxes
  note(routes[S.dest].name+' · 售出 '+(S.raw?S.raw+' 袋原豆':boxes+' 箱巧克力')+'，到账 '+money(paid))
- S.age=0;S.raw=0;S.cargo=[0,0,0];loadHold(!boxes);checkWin()
+ S.age=0;S.raw=0;S.cargo=emptyBoxes();loadHold(!boxes);checkWin()
  }
 }
 function advance(seconds){
@@ -4393,7 +4458,7 @@ function buy(type,i){
  S.cash-=routes[i].cost;S.ports[i]=true
  }
  S.market=i;note('下次装船后驶往'+routes[i].name)
- }else if(type==='make'){if(!built(1))return false;S.recipe=i;note('下批改产'+products[i].name)}
+ }else if(type==='make'){if(!built(1)||!products[i]||missingPlot(products[i])>=0)return false;S.recipe=i;note('下批改产'+products[i].name)}
  else return false
  checkWin();save();return true
 }
@@ -4514,6 +4579,7 @@ function terrain(){
  let pos=[],col=[],idx=[]
  for(let i=0;i<grid;i++)for(let j=0;j<grid;j++){
  let n=i*grid+j,x=(j/grid-.5)*span,z=(i/grid-.5)*span,y=height(x,z)
+ for(const crop of crops)if(abs(z-crop.z)<5&&abs(x-crop.x)<5)y=max(y,cayHeight(x-crop.x,z-crop.z))
  hs[n*4]=Math.round(clamp((y+3)/6)*255)
  let tone=.5+.19*sin(2*x+z)*cos(z*1.4)+.22*cos(x*.6-z*.4)+rand(-.12,.12)
  let c=C(0x599543).lerp(C(0xb6c84f),tone).lerp(C(0x408442),smooth(-2,-8,z))
@@ -5203,12 +5269,12 @@ function ship(scale,paint){
  batch(wake,false);boats.push({root,wake,s});return root
 }
 const mainBoat=ship(.94,teal),localBoat=ship(.57,red),trader=ship(.61,0x324c73)
-const shipping=new T.CatmullRomCurve3([[8,12],[1,13],[-10,12],[-20,7],[-26,-7],[-19,-23],[4,-28],[24,-14],[25,4],[17,11],[8,12]].map(([x,z])=>V(x,0,z)),false)
+const shipping=new T.CatmullRomCurve3([[8,12],[1,15],[-11,18],[-21,9],[-26,-7],[-19,-23],[4,-28],[24,-14],[25,4],[19,15],[8,12]].map(([x,z])=>V(x,0,z)),false)
 function sail(i,f){
  let {root,wake,s}=boats[i],p=shipping.getPointAt(f),v=shipping.getTangentAt(f)
  root.position.copy(p);root.rotation.y=-Math.atan2(v.z,v.x);wake.visible=true
 }
-localBoat.position.set(12.66,0,8.15);localBoat.rotation.y=1.39;boats[1].wake.visible=false
+localBoat.position.set(11.88,0,9.35);localBoat.rotation.y=1.39;boats[1].wake.visible=false
 // Plumes, gulls and pollinators
 let smoke=[],birds=[],flies=[]
 const vapor=new T.MeshLambertMaterial({color:0xfff9ed,transparent:true,opacity:.71,depthWrite:false})
@@ -5428,8 +5494,8 @@ function makeRoom(){
  let dist=17.9*max(1,1.33/cam.aspect)
  world.fog.near=dist+4.1;world.fog.far=dist+25.1
  view.position.set(sin(.255+sin(t*.17)*.085)*dist,1.62+.376*dist,.876*dist);view.lookAt(0,1.66,.3)
- const running=S.beans>=products[S.recipe].use
- const chocolate=[0x783519,0x552718,0x924323][S.recipe],paper=[0xc93e26,0x19373f,0x933777][S.recipe]
+ const running=availableJobs(products[S.recipe])>0
+ const chocolate=[0x783519,0x552718,0x924323,0xab5724,0x481d14,0x80391b][S.recipe],paper=[0xc93e26,0x19373f,0x933777,0xe88123,0x168879,0x48419e][S.recipe]
  gears.forEach((g,i)=>{g.rotation.z=t*(i%2?-1.37:1.18);g.visible=S.level[1]>=1})
  paddles.forEach(g=>g.rotation.y=t*1.45)
  trays.forEach(({tray,bar,wrapped,mold,sleeve},i)=>{
@@ -5841,7 +5907,7 @@ function updateDepot(){
  const p=pointOn(railway,f),v=railway.getTangentAt(f)
  wagon.position.set(p.x,1.075,p.z)
  wagon.rotation.y=-Math.atan2(v.z,v.x)+(S.dispatch>=dispatchPeriod()/2?pi:0)
- merchandise.visible=S.rail+sum(S.cartBoxes)>0
+ merchandise.visible=S.rail+sum(S.cartBoxes)>0||S.plots.some(q=>q.cart)
  for(let m of rims)m.rotation.z=-f*length/.198
  courier.rotation.z=sin(artTime*9)*.076
 }
@@ -5936,11 +6002,124 @@ function updateYard(){
  woodRows.forEach((row,i)=>row.visible=S.timber>i*millLevels[S.mill].capacity/3)
 }
 
+// Coastlines share the island terrain and the water shader's shallow-water map.
+function cayHeight(x,z){
+ const d=hypot(x/3.87,z/3.26)
+ return min(.69+.018*cos(x*4+z),3.05*(1-d)+.081*sin(x*4.2+z*2)+.055*cos(z*5-x))
+}
+function gardenModel(crop,i){
+ const oldSeed=seed;seed=214+i
+ const root=group(scene,crop.x,.69,crop.z),shore=group(root)
+ const stages=[group(root),group(root),group(root)], [first,extension,loft]=stages
+ const accent=i?0x157f77:0xa43b25,top=i?0x137070:0xd95421
+ for(let j=0;j<52;j++){
+ const a=j*2.4,d=rand(.76,1.06),x=cos(a)*3.84*d,z=sin(a)*3.24*d
+ const y=cayHeight(x,z)-.69
+ if(z<-.24&&d<.87){
+  ball(shore,pick(leaf),x,y,z,.35,.33,.42)
+  if(j%3===0)ball(shore,0xff8051,x,y+.29,z,.11)
+ }else{
+ let size=rand(.065,.245);rock(shore,x,y-.04,z,size,size*.85,size*.89,pick([0xbf8865,0xffe6bd,0x977360]))
+ }
+ }
+ batch(shore)
+ // A plank bridge to the estate and a fenced packing area.
+ const end=i?3.81:3.89
+ for(let k=0;k<end/.21;k++){
+ const z=-1.52-.21*k
+ box(first,k%2?0xae6537:0xc78649,0,.087,z,.86,.084,.203)
+ if(k%5===0)for(let side of [-1,1]){
+ cyl(first,bark,side*.43,-.27,z,.068,1.38)
+ cyl(first,brass,side*.43,.385,z,.077,.067)
+ if(k>=5)beam(first,wood,V(side*.43,.315,z),V(side*.43,.315,z+1.05),.031)
+ }}
+ for(let j=0;j<7;j++){
+ const x=-2.28+j*.55
+ box(first,cream,x,.206,1.82,.069,.427,.069)
+ if(j)box(first,0xdd9d50,x-.275,.275,1.82,.55,.081,.041)
+ }
+ const hut=group(first,1.2,0,-.79)
+ box(hut,i?0xffdf90:0xf3a841,0,.66,0,1.66,1.32,1.25)
+ for(let k of [-1,1])for(let j of [-1,1])box(hut,cream,k*.804,.684,j*.615,.092,1.35,.102)
+ roof(hut,1.72,1.36,1.31,top,.61)
+ box(hut,bark,.31,.52,.656,.54,1.04,.066)
+ box(hut,accent,.31,.51,.699,.435,.994,.05)
+ box(hut,cream,-.411,.707,.668,.554,.635,.07)
+ box(hut,ink,-.411,.707,.713,.449,.537,.045)
+ box(hut,cream,-.411,.707,.742,.046,.537,.025)
+ box(hut,cream,-.411,.707,.743,.449,.044,.028)
+ for(let k=-4;k<=4;k++)box(extension,k%2?cream:accent,1.2+.207*k,1.208,.094,.205,.062,.578,0,0,.28)
+ for(let k of [-1,1])cyl(extension,bark,1.2+k*.86,.575,.333,.039,1.15)
+ const tower=group(loft,1.2,0,-.84)
+ box(tower,accent,0,2.055,0,.89,.9,.81)
+ for(let k of [-1,1])for(let j of [-1,1])box(tower,cream,.43*k,2.14,.383*j,.083,.765,.083)
+ for(let j=0;j<4;j++)box(tower,brass,0,2.136+.074*j,.429,.562,.032,.041)
+ roof(tower,.944,2.56,.88,i?0xde7025:0x1d6557,.71)
+ cyl(tower,bark,0,3.32,0,.023,.83)
+ face(tower,brass,[0,3.72,0],[.72,3.52,0],[0,3.33,0])
+ const stock=group(root,1.52,0,1.07)
+ for(let j=0;j<2;j++)crate(stock,j*.453-.226,0,0,.426)
+ for(let j=0;j<6;j++){
+ if(i)ball(stock,j%2?0xa36532:0x86a334,(j%3-1)*.232,.48+floor(j/3)*.18,0,.16,.16,.163,1)
+ else cyl(stock,j%2?0x8aa439:0xd4b236,(j%3-1)*.118,.494+floor(j/3)*.099,0,.066,.94).rotation.z=1.48
+ }
+ // Tapered, folded leaves. The two slopes catch the sunlight independently.
+ function blade(g,o,a,l,w,rise,dip,c){
+ const steps=i?8:4
+ function at(t,k){let f=k*w*sin(pi*t)**.56;return [o.x+l*t*cos(a)-f*sin(a),o.y+t*rise+4*t*(1-t)*dip-abs(f)*.52,o.z+l*t*sin(a)+f*cos(a)]}
+ for(let j=0;j<steps;j++)for(let k of [-1,1]){
+ const t=j/steps,u=(j+1)/steps
+ let quad=[at(t,0),at(u,0),at(u,k),at(t,k*(i?.42:1))]
+ if(k===1)quad.reverse()
+ face(g,c,...quad)
+ }}
+ function palmTree(g,x,z,s){
+ let p=V(x,0,z),bend=rand(-.37,.37)
+ for(let j=1;j<=8;j++){
+ const q=V(x+bend*(j/8)**2,j*s*.302,z+.14*sin(j*.33))
+ beam(g,j%2?0xa06539:0x83422a,p,q,.119-.006*j,.108-.006*j);p=q
+ }
+ for(let j=0;j<13;j++)blade(g,p,j*2.39,s*rand(.85,1.25),s*.196,s*(j%3*.494-.806),.342*s,pick([0x609e1e,0x227330,0x278e4b,0x87b427]))
+ for(let j=0;j<6;j++)ball(g,j%2?0xd9992a:0x90a02c,p.x+.164*cos(j),p.y-.163-rand(0,.142),p.z+.164*sin(j),.148,.171,.147,1)
+ }
+ if(i){
+ palmTree(first,-1.97,-.69,1.18);palmTree(first,-.33,-1.56,1.34);palmTree(first,-1.42,.911,1)
+ palmTree(extension,-2.48,.48,.834);palmTree(extension,.06,1.15,.835)
+ }else{
+ for(let j=0;j<5;j++){
+ const g=j<3?first:extension,x=-2.18+j*.48
+ box(g,0xa56135,x,.045,0,.433,.126,2.54)
+ for(let k=0;k<6;k++){
+ let z=-1.072+k*.423,h=rand(.82,1.49)-k*.059
+ const p=V(x+rand(-.119,.119),h,z)
+ beam(g,pick([0xc0b142,0x9fbd31,0xe1b647]),V(x,0,z),p,.049,.037)
+ for(let m=1;m<5;m++)cyl(g,0x848329,mix(x,p.x,m/5),m*h/5,z,.052,.036)
+ for(let m=0;m<6;m++)blade(g,p,k+m*2.39,rand(.21,.482),.061,m%3*.236-.18,.14,pick([0x9bbd2a,0x619c26,0x296e37,0x4e9132]))
+ }
+ }
+ }
+ for(const piece of [...stages,stock])batch(piece)
+ label(first,crop.tag,1.2,1.435,.143,.977,.213,'#ffebc2',i?'#155050':'#763123')
+ const picker=person(root,.65,.019,.987,.694,1.15)
+ seed=oldSeed
+ return {stages,stock,picker}
+}
+const gardens=crops.map(gardenModel)
+function updateGardens(){
+ gardens.forEach(({stages,stock,picker},i)=>{
+ const q=S.plots[i]
+ stages.forEach((g,j)=>g.visible=q.level>j)
+ stock.visible=q.stock>0
+ picker.visible=q.level>0;picker.rotation.x=.14+.14*sin(artTime*2.7+i)
+ })
+}
+
 const lights=new T.MeshBasicMaterial({vertexColors:true,transparent:true})
 batch(litParts,false,lights)
 let lv=''
 function refreshBuildings(){
- const state=S.level.join('/')+'/'+S.logistics+'/'+S.mill
+ const state=S.level.join('/')+'/'+S.logistics+'/'+S.mill+'/'+S.plots.map(q=>q.level).join('/')
+ updateGardens()
  updateYard()
  updateDepot()
  updateForest()
@@ -5989,12 +6168,12 @@ function lightWorld(t){
 }
 const look=V(0,2.45,1),target=look.clone()
 let yaw=.105,tilt=.434,distance=48,theta=yaw,phi=tilt,radius=distance,mode='home',movieStart=0,artTime=0
-const features=[[-10.38,2.1,-.26,12.7,.43,.28],[1.44,3.04,.38,15.5,.36,.49],[8.5,1.47,7.8,15,.42,-.54],[15.35,3.69,1.55,12.3,.33,-.51],[-5.22,2.28,-5.85,12.8,.29,.15],[3.67,2.22,6.33,11.8,.35,.28],[millX,2.12,millZ,11.9,.42,.38]]
+const features=[[-10.38,2.1,-.26,12.7,.43,.28],[1.44,3.04,.38,15.5,.36,.49],[8.5,1.47,7.8,15,.42,-.54],[15.35,3.69,1.55,12.3,.33,-.51],[-5.22,2.28,-5.85,12.8,.29,.15],[3.67,2.22,6.33,11.8,.35,.28],[millX,2.12,millZ,11.9,.42,.38],...crops.map((q,i)=>[q.x,1.94,q.z,15.26,.494,i?.34:-.28])]
 const phone=()=>innerWidth<=680&&innerHeight>=innerWidth
 const lowScreen=()=>innerHeight<=540&&innerWidth>innerHeight
-const intro=()=>phone()?min(182,max(60,(innerHeight<700?59:55.5)/cam.aspect)):min(118,max(46,76/cam.aspect))
+const intro=()=>phone()?min(182,max(60,(innerHeight<700?64:61.5)/cam.aspect)):min(118,max(46,81/cam.aspect))
 function frameHome(){
- target.set(0,phone()?1.35:2.45,phone()?-1.45:1)
+ target.set(phone()?0:.78,phone()?1.35:2.45,phone()?1.53:1.8)
  theta=phone()?1.105:.105;phi=phone()?.90:.434;radius=intro()
 }
 function resize(){
@@ -6020,6 +6199,7 @@ function focus(view){
  if(view===1)locationId=1
  if(view===5)locationId=6
  if(view===6)locationId=5
+ if(view===7||view===8)locationId=view
  if(view==='globe'){mapYaw=.45;mapTilt=.235;mapZoom=1}
  pointers.clear()
  mode=view
@@ -6108,12 +6288,13 @@ canvas.onpointerup=e=>{
  if(chopAt(e.clientX,e.clientY))return
  if(mode==='globe'){if(panelView!==null)closePanel();return}
  let nearest=Infinity,hit
- for(let [x,y,z,r,id] of [...features.slice(0,built(2)?7:5).map(([x,y,z],i)=>[x,y,z,i===6?1.85:i===5?1.62:3.45,i]),[...cars[0].position,1.35,'train'],[...mainBoat.position.clone().add(V(0,1,0)),2.5,'ship']]){
+ for(let [x,y,z,r,id] of [...features.slice(0,built(1)?9:built(2)?7:5).map(([x,y,z],i)=>[x,y,z,i>=7?2.91:i===6?1.85:i===5?1.62:3.45,i]),[...cars[0].position,1.35,'train'],[...mainBoat.position.clone().add(V(0,1,0)),2.5,'ship']]){
  let pos=V(x,y,z),dist=pos.distanceTo(cam.position),ndc=pos.project(cam),d=hypot((1+ndc.x)*innerWidth*.5-e.clientX,(1-ndc.y)*innerHeight*.5-e.clientY)
  if(ndc.z<1&&d<max(22,innerHeight*1.66*r/dist)&&d<nearest){nearest=d;hit=id}
  }
  if(hit!==undefined&&((hit==='train'&&!trainReady())||(hit==='ship'&&!built(2))))hit=undefined
- if(hit===6&&built(2))visitMill()
+ if(hit===7||hit===8)visitPlot(hit-7)
+ else if(hit===6&&built(2))visitMill()
  else if(hit===5&&built(2))goDepot()
  else if(typeof hit==='number'&&hit<3)visit(hit)
  else if(panelView!==null)closePanel()
@@ -6579,15 +6760,22 @@ const clockStr=t=>String(floor(t/12)).padStart(2,'0')+':'+String(floor(t%12*5)).
 function goDepot(){$('toast').style.opacity=0;focus(5);openPanel(6,false)}
 function rawTotal(){return S.farm+S.handBeans+S.beans+S.quayBeans+S.rail}
 function boxTotal(){return sum(S.choc)+sum(S.handBoxes)+sum(S.quay)+sum(S.cartBoxes)}
-function handText(){return S.handBeans?S.handBeans+' 袋原豆':sum(S.handBoxes)+' 箱巧克力'}
+function handText(){
+ const i=handPlot()
+ if(i>=0)return S.plots[i].hand+' '+crops[i].unit+crops[i].fruit
+ return S.handBeans?S.handBeans+' 袋原豆':sum(S.handBoxes)+' 箱巧克力'}
 function moveHint(){
  if(S.logistics)return trainReady()?'火车自动收运':'配送车自动收运'
+ if(handPlot()>=0)return '点工厂送原料'
  if(carried()){
  if(!built(2))return '建好港口后送货'
  return S.handBeans&&built(1)?'点工厂加工，或送港出口':'点港口交货'
  }
  if(sum(S.choc))return '到工厂取巧克力'
- if(S.farm)return '到种植园收原豆'
+ const need=products[S.recipe].extra
+ const waiting=S.plots.findIndex((q,i)=>q.stock&&need?.[i]&&q.store<need[i])
+ if(waiting>=0)return '到'+crops[waiting].name+'收货'
+ if(S.farm)return '到可可园收原豆'
  return '下一批原豆还有 '+(8-S.time%8)+' 秒'
 }
 function facilityStatus(level,ready){
@@ -6626,6 +6814,7 @@ function depotPanel(){
  html+='<div class="track"><i></i></div>'
  }
  html+=stats([S.farm,'庄园待收 / 袋'],[S.beans,'工厂原豆 / 袋'],[sum(S.choc),'工厂待取 / 箱'])
+ S.plots.forEach((q,i)=>{if(q.level)html+=line(crops[i].fruit,q.stock+' 待收 · '+(q.hand+q.cart)+' 在途 · '+q.store+' 已入厂')})
  if(S.mill)html+=line('伐木场',S.timber+' 根待收 · '+(S.logistics?'自动入库':'地图收取'))
  html+=line('港口待装船',S.quayBeans+' 袋原豆 · '+sum(S.quay)+' 箱巧克力')
  if(S.logistics){
@@ -6654,35 +6843,59 @@ function handleFreight(action){
  if(!onIslandMap())return
  const text=handText()
  if(!handMove(action))return
- if(action==='pickBeans'||action==='pickBoxes')announce('已取 '+handText()+'　·　'+moveHint())
+ if(action.startsWith('pick'))announce('已取 '+handText()+'　·　'+moveHint())
  else announce(text+' 已送达'+(action==='toPier'?'港口':'工厂'))
  hud();pinPositions()
 }
-const freightPins=['pickBeans','pickBoxes','toMill','toPier'].map(action=>{
+const freightPins=['pickBeans','pickBoxes','toMill','toPier','pickCane','pickCoconut'].map(action=>{
  const el=document.createElement('button')
  el.className='freight';el.hidden=true;el.dataset.move=action
  el.onclick=()=>handleFreight(action)
  $('pins').append(el)
  return {el,action}
 })
-function freightPositions(pin,occupied){
+// Keep the cargo targets separate even when the player has several harvests ready.
+function placeCargo(el,x,y,occupied,top,bottom){
+ const half=el.offsetWidth/2+6
+ const left=half,right=innerWidth-half
+ x=clamp(x,left,right);y=clamp(y,top,bottom)
+ let best=Infinity,point=[x,y]
+ const trySpot=(u,v)=>{
+ if(u<left||u>right||v<top||v>bottom)return
+ const distance=(u-x)**2+(v-y)**2
+ if(distance>=best||occupied.some(([px,py,w=65])=>abs(px-u)<half+w&&abs(py-v)<52))return
+ best=distance;point=[u,v]
+ }
+ trySpot(x,y)
+ if(best>0){
+ const xs=[x,left,right],ys=[y,top,bottom]
+ for(const [px,py,w=65] of occupied){
+ xs.push(px-half-w,px+half+w);ys.push(py-54,py+54)
+ }
+ for(const u of xs)for(const v of ys)trySpot(u,v)
+ }
+ el.style.left=point[0]+'px';el.style.top=point[1]+'px'
+ occupied.push([...point,half])
+}
+function freightPositions(pin,occupied,top,bottom){
  for(const {el,action} of freightPins){
  let point,label
  if(!S.logistics&&built(0)){
  if(action==='pickBeans'&&!carried()&&S.farm){point=[-10.32,3.55,.55];label='收豆 '+S.farm+' 袋'}
  if(action==='pickBoxes'&&!carried()&&sum(S.choc)){point=[1.77,3.84,1.8];label='取货 '+sum(S.choc)+' 箱'}
- if(action==='toMill'&&S.handBeans&&built(1)){point=[1.77,3.84,1.8];label='送工厂加工'}
- if(action==='toPier'&&carried()&&built(2)){point=[8.61,1.9,9.45];label='送港口出口'}
+ const j=['pickCane','pickCoconut'].indexOf(action)
+ if(j>=0&&!carried()&&S.plots[j].stock){
+ const crop=crops[j]
+ point=[crop.x,2.35,crop.z];label='收'+crop.fruit+' '+S.plots[j].stock+crop.unit
+ }
+ if(action==='toMill'&&(S.handBeans||handPlot()>=0)&&built(1)){point=[1.77,3.84,1.8];label='送工厂加工'}
+ if(action==='toPier'&&carried()&&handPlot()<0&&built(2)){point=[8.61,1.9,9.45];label='送港口出口'}
  }
  if(!point){el.hidden=true;continue}
  if(el.textContent!==label)el.textContent=label
  let xy=pin(el,V(...point))
  if(!el.hidden){
- if((phone()||lowScreen())&&occupied.some(([u,v])=>abs(u-xy[0])<123&&abs(v-xy[1])<51)){
- let dir=xy[1]>innerHeight*.55?-1:1
- xy[1]+=dir*57;el.style.top=xy[1]+'px'
- }
- occupied.push(xy)
+ placeCargo(el,...xy,occupied,top,bottom)
  }
  }
 }
@@ -6748,21 +6961,80 @@ function millPosition(pin,occupied,top,bottom){
  millPin.classList.toggle('ready',!!pickup||canBuildMill())
  let [x,y]=pin(millPin,V(millX,2.8,millZ))
  if(mode!=='home'&&millPin.hidden)return
- x=clamp(x,62,innerWidth-62)
- y=clamp(y,top,bottom)
- // On narrow phones, stack the collection pins without covering the plantation.
- for(let shift of [0,55,-55,110,-110,165,-165]){
- const v=y+shift
- if(v<top||v>bottom||occupied.some(([u,b])=>abs(u-x)<119&&abs(v-b)<51))continue
- millPin.style.left=x+'px';millPin.style.top=v+'px';millPin.hidden=false
- occupied.push([x,v]);return
+ millPin.hidden=false
+ placeCargo(millPin,x,y,occupied,top,bottom)
+
+}
+
+function visitPlot(i){
+ if(i<0)return visit(0)
+ focus(7+i);openPanel(7+i,false)
+}
+function plantationTabs(current){
+ return '<div class="plotTabs">'+['可可园','甘蔗园','椰子园'].map((name,j)=>{
+ const lv=j?S.plots[j-1].level:S.level[0]+1
+ return '<button data-action="plot" data-n="'+(j-1)+'" class="'+(current===j-1?'active':'')+'"><b>'+name+'</b><small>'+(lv?'Lv.'+lv:j&&!built(1)?'建厂后开放':'＋ 开垦')+'</small></button>'
+ }).join('')+'</div>'
+}
+function newPlotPanel(i){
+ const q=S.plots[i],crop=crops[i],lv=q.level,cost=crop.levels[lv]
+ let html=plantationTabs(i)
+ if(!built(1))return html+'<h4>'+crop.name+'</h4><p>建好巧克力工厂后，这里可以种植'+crop.fruit+'，用于制作'+products[3+i].name+'和海岛臻选礼盒。</p>'+act('site',nextSite(),'建造'+names[nextSite()],'前往 ›',false,false,'bt primary')
+ if(cost){
+ const [wood,cash]=cost,missing=[]
+ if(wood>S.wood)missing.push((wood-S.wood)+' 根木材')
+ if(cash>S.cash)missing.push(money(cash-S.cash))
+ html+='<div class="facility"><div class="row"><b>Lv.'+(lv+1)+'　'+crop.looks[lv]+'</b><span>木材 '+wood+' 根 · '+money(cash)+'</span></div>'+
+ '<div class="gain">每 '+crop.seconds+' 秒收获 '+(lv?lv*2+' → ':'')+((lv+1)*2)+' '+crop.unit+crop.fruit+'</div>'+
+ act('plant',i,(lv?'升级':'开垦')+crop.name,missing.length?'还差 '+missing.join('、'):'立即动工 ›',false,!canPlant(i),'bt primary')+'</div>'
+ }else html+='<div class="facilityMax">★　已满级　·　每 '+crop.seconds+' 秒收获 6 '+crop.unit+crop.fruit+'</div>'
+ if(lv){
+ html+=stats([q.stock,'待收 / '+crop.unit],[q.hand+q.cart,'运输中'],[q.store,'工厂库存'])+line('每批 '+lv*2+' '+crop.unit,(crop.seconds-q.elapsed)+' 秒后成熟')+
+ '<div class="track"><i></i></div>'
+ if(S.logistics)html+='<p>车队每 '+dispatchPeriod()+' 秒收运一次，'+(dispatchPeriod()-S.dispatch)+' 秒后发车。</p>'
+ else html+=act('landMap',0,'返回地图',carried()?moveHint()+' ›':q.stock?'收'+crop.fruit+' ›':'查看种植园 ›',false,false,'bt')+'<p>点岛上的收获标记，再点「送工厂加工」。建好物流办公室后自动收运。</p>'
  }
- millPin.hidden=true
+ html+='<p>'+crop.fruit+'可用于制作'+products[3+i].name+'和海岛臻选礼盒。</p>'
+ html+=act('recipes',0,'查看工厂配方','前往 ›',false,false,'bt')
+ if(cost&&cost[0]>S.wood)html+=forestLink()
+ return html+depotLink()
+}
+function plotBuilt(i){
+ visitPlot(i)
+ const q=S.plots[i],crop=crops[i],toast=$('prize')
+ celebrate(crop.x,.77,crop.z,3.22,[gardens[i].stages[q.level-1]])
+ toast.innerHTML='<small>✦　巴伊亚　·　种植园　✦</small><b>'+crop.name+' Lv.'+q.level+'</b><span>每 '+crop.seconds+' 秒收获 '+q.level*2+' '+crop.unit+crop.fruit+'</span>'
+ toast.hidden=false;toast.getAnimations().forEach(a=>{a.cancel();a.play()})
+ clearTimeout(prizeTimeout);prizeTimeout=setTimeout(()=>toast.hidden=true,3000)
+}
+function ingredients(p){
+ const list=[p.use+' 袋可可豆']
+ p.extra?.forEach((n,i)=>{if(n)list.push(n+' '+crops[i].unit+crops[i].fruit)})
+ return list.join(' + ')+' → '+p.out+' 箱'
+}
+function factoryStock(){
+ return stats([S.beans,'可可豆 / 袋'],[S.plots[0].store,'甘蔗 / 捆'],[S.plots[1].store,'椰子 / 筐'])
+}
+function shortages(p){
+ const list=[]
+ if(S.beans<p.use)list.push('可可豆')
+ p.extra?.forEach((n,i)=>{if(S.plots[i].store<n)list.push(crops[i].fruit)})
+ return list.length?'等待'+list.join('、'):'原料齐全'
+}
+function formulaList(){
+ return factoryStock()+'<h4>下一批配方 · '+routes[S.market].name+'</h4>'+[3,4,5,0,1,2].map(j=>{
+ const p=products[j],missing=missingPlot(p)
+ return act(missing<0?'make':'plot',missing<0?j:missing,line(p.name+(S.recipe===j?' ✓':''),money(price(S.market,j))+' / 箱'),
+ '<small>'+ingredients(p)+'</small><small>'+(missing>=0?'开垦'+crops[missing].name+'解锁 ›':shortages(p)+'　·　库存 '+S.choc[j]+' 箱')+'</small>',S.recipe===j)
+ }).join('')+'<p>点击已解锁的配方切换生产。缺料时等待补货，报价每分钟变化一次。</p>'+act('site',1,'回到工厂','›',false,false,'bt')
 }
 
 function panelContent(i){
  const route=routes[S.dest],next=routes[S.market],p=products[S.recipe],level=S.level[i]
- let html='<div class="title">'+icon(i===6?'boat':illustrations[i]||'wood')+'<div><small>'+['BAHIA · ESTATE','CHOCOLATERIE','PORTO · BAHIA','TRADE ROUTES','COCOA EMPIRE','TIMBER'+(S.mill?' · Lv.'+S.mill:''),'EXPRESS'+(S.logistics?' · Lv.'+S.logistics:'')][i]+'</small><strong>'+['巴伊亚庄园','巧克力工厂','巴伊亚港','世界航线','帝国商会',S.mill?millLevels[S.mill].name:built(2)?'河口伐木场':'岛上林地',S.logistics?depotLevels[S.logistics].name:'物流办公室'][i]+'</strong></div><button class="sheetGrip" title="展开或收起" data-action="sheet">'+icon('up')+'</button><button class="x" title="关闭" data-action="close">'+icon('close')+'</button></div>'
+ let html='<div class="title">'+icon(i>=7?(i===9?'factory':'farm'):i===6?'boat':illustrations[i]||'wood')+'<div><small>'+['BAHIA · CACAO','CHOCOLATERIE','PORTO · BAHIA','TRADE ROUTES','COCOA EMPIRE','TIMBER'+(S.mill?' · Lv.'+S.mill:''),'EXPRESS'+(S.logistics?' · Lv.'+S.logistics:''),crops[0].tag,crops[1].tag,'CHOCOLATERIE'][i]+'</small><strong>'+['巴伊亚可可园','巧克力工厂','巴伊亚港','世界航线','帝国商会',S.mill?millLevels[S.mill].name:built(2)?'河口伐木场':'岛上林地',S.logistics?depotLevels[S.logistics].name:'物流办公室',crops[0].name,crops[1].name,'巧克力配方'][i]+'</strong></div><button class="sheetGrip" title="展开或收起" data-action="sheet">'+icon('up')+'</button><button class="x" title="关闭" data-action="close">'+icon('close')+'</button></div>'
+ if(i===0)html+=plantationTabs(-1)
+ if(i===7||i===8)return html+newPlotPanel(i-7)
+ if(i===9)return html+formulaList()
  if(i===5)return html+millPanel()
  if(i===6)return html+depotPanel()
  if(i<3){
@@ -6777,7 +7049,7 @@ function panelContent(i){
  }else{
  html+='<h4>Lv.'+(level+1)+' · '+titles[i][level]+'</h4>'
  if(i===0)html+=stats([yieldFarm(),'每次成熟'],[S.farm,'待收 / 袋'],[S.handBeans,'手持 / 袋'])+'<p>每 8 秒成熟一次。'+(S.logistics?moveHint()+'。':'请在地图上点种植园收豆。')+'</p>'
- if(i===1)html+=stats([S.beans,'原豆 / 袋'],[sum(S.choc),'待取 / 箱'],[machines(),'生产线'])+'<p>每 12 秒生产一次，每条线用 '+p.use+' 袋原豆做 '+p.out+' 箱。下次生产还需 <em data-live="rail"></em>。</p>'
+ if(i===1)html+=act('recipes',0,'配方 · '+p.name,'切换 ›',false,false,'bt')+factoryStock()+'<p>'+ingredients(p)+'<br>'+shortages(p)+' · 下次生产还需 <em data-live="rail"></em></p>'+line(machines()+' 条生产线',sum(S.choc)+' 箱待取')
  if(i===2)html+=stats([(S.raw||sum(S.cargo))+' / '+capacity(),S.raw?'在船 / 袋':'在船 / 箱'],[S.quayBeans,'待运 / 袋'],[sum(S.quay),'待运 / 箱'])+line('本船估值',money(quote(S.dest)))+'<p>'+(!S.raw&&!sum(S.cargo)?'船在等货。送到码头后自动装船。':'商船往返'+route.name+'，<em data-live="boat"></em>后按市价结算。')+'</p>'
  html+=logisticsLink()
  if(i===2)html+=millLink()
@@ -6795,7 +7067,7 @@ function panelContent(i){
  }else html+='<p>★ 已完成全部扩建</p>'
  if(!built(i))return html
 
- if(i===1)html+=(mode==='room'?'':act('workshop',0,'进入巧克力车间','↗',false,false,'bt'))+'<h4>下一批配方</h4>'+products.map((q,j)=>act('make',j,line(q.name+(S.recipe===j?' ✓':''),money(price(S.market,j))+' / 箱'),'<small>'+q.use+' 袋 → '+q.out+' 箱　·　库存 '+S.choc[j]+' 箱</small>',S.recipe===j)).join('')+'<p>报价来自'+next.name+'，每分钟调整一次。</p>'
+ if(i===1&&mode!=='room')html+=act('workshop',0,'进入巧克力车间','↗',false,false,'bt')
  if(i===2&&S.raw)html+=line('原豆货单',S.raw+' 袋 × '+money(rawValue()))
  if(i===2&&built(1))html+=act('go',3,'下一航次 · '+next.name,'<b>切换航线 ›</b>',false,false,'bt')+'<h4>本船货单</h4>'+products.map((q,j)=>line(q.name,S.cargo[j]+' 箱 × '+money(price(S.dest,j)))).join('')
  if(i===1||locationId!==i)html+=act('focus',i,i===1?'查看工厂外观':'查看'+names[i]+'近景','↗',false,false,'bt')
@@ -6807,7 +7079,7 @@ function panelContent(i){
 }
 function hud(){
  if(events.length){if($('prize').hidden)announce(events.pop());events.length=0}
- let state=[locationId,mode,S.logistics,S.mill,S.timber,S.farm,S.quayBeans,sum(S.quay),carried(),sum(S.choc),S.time,S.speed,panelView,S.level.join(),S.wood,S.recipe,S.market,S.cash].join('/')
+ let state=[locationId,mode,S.logistics,S.mill,S.timber,...S.plots.flatMap(q=>[q.level,q.stock,q.store,q.hand]),S.farm,S.quayBeans,sum(S.quay),carried(),sum(S.choc),S.time,S.speed,panelView,S.level.join(),S.wood,S.recipe,S.market,S.cash].join('/')
  if(state===oldState)return
  oldState=state
  ;[money(S.cash),rawTotal().toLocaleString(),boxTotal().toLocaleString(),S.wood.toLocaleString()].forEach((v,i)=>{
@@ -6827,9 +7099,9 @@ function hud(){
  $('gesture').hidden=mode!=='home'||panelView!==null||S.wood>0||built(0)||S.time>19
  $('sceneBar').hidden=locationId<0
  $('ports').hidden=mode!=='globe'
- if(locationId>=0)$('manage').textContent=['庄园经营','配方与生产','船运管理','全球航线','商会日志','伐木场','物流办公室'][locationId]+'  ›'
+ if(locationId>=0)$('manage').textContent=['庄园经营','配方与生产','船运管理','全球航线','商会日志','伐木场','物流办公室','甘蔗园','椰子园'][locationId]+'  ›'
  document.querySelectorAll('nav button').forEach((b,i)=>{
- b.classList.toggle('chosen',i===locationId);b.setAttribute('aria-pressed',String(i===locationId))
+ const chosen=i===locationId||(i===0&&locationId>=7);b.classList.toggle('chosen',chosen);b.setAttribute('aria-pressed',String(chosen))
  })
  let r=routes[S.dest]
  navigationHUD(r);freightHUD()
@@ -6846,6 +7118,7 @@ function hud(){
  let version=panelView+'/'+mode+'/'+S.logistics+'/'+S.mill+'/'+S.level.join()+'/'+(S.wood>=buildPrice(panelView<3?panelView:0).wood)
  if(box.dataset.view!==version){box.innerHTML=next.innerHTML;box.dataset.view=version}else sync(box,next)
  box.querySelectorAll('[data-live]').forEach(b=>b.textContent=(b.dataset.live==='boat'?trip()-S.age:12-S.time%12)+' 秒')
+ if((panelView===7||panelView===8)&&S.plots[panelView-7].level)box.querySelector('.track i').style.width=100*S.plots[panelView-7].elapsed/crops[panelView-7].seconds+'%'
  if(panelView===6&&S.logistics)box.querySelector('.track i').style.width=100*S.dispatch/dispatchPeriod()+'%'
  if(panelView===5&&S.mill)box.querySelector('.track i').style.width=(S.timber>=millLevels[S.mill].capacity?100:100*S.millTime/millLevels[S.mill].seconds)+'%'
  }
@@ -6858,6 +7131,9 @@ $('ui').addEventListener('click',e=>{
  if(b.id!=='moreTools')setTools(false)
  if(b.parentNode===$('nav'))visit(+d.open)
  else if(b.id==='manage')openPanel(locationId)
+ else if(d.action==='plot')visitPlot(i)
+ else if(d.action==='plant'){if(plantPlot(i))plotBuilt(i)}
+ else if(d.action==='recipes'){if(mode!=='room')focus('room');openPanel(9,false)}
  else if(d.action==='mill'||(d.open==='5'&&built(2)))visitMill()
  else if(d.action==='buildMill'){if(i===S.mill+1&&buildMill())millReward()}
  else if(d.action==='millMap'){focus('home');closePanel()}
@@ -6879,7 +7155,7 @@ $('ui').addEventListener('click',e=>{
  else if(d.action==='buildDepot'){if(i===S.logistics+1&&buildDepot())depotBuilt()}
  else if(d.action==='landMap'){focus('home');closePanel();announce(moveHint())}
  else if(d.action==='forest'){
- const goal=panelView===5?Infinity:panelView===6?(depotPlan()?.wood||Infinity):buildPrice(panelView).wood
+ const goal=panelView>=7?Infinity:panelView===5?Infinity:panelView===6?(depotPlan()?.wood||Infinity):buildPrice(panelView).wood
  focus('home');woodTarget=goal;closePanel();announce('点击地图上的树木或金色木材标记')
  }
  else if(d.action==='site')visit(i)
@@ -6973,8 +7249,11 @@ function pinPositions(){
  let lot=$('lot'),pos=[]
  lot.hidden=next===undefined
  if(next!==undefined)pos.push(pin(lot,V(...[[-10.38,3.99,0],[1.23,4.25,0],[8.81,2.72,6.26]][next])))
- freightPositions(pin,pos)
- millPosition(pin,pos,pinTop,pinBottom)
+ const dense=phone()&&S.plots.some(q=>q.level)
+ const ceiling=dense?$('dispatchLink').getBoundingClientRect().bottom+49:pinTop
+ const floor=dense?pinBottom-47:pinBottom
+ freightPositions(pin,pos,ceiling,floor)
+ millPosition(pin,pos,ceiling,floor)
  const actions=pos.length
  let count=0
  const needed=Math.max(woodTarget,next===undefined?Math.max(...S.level.map((_,i)=>buildPrice(i).wood||0)):buildPrice(next).wood)
