@@ -354,7 +354,84 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #panel .stamps>*{display:grid;place-items:center;min-height:35px;background:#ffffff09}
 #panel .stamps b{color:#ffcf6d;background:#e6b86315}
 #panel .stamps b:nth-child(n+5){background:#286158;color:#ffe397;font-size:20px}
-</style><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="icon" href="./icon-192.png"></head><body>
+/* WEB-ONLY */
+body:has(#harbour:not([hidden])) > :is(#ui,#stage,#exit){visibility:hidden}
+#harbour{position:fixed;inset:0;z-index:2000;overflow:auto;overscroll-behavior:contain;background:radial-gradient(ellipse at 50% 46%,#135350,#0b3637 52%,#082427 93%);text-align:center;color:#ffda93;-webkit-overflow-scrolling:touch}
+#harbour [hidden],#harbour[hidden]{display:none}
+#harbour .welcome{width:min(94%,470px);min-height:100%;margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:clamp(12px,2.3dvh,26px);padding:calc(24px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom))}
+#harbour h1{font:800 clamp(34px,5.7dvh,50px)/1.2 "Songti SC",serif;margin:0;letter-spacing:.1em;text-indent:.1em}
+#harbour .wordmark span{display:block;margin-top:9px;font:600 12px/1.3 Georgia,serif;letter-spacing:4px;text-indent:4px}
+.harbourArt{width:min(100%,42dvh,364px);display:block;overflow:visible;filter:drop-shadow(0 12px 21px #041e233f)}
+#harbour .boarding{width:min(100%,372px);display:flex;flex-direction:column;align-items:center;gap:9px;font-size:16px}
+#harbour button,#harbour #cloudChoices{width:100%}
+#harbour button{min-height:46px;font-weight:600;padding:8px 14px;border-radius:14px;white-space:pre-line}
+#harbour button.primary{background:#ffe1a5;color:#123133;box-shadow:0 4px 12px #09211f88;font-size:18px;min-height:54px}
+#harbour button.primary:hover{background:#fff1d5}
+#harbour .how{font-size:13px;color:#c1d8cf;text-decoration:none;padding:10px;line-height:24px}
+#harbour .how:hover{text-decoration:underline}
+#voyageStatus{color:#fff4d9;font-size:15px;line-height:1.65;white-space:pre-line}
+#harbour .sail{transform-origin:208px 224px;animation:harbourBob 5s ease-in-out infinite}
+#waterLines{animation:dusk 4s ease-in-out infinite}
+#apple-sign-in-button:empty,#apple-sign-out-button:empty{display:none}
+@keyframes harbourBob{50%{transform:translateY(-2px) rotate(-2deg)}}
+@keyframes dusk{50%{opacity:.68}}
+@media(prefers-reduced-motion:reduce){#harbour .sail,#waterLines{animation:none}}
+@media(min-aspect-ratio:3/2) and (max-height:620px){
+ #harbour .welcome{width:min(100%,900px);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:12px 24px;padding:18px max(28px,env(safe-area-inset-left),env(safe-area-inset-right));justify-items:center}
+ #harbour .boarding{grid-column:2;grid-row:1/3}
+ .harbourArt{width:min(66dvh,100%)}
+}
+/* END-WEB */</style><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="icon" href="./icon-192.png"></head><body><!-- WEB-ONLY -->
+<section id="harbour" aria-label="可可帝国">
+ <div class="welcome">
+  <div class="wordmark"><h1>可可帝国</h1><span>COCOA EMPIRE</span></div>
+  <svg viewBox="0 0 340 340" aria-hidden="true" class="harbourArt">
+   <defs>
+    <linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#116563"/><stop offset=".65" stop-color="#ef9652"/><stop offset="1" stop-color="#ffcf74"/></linearGradient>
+    <linearGradient id="lagoon" x2="0" y2="1"><stop stop-color="#1a716b"/><stop offset="1" stop-color="#082b31"/></linearGradient>
+    <clipPath id="seal"><circle r="153" cx="170" cy="170"/></clipPath>
+    <path id="palm" d="M-30 94 Q-26 24 0 0 Q-19 27 -20 94 M0 0 Q-36 -39 -57 1 Q-23 -12 0 0 Q-44 -8 -51 34 Q-22 1 0 0 Q-18 -51 -44 -32 Q-20 -25 0 0 Q10 -40 36 -34 Q14 -27 0 0 Q47 -30 53 13 Q24 -9 0 0 Q45 2 39 44 Q23 14 0 0 Q13 26 -5 48 Q-4 29 0 0" fill="#092c30"/>
+    <g id="spray" fill="#125451" stroke="#b79553" stroke-width=".7">
+     <path d="M42 308 Q30 238 70 191 Q69 265 42 308 M42 308 Q58 230 108 222 Q85 276 42 308 M42 308 Q95 248 137 254 Q86 295 42 308 M42 308 Q103 275 156 280 Q99 313 42 308 M42 308 Q108 298 168 315 Q86 326 42 308"/>
+     <path d="M42 309 Q72 250 123 237 Q93 277 42 309 M42 309 Q60 225 91 207 Q76 277 42 309 M42 309 Q87 270 146 268 Q107 299 42 309 M42 309 Q105 287 161 298 Q103 319 42 309" fill="#0b3436"/>
+    </g>
+   </defs>
+   <g fill="none" stroke="#fcce7a"><circle r="163" cx="170" cy="170" opacity=".65"/><circle r="157" cx="170" cy="170" stroke-width="2"/></g>
+   <path fill="#ffd17a" d="M170 1l4 6-4 6-4-6z M170 327l4 6-4 6-4-6z M7 164l4 6-4 6-4-6z M333 164l4 6-4 6-4-6z"/>
+   <g clip-path="url(#seal)">
+    <path fill="url(#dawn)" d="M0 0h340v200H0z"/>
+    <g id="rays" stroke="#ffefb4" opacity=".24"/>
+    <g fill="#ffdf92"><circle cx="190" cy="154" r="78" opacity=".19"/><circle cx="190" cy="154" r="61" opacity=".22"/><circle cx="190" cy="154" r="46" fill="#fff0bd"/></g>
+    <path d="M142 88q7 0 10 5 2-5 9-5 M165 76q5 0 7 4 3-4 7-4 M184 87q4 0 6 3 2-3 6-3" stroke="#132c2a" stroke-width="1.8" fill="none"/>
+    <path d="M0 120L56 141 92 122 163 168 184 178 220 164 238 149 265 154 306 112 340 120V200H0Z" fill="#196661" opacity=".46"/>
+    <path d="M0 193H340V340H0Z" fill="url(#lagoon)"/>
+    <g id="waterLines" stroke-linecap="round"/>
+    <path d="M0 145L55 154 110 178 136 182 167 195H0 M238 192L263 181 270 170 295 163 337 150V192 M270 179L274 135H282L286 179 M269 135L278 127 287 135" fill="#092c30"/>
+    <path d="M275 137H281V143H275Z" fill="#fff1bc"/><path d="M275 137L214 151 218 162 275 143" fill="#fff1bc" opacity=".33"/>
+    <use href="#palm" transform="translate(90 88)"/><use href="#palm" transform="translate(120 132) scale(.58)"/><use href="#palm" transform="translate(289 120) scale(-.72 .72)"/>
+    <g class="sail">
+     <path d="M180 218H241L231 227H192Z M208 155H210V219H208Z" fill="#092c30"/>
+     <path d="M206 161V186H188Z M213 171L239 212H213Z" fill="#ffefb7"/>
+     <path d="M206 190V214H177Z" fill="#ffc26c"/><path d="M209 155L192 159 209 163Z" fill="#ad4623"/>
+    </g>
+    <use href="#spray"/><use href="#spray" transform="translate(340) scale(-1 1)"/>
+   </g>
+  </svg>
+  <div class="boarding">
+   <div id="voyageStatus" role="status"></div>
+   <div id="apple-sign-in-button"></div>
+   <div id="cloudChoices" hidden>
+    <button id="fromCloud" class="primary"></button><button id="fromDevice"></button>
+   </div>
+   <button id="tryCloud" class="primary" hidden>重新连接 iCloud</button>
+   <div id="apple-sign-out-button"></div>
+   <button id="board" class="primary">开始游戏</button>
+   <button id="localOnly" hidden>先在本机游玩</button>
+   <a class="how" href="./support.html#save" target="_blank" rel="noopener">存档与帮助</a>
+  </div>
+ </div>
+</section>
+<!-- END-WEB -->
 <div id="error" hidden>请用支持 WebGL 2 的浏览器打开，并启用硬件加速。</div>
 <canvas id="stage"></canvas>
 <div id="ui"><section id="mixer" class="shell" hidden aria-label="声音设置">
@@ -383,7 +460,8 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 <div id="ports" hidden></div><div id="toast" role="status"></div>
 </div>
 <div id="exit">轻点画面或按 Esc 退出观赏</div>
-<script>
+<script>/* WEB-ONLY */
+function launchIsland(){/* END-WEB */
 /* Three.js
 The MIT License
 
@@ -4589,7 +4667,7 @@ function loadIsland(){
  let old=JSON.parse(localStorage.getItem(oldKey))
  hasOld=old?.v===1&&Array.isArray(old.cargo)
  slot=hasOld&&localStorage.getItem(baseKey+'.selected')==='legacy'?'legacy':'island'
- key=baseKey+'.'+slot
+ key=baseKey+'.'+slot/* WEB-ONLY */ ;if(webIsland.key){key=webIsland.key;hasOld=false}/* END-WEB */
  let data=JSON.parse(localStorage.getItem(key))
  if(data?.v===2)S={...fresh(),...data}
  else if(slot==='legacy')S={...fresh(),...old,v:2,wood:24,stamp:Date.now()}
@@ -4671,7 +4749,7 @@ const rawValue=()=>6+Math.round(1.6*Math.sin(Math.floor(S.time/60)*2.1))
 const trip=()=>S.voyageSecs||(built(1)&&!S.raw?sailingTime(S.dest):24)
 const upgradeCount=()=>S.level.reduce((v,n)=>v+Math.max(n,0),0)
 const money=n=>'£'+n.toLocaleString('en-US'),sum=a=>a.reduce((x,y)=>x+y,0)
-function save(){try{S.stamp=Date.now();localStorage.setItem(key,JSON.stringify(S))}catch{storageOK=false}}
+function save(){try{S.stamp=Date.now();/* WEB-ONLY */if(webIsland)webIsland.store(key,S,announce);else /* END-WEB */localStorage.setItem(key,JSON.stringify(S))}catch{storageOK=false}}
 function note(msg,brief=false){S.logs.unshift([S.time,msg]);S.logs.length=Math.min(12,S.logs.length);if(!brief)events.push(msg)}
 const yieldFarm=()=>[5,8,12,17][S.level[0]]+3*S.tech[0],machines=()=>1+S.level[1]+S.tech[1],capacity=()=>[14,24,39,64][S.level[2]]+crew()+8*S.tech[1]
 const price=(i,j)=>Math.round(marketQuote(i,j)*(1+.06*S.tech[2]))
@@ -8319,7 +8397,7 @@ function panelContent(i){
  }
  if(i===3&&!built(1))return html+'<p>建好种植园和港口后，可以向里斯本出口原豆。工厂落成后，可开通其他航线。</p>'+act('site',nextSite(),'前往建造'+names[nextSite()],'›',false,false,'bt primary')
  if(i===3)html+=sailingPanel()
- if(i===4)html+=techLink()+(built(1)?act('exchange',1,'全球市场份额',ranking().find(q=>q.id===0).pct.toFixed(1)+'% ›',false,false,'bt'):'')+campaignPanel()+townLink()+(built(2)?millLink()+depotLink():'')+'<h4>'+islandName()+' · 建设 '+progressCount()+' / 12</h4>'+[0,2,1].map(j=>act('site',j,names[j],'<b>'+ (built(j)?titles[j][S.level[j]]+'　Lv.'+(S.level[j]+1):'待开发')+' ›</b>',false,false,'bt')).join('')+(hasOld?act('slot',0,slot==='legacy'?'返回新岛存档':'切换到原版存档','⇄',false,false,'bt'):'')+stats([money(S.income),'累计营收'],[S.sold,'出口 / 箱'],[S.ports.filter(Boolean).length+' / 3','海外市场'])+'<h4>商会日志</h4>'+(S.logs.slice(0,4).map(([t,m])=>'<div class="log">第 '+(1+floor((t+90)/288))+' 天　'+m+'</div>').join('')||'<p>登岛后，点击金色木材标记即可砍树。</p>')+'<h4>操作指南</h4><p>单指转动岛屿，双指缩放或平移。轻点底栏进入场景，上拉面板标题展开，下滑收起。世界上的金点表示有新订单，商会的金点表示可以研发。点倍速切换速度，点右下角的更多按钮进入电影模式。电脑可按 H 回全景、F 观赏、空格暂停。</p><p>'+(storageOK?'进度自动保存在此浏览器，离线按 1 倍速结算，最多 8 小时。暂停时停止结算。':'此浏览器禁用了本地存储，进度无法保存。')+'</p>'
+ if(i===4)html+=/* WEB-ONLY */act('webAccount',0,webIsland.label,'查看 ›',false,false,'bt')+/* END-WEB */techLink()+(built(1)?act('exchange',1,'全球市场份额',ranking().find(q=>q.id===0).pct.toFixed(1)+'% ›',false,false,'bt'):'')+campaignPanel()+townLink()+(built(2)?millLink()+depotLink():'')+'<h4>'+islandName()+' · 建设 '+progressCount()+' / 12</h4>'+[0,2,1].map(j=>act('site',j,names[j],'<b>'+ (built(j)?titles[j][S.level[j]]+'　Lv.'+(S.level[j]+1):'待开发')+' ›</b>',false,false,'bt')).join('')+(hasOld?act('slot',0,slot==='legacy'?'返回新岛存档':'切换到原版存档','⇄',false,false,'bt'):'')+stats([money(S.income),'累计营收'],[S.sold,'出口 / 箱'],[S.ports.filter(Boolean).length+' / 3','海外市场'])+'<h4>商会日志</h4>'+(S.logs.slice(0,4).map(([t,m])=>'<div class="log">第 '+(1+floor((t+90)/288))+' 天　'+m+'</div>').join('')||'<p>登岛后，点击金色木材标记即可砍树。</p>')+'<h4>操作指南</h4><p>单指转动岛屿，双指缩放或平移。轻点底栏进入场景，上拉面板标题展开，下滑收起。世界上的金点表示有新订单，商会的金点表示可以研发。点倍速切换速度，点右下角的更多按钮进入电影模式。电脑可按 H 回全景、F 观赏、空格暂停。</p><p>'+(storageOK?'进度自动保存在此浏览器，离线按 1 倍速结算，最多 8 小时。暂停时停止结算。':'此浏览器禁用了本地存储，进度无法保存。')+'</p>'
  return html
 }
 function hud(){
@@ -8394,7 +8472,8 @@ $('ui').addEventListener('click',e=>{
  if(b.id!=='moreTools')setTools(false)
  if(b.parentNode===$('nav'))visit(+d.open)
  else if(b.id==='manage')openPanel(locationId)
- else if(d.action==='worldTab'){if(i===0)visit(3);else if(i===1)showFleet(selectedHull);else if(i===2)showEstate(selectedGarden);else openTrade(0)}
+/* WEB-ONLY */ else if(d.action==='webAccount'){save();webIsland.account()}
+/* END-WEB */ else if(d.action==='worldTab'){if(i===0)visit(3);else if(i===1)showFleet(selectedHull);else if(i===2)showEstate(selectedGarden);else openTrade(0)}
  else if(d.action==='lab')openLab()
  else if(d.action==='research')invest(i)
  else if(d.action==='branch'){labBranch=i;oldState='';hud()}
@@ -8454,7 +8533,7 @@ $('ui').addEventListener('click',e=>{
  else{buy(d.action,i);hud()}
 })
 addEventListener('keydown',e=>{
- if(e.repeat)return
+ /* WEB-ONLY */if(!document.getElementById('harbour').hidden)return;/* END-WEB */if(e.repeat)return
  if(e.key==='Escape'){if(mode==='film')toggleFilm();else if(panelView!=null)closePanel();else focus('home')}
  else if(e.code==='KeyF')toggleFilm()
  else if(e.code==='KeyH'){closePanel();focus('home');document.body.classList.remove('film')}
@@ -8598,7 +8677,284 @@ function constructionReward(i){
  })}
 }
 
-if('serviceWorker' in navigator && location.protocol==='https:'){
+/* WEB-ONLY */}
+// The native project removes this section, including the web-only launch gate.
+const webIsland=(()=>{
+ const id=name=>document.getElementById(name)
+ const gate=id('harbour'),board=id('board'),message=id('voyageStatus'),choices=id('cloudChoices')
+ const localOnly=id('localOnly'),retry=id('tryCloud')
+ const nativeKey='cocoa.bahia.island'
+ const read=k=>{try{return localStorage.getItem(k)}catch{return null}}
+ const legacy=read('cocoa.bahia.selected')==='legacy'&&read('cocoa.bahia.v1')
+ const localKey=legacy?'cocoa.bahia.legacy':nativeKey
+ const clientToken=''
+ const enabled=!!clientToken&&location.origin==='https://david-liu-g.github.io'
+ const line=(group,x,y,a,b,color,width=1)=>{
+  const l=document.createElementNS('http://www.w3.org/2000/svg','line')
+  for(const [k,v] of Object.entries({x1:x,y1:y,x2:a,y2:b,stroke:color,'stroke-width':width}))l.setAttribute(k,v)
+  id(group).appendChild(l)
+ }
+ for(let n=0;n<=24;n++)line('rays',190,156,190+235*Math.cos(n*Math.PI/24),156-235*Math.sin(n*Math.PI/24),'#ffefb4')
+ for(let n=0;n<85;n++){
+  const x=39*n%330,y=193+37*n%108
+  line('waterLines',x,y,x+n%15+5,y,'#ffefb742')
+ }
+ for(let n=0;n<26;n++){
+  const y=197+n*3.9,x=190+Math.sin(n*43)*10,w=32-n
+  line('waterLines',x-w,y,x+w,y,'rgba(255,204,110,'+(.84-.026*n)+')',2)
+ }
+ function snapshot(raw){
+  if(raw==null)return null
+  if(typeof raw!=='string'||new Blob([raw]).size>=500000)throw Error('存档异常')
+  const s=JSON.parse(raw,(k,v)=>{
+   if(k==='__proto__'||k==='constructor'||k==='prototype'||typeof v==='string'&&v.includes('<'))throw Error('存档异常')
+   return v
+  })
+  if(s?.v!==2||!Array.isArray(s.level)||s.level.length!==3||!s.level.every(n=>Number.isInteger(n)&&n>=-1&&n<=3)||
+     ![s.time,s.stamp,s.sold,s.income,s.wood,s.chapter].every(n=>Number.isSafeInteger(n)&&n>=0)||
+     !['choc','cargo','forest','logs','plots','estates','fleet'].every(k=>Array.isArray(s[k])))throw Error('存档异常')
+  return s
+ }
+ const empty=s=>s&&s.level.every(n=>n<0)&&!s.wood&&!s.sold&&!s.income&&!s.chapter
+ const summary=s=>'第 '+(1+Math.floor((s.time+90)/288))+' 天 · 出口 '+s.sold+' 箱 · 木材 '+s.wood+' 根'
+ const date=s=>new Date(s.stamp).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})
+ const localData=read(localKey)||(legacy&&read('cocoa.bahia.v1'))
+ let started=false,offline=false,container=null,active=null,locked=false,paused=false,frozen=false,lastSync=0,timer
+ let localDescription='进度自动保存在此浏览器'
+ if(localData){
+  board.textContent='继续本机进度'
+  try{
+   const s=snapshot(localData)
+   localDescription=summary(s)+'\n上次保存于 '+date(s)
+  }catch{localDescription=legacy?'本机保留了原版岛屿':'本机进度无法读取，请保留浏览器数据。';board.disabled=!legacy}
+ }
+ try{localStorage.getItem(nativeKey)}catch{localDescription='浏览器存储不可用，关闭页面后进度将丢失。'}
+ function enter(){
+  if(started){gate.hidden=true;id('ui').inert=false;return}
+  started=true
+  id('ui').inert=false
+  gate.hidden=true
+  launchIsland()
+ }
+ function local(){
+  if(frozen||started||locked&&active?.saving)return
+  offline=true
+  active=null
+  enter()
+ }
+ function say(text){message.textContent=text}
+ function show(){
+  gate.hidden=false
+  id('ui').inert=true
+  id('harbour').scrollTop=0
+ }
+ board.onclick=local
+ localOnly.onclick=local
+ id('ui').inert=true
+ function guest(){
+  board.hidden=false
+  localOnly.hidden=true
+  retry.hidden=true
+  choices.hidden=true
+  say(localDescription)
+ }
+ function options(text){
+  show()
+  say(text)
+  board.hidden=false
+  localOnly.hidden=true
+  board.textContent=started?'返回岛屿':localData?'继续本机进度':'先在本机游玩'
+  board.onclick=started?enter:local
+  retry.hidden=false
+  retry.textContent=active?'立即同步':'重新连接 iCloud'
+  retry.onclick=()=>active?sync(true):location.reload()
+ }
+ const cacheName='cocoa.bahia.icloud.'
+ function ensure(session){
+  if(active!==session||offline||frozen)throw Error('登录状态已改变')
+ }
+ function remember(session,text,revision){
+  localStorage.setItem(session.key+'.base',JSON.stringify({text,revision}))
+ }
+ function writeLocal(session,text,revision){
+  ensure(session)
+  const old=read(session.key)
+  if(old&&old!==text)localStorage.setItem(session.key+'.previous',old)
+  localStorage.setItem(session.key,text)
+  remember(session,text,revision)
+  if(started){frozen=true;location.reload()}else enter()
+ }
+ function records(response){
+  if(!response||response.hasErrors||!Array.isArray(response.records))throw Error('iCloud 读取失败')
+  return response.records
+ }
+ async function lookup(session){
+  const db=container.privateCloudDatabase
+  if(session.recordName){
+   const rows=records(await db.fetchRecords(session.recordName))
+   if(rows.length!==1||rows[0].recordName!==session.recordName)throw Error('无法定位已同步的岛屿')
+   return rows[0]
+  }
+  const response=await db.performQuery({recordType:'IslandSave'},{resultsLimit:2})
+  const rows=records(response)
+  if(response.moreComing||rows.length>1)throw Error('多个存档')
+  return rows[0]||null
+ }
+ async function upload(session,row,text){
+  ensure(session)
+  if(!snapshot(text)||row&&!row.recordChangeTag)throw Error('缺少存档版本')
+  const revision=crypto.randomUUID()
+  const record={recordType:'IslandSave',recordName:row?.recordName||'web-island-v2',fields:{payload:{value:text},revision:{value:revision}}}
+  if(row)record.recordChangeTag=row.recordChangeTag
+  let saved
+  session.saving=true
+  try{saved=records(await container.privateCloudDatabase.saveRecords(record))}
+  finally{session.saving=false}
+  ensure(session)
+  if(saved.length!==1||saved[0].recordName!==record.recordName)throw Error('尚未保存')
+  session.recordName=record.recordName
+  if(!started)localStorage.setItem(session.key,text)
+  remember(session,text,revision)
+ }
+ function conflict(session,row,text,remote){
+  paused=true;show()
+  say('两边的进度不同，请选择要保留的岛屿。')
+  choices.hidden=false;retry.hidden=true;board.hidden=false;localOnly.hidden=true
+  board.textContent=started?'暂不选择，继续本机游玩':'先在本机游玩'
+  board.onclick=started?enter:local
+  const left=id('fromDevice'),right=id('fromCloud')
+  left.textContent='保留本机并上传 · '+date(snapshot(text))+'\n'+summary(snapshot(text))
+  right.textContent='恢复 iCloud · '+date(snapshot(remote))+'\n'+summary(snapshot(remote))
+  const resolve=async useCloud=>{
+   if(locked||active!==session||!confirm(useCloud?'用 iCloud 存档替换当前进度？':'用当前进度替换 iCloud 存档？'))return
+   locked=true
+   try{
+    if(useCloud)writeLocal(session,remote,row.fields.revision.value)
+    else await upload(session,row,read(session.key)||text)
+    paused=false;choices.hidden=true
+    if(!frozen)enter()
+   }catch{failed()}finally{locked=false}
+  }
+  left.onclick=()=>resolve(false)
+  right.onclick=()=>resolve(true)
+ }
+ function failed(){
+  if(offline||frozen)return
+  choices.hidden=true
+  options('iCloud 暂未同步。请检查网络后重试，本机进度已保留。')
+ }
+ async function sync(manual=false){
+  const session=active
+  if(!session||locked||frozen||offline||paused&&!manual)return
+  locked=true
+  lastSync=Date.now()
+  if(!started||manual)say('正在检查 iCloud 存档…')
+  try{
+   const row=await lookup(session)
+   ensure(session)
+   if(row&&(!row.fields?.revision?.value||!row.recordChangeTag||!row.recordName))throw Error('缺少存档版本')
+   const remote=row?.fields.payload?.value
+   const cloud=snapshot(remote)
+   if(row&&!cloud)throw Error('存档异常')
+   session.recordName=row?.recordName
+   const revision=row?.fields.revision?.value
+   const base=JSON.parse(read(session.key+'.base')||'null')
+   const text=read(session.key)??(!started&&!legacy&&!read(nativeKey+'.linked')?read(nativeKey):null)
+   const here=snapshot(text)
+   if(!row&&base)throw Error('云端进度已移除')
+   if(row&&(!here||text===remote||empty(here)&&!empty(cloud)||text===base?.text&&revision!==base.revision)){
+    if(!started||text!==remote)writeLocal(session,remote,revision)
+    else remember(session,remote,revision)
+   }else if(row&&base?.revision!==revision){
+    conflict(session,row,text,remote)
+    return
+   }else if(here&&text!==remote)await upload(session,row,text)
+   ensure(session)
+   paused=false
+   if(!legacy&&read(nativeKey))localStorage.setItem(nativeKey+'.linked','1')
+   if(!here&&!row)lastSync=0
+   if(!started)enter()
+   else if(!gate.hidden){choices.hidden=true;options('已同步至 iCloud · '+new Date().toLocaleTimeString('zh-CN'))}
+  }catch(e){
+   if(active!==session||offline||frozen)return
+   if(e.message==='多个存档')options('iCloud 中有多份岛屿，已暂停同步。请在 iPhone 上核对账户。')
+   else if(manual||!started)failed()
+   else if(typeof session.warn==='function')session.warn('iCloud 暂未同步，进度已保存在本机')
+  }finally{locked=false}
+ }
+ async function signedIn(user){
+  if(!user?.userRecordName||offline||started)return
+  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(user.userRecordName))
+  if(offline||started)return
+  active={key:cacheName+Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('')}
+  clearTimeout(timer)
+  container.whenUserSignsOut().then(()=>{
+   active=null;offline=true
+   if(started)location.reload()
+   else{guest();location.reload()}
+  }).catch(failed)
+  await sync()
+ }
+ function connect(){
+  localOnly.hidden=false;localOnly.disabled=board.disabled
+  localOnly.textContent=board.textContent==='开始游戏'?'先在本机游玩':'继续本机进度'
+  board.hidden=true
+  say('正在连接 iCloud…')
+  const sdk=document.createElement('script')
+  sdk.src='https://cdn.apple-cloudkit.com/ck/2/CloudKit.js'
+  sdk.onerror=failed
+  timer=setTimeout(()=>{if(!started&&!active)failed()},12000)
+  sdk.onload=async()=>{
+   try{
+    CloudKit.configure({containers:[{containerIdentifier:'iCloud.com.geliu.cocoaempire',environment:'production',apiTokenAuth:{apiToken:clientToken,persist:true}}]})
+    container=CloudKit.getDefaultContainer()
+    const user=await container.setUpAuth()
+    clearTimeout(timer)
+    if(offline)return
+    if(user)await signedIn(user)
+    else{
+     say('登录后自动同步 iCloud 存档')
+     await signedIn(await container.whenUserSignsIn())
+    }
+   }catch{failed()}
+  }
+  document.head.appendChild(sdk)
+ }
+ function account(){
+  if(!active){
+   if(enabled&&!legacy){location.reload();return}
+   show()
+   const raw=read(localKey)
+   let detail=localDescription
+   try{if(raw)detail=summary(snapshot(raw))+'\n'+date(snapshot(raw))+' 已保存至此浏览器'}catch{}
+   say(detail)
+   board.textContent='返回岛屿'
+   board.onclick=enter
+   return
+  }
+  if(paused){show();return}
+  options('iCloud 自动同步已开启\n每分钟保存一次，回到游戏时检查进度。')
+ }
+ function start(){
+  if(enabled&&!legacy)connect()
+  else guest()
+  addEventListener('online',()=>{if(started)sync()})
+  document.addEventListener('visibilitychange',()=>{
+   if(started&&active)setTimeout(()=>sync(),0)
+  })
+ }
+ function store(key,state,warn){
+  if(frozen)return
+  localStorage.setItem(key,JSON.stringify(state))
+  if(active&&key===active.key){
+   active.warn=warn
+   if(Date.now()-lastSync>=60000)void sync()
+  }
+ }
+ return {start,account,store,get key(){return active?.key},get label(){return active?'iCloud 存档':enabled?'登录与存档':'本机存档'}}
+})()
+webIsland.start()
+/* END-WEB */if('serviceWorker' in navigator && location.protocol==='https:'){
  navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>console.warn('离线缓存不可用'))
 }
 </script></body></html>
