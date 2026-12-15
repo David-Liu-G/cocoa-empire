@@ -392,7 +392,66 @@ body:has(#harbour:not([hidden])) > :is(#ui,#stage,#exit){visibility:hidden}
  #harbour .boarding{grid-column:2;grid-row:1/3}
  .harbourArt{width:min(66dvh,100%)}
 }
-/* END-WEB */</style><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="icon" href="./icon-192.png"></head><body><!-- WEB-ONLY -->
+/* END-WEB *//* Field guide */
+#openBook{min-height:44px;color:inherit}
+#openBook:hover{background:transparent}
+#openBook small{color:#ffe4a0;font:600 12px/1.5 "PingFang SC",sans-serif;letter-spacing:1px}
+#coach{position:absolute;bottom:calc(var(--pad) + 101px);left:50%;transform:translateX(-50%);display:flex;align-items:center;border-radius:18px;overflow:hidden;width:min(354px,94%);background:linear-gradient(118deg,#174f46f8,#092d2df7);box-shadow:0 4px 14px #161b1e51,inset 0 0 0 3px #0c332f;border:1px solid #ffcd7e}
+#coach button{display:flex;gap:11px;align-items:center;min-height:47px;font-size:14px;line-height:1.45;color:#fff3d7;text-align:left;padding:9px 4px 9px 13px;flex:auto}
+#coach button:hover{background:#fae1ab13}
+#coach #hideGuide{flex:0 0 44px;padding:0;justify-content:center;font-size:22px;color:#f4d69d}
+#stepNo,.lessons li>b{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;color:#583009;background:linear-gradient(155deg,#fff3c6,#e2a344);font:700 19px Georgia;outline:1px solid #ffe0a060;outline-offset:2px}
+#stepName{display:block;color:#efc686;font-size:11px;letter-spacing:1px}
+#stepHint{display:block;font-weight:600}
+#coach button>i{margin-left:auto;font:24px Georgia;color:#ffcd7e}
+#panel [data-action=guideNext],#panel .logLead,#panel [data-action=book].bt{background:linear-gradient(125deg,#13443d,#1d574b);color:#ffdf9d;border:1px solid #f2bb7569}
+#panel .logLead{border-radius:12px;padding:12px 14px}
+#panel .logLead p{margin-bottom:0}
+#panel [data-action=guideNext]{line-height:1.45;flex-wrap:wrap}
+#panel [data-action=guideNext] span:first-child{flex:1;min-width:130px}
+#panel .lessons{margin:12px 0 0;padding:0;list-style:none}
+.lessons li{display:flex;gap:13px;border-top:1px solid #daa76840;padding:13px 5px;align-items:start}
+#panel .lessons p{margin:3px 0 0;font-size:13px}
+.lessons li>b{width:26px;height:26px;margin:4px;font-size:15px}
+.lessons li:not(.current)>b{background:#423329;color:#f2d5a8}
+.lessons .done>b{color:#ccf1b2!important;background:#1f5a46!important}
+.lessons .current strong{color:#ffce70}
+#panel .edition{margin:11px 0;color:#fae1b9;font-size:13px}
+.plates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 10px;margin:5px 0}
+#panel .plate{overflow:hidden;text-align:left;background:linear-gradient(155deg,#49322b,#33251f);border:1px solid #96724499;border-radius:14px;padding:0 0 10px;box-shadow:0 3px 5px #1d101333}
+#panel .plate.found{background:linear-gradient(155deg,#1d5346,#0d3e39);border-color:#f1c270a6}
+#panel .plate:hover{border-color:#ffdb95;filter:brightness(1.1)}
+.print{position:relative;background:radial-gradient(ellipse at 54% 30%,#fff2c5,#ecd09b 75%,#d2a866);overflow:hidden}
+.plate:not(.found) .print{filter:saturate(.56)}
+.print svg{display:block;max-width:100%;height:clamp(84px,12dvh,116px);margin:auto;filter:drop-shadow(0 3px 2px #77321225)}
+.print i,.print em{position:absolute;top:5px;left:8px;color:#704927;font:700 11px Georgia}
+.print em{left:auto;right:7px;font-size:17px}
+.found .print em{color:#11715d}
+#panel .plate b,#panel .plate small{display:block;margin:7px 8px 0;font-size:14px;line-height:1.35;color:#fff3cc}
+#panel .plate small{color:#e6cb9e;font-size:11px;margin-top:3px}
+#panel .plate.found small{color:#b3e6ce}
+.hero{border-radius:14px;margin:10px 0 14px}
+.hero svg{height:clamp(98px,17dvh,155px)}
+.beacon{outline:2px solid #fff1a7;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){
+ #pins .beacon,#dispatchLink.beacon{animation:beacon 1.65s ease-out infinite}
+ @keyframes beacon{0%{box-shadow:0 0 0 2px #ffe095d1}90%,100%{box-shadow:0 0 0 13px #ffe09500}}
+}
+@media(max-width:680px) and (orientation:portrait){
+ #coach{bottom:calc(var(--dock) + 74px)}
+ #coach:not([hidden])~#toast{bottom:calc(var(--dock) + 146px)}
+ #ui:has(#tools.expanded) #coach{visibility:hidden}
+ #openBook small{font-size:11px}
+ #panel .plate b{font-size:clamp(12px,3.6vw,15px)}
+}
+@media(max-width:355px){#coach button{font-size:12px}#coach #stepName{letter-spacing:0}#openBook small{font-size:10px;letter-spacing:0}}
+@media(orientation:landscape) and (max-height:540px){
+ #coach{bottom:74px;width:314px}
+ #coach button{padding-block:4px;font-size:12px}
+}
+#coach[hidden]{display:none}
+
+</style><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="icon" href="./icon-192.png"></head><body><!-- WEB-ONLY -->
 <section id="harbour" aria-label="可可帝国">
  <div class="welcome">
   <div class="wordmark"><h1>可可帝国</h1><span>COCOA EMPIRE</span></div>
@@ -458,7 +517,7 @@ body:has(#harbour:not([hidden])) > :is(#ui,#stage,#exit){visibility:hidden}
 </section>
 
 <header>
-<div class="brand"><span id="emblem"></span><div><strong>可可帝国</strong><small>COCOA EMPIRE</small></div></div>
+<button class="brand" id="openBook" data-action="book" data-n="0" aria-label="开拓指南与图鉴"><span id="emblem"></span><span><strong>可可帝国</strong><small>指南 · 图鉴　›</small></span></button>
 <div id="stock" class="shell"></div>
 <div id="speed" class="shell"></div>
 </header>
@@ -468,6 +527,7 @@ body:has(#harbour:not([hidden])) > :is(#ui,#stage,#exit){visibility:hidden}
 <div id="tools"></div>
 </footer>
 <button id="dispatchLink" class="shell" data-action="depot" hidden><b id="haulTitle"></b><small id="haulInfo"></small><small id="haulBuild"></small></button>
+<div id="coach" hidden><button data-action="guideNext"><b id="stepNo"></b><span><small id="stepName"></small><span id="stepHint"></span></span><i>›</i></button><button id="hideGuide" aria-label="收起新手引导" data-action="guideToggle">×</button></div>
 <div id="gesture" hidden>单指转动岛屿　双指缩放</div><div id="pins" hidden><button id="lot" data-action="site"></button><button id="millPin" hidden></button></div>
 <button id="tier" class="shell" data-open="4" hidden><b id="tierName"></b><span id="tierValue"></span></button>
 <div id="prize" hidden></div>
@@ -4662,7 +4722,7 @@ function registerSale(port,manifest,revenue){
  b.invoices[b.invoices.length-1][0]+=revenue
  manifest.forEach((n,j)=>b.pressure[port*8+j]+=n)
  if(!f||f.port!==port||f.done>=f.target)return
- f.done=Math.min(f.target,f.done+manifest[f.product])
+ f.done=Math.min(f.target,f.done+(manifest[f.product]||0))
  if(f.done===f.target){
  const stamp=1<<(8*port+f.product),first=!(b.stamps&stamp)
  b.completed++;b.stamps|=stamp;b.bonus+=f.reward
@@ -4678,14 +4738,16 @@ function takeOrder(end){
  save();return true
 }
 function fresh(){return {v:2,tech:[0,0,0],exchange:newExchange(),stamp:Date.now(),time:0,speed:1,cash:0,wood:0,fleet:newFleet(),estates:newEstates(),nextHull:0,homes:0,roads:0,people:0,civic:0,rents:0,rentTime:0,settle:0,nextBox:0,loading:0,contract:null,voyageSecs:0,plots:newPlots(),mill:0,millTime:0,timber:0,logistics:0,dispatch:0,handBeans:0,handBoxes:emptyBoxes(),quayBeans:0,quay:emptyBoxes(),cartBoxes:emptyBoxes(),forest:Array(14).fill(0),beans:0,farm:0,rail:0,choc:emptyBoxes(),cargo:emptyBoxes(),raw:0,level:[-1,-1,-1],recipe:0,market:0,dest:0,age:0,ports:[false,false,false],income:0,sold:0,chapter:0,marketSales:routes.map(()=>0),productSales:emptyBoxes(),legacyWin:false,legacySales:0,logs:[],won:false}}
-let S=fresh(),storageOK=true,events=[],part=0
+let S=fresh(),storageOK=true,events=[],part=0,saveBlocked=false
 function loadIsland(){
  try{
- let old=JSON.parse(localStorage.getItem(oldKey))
+ let old
+ try{old=JSON.parse(localStorage.getItem(oldKey))}catch{}
  hasOld=old?.v===1&&Array.isArray(old.cargo)
  slot=hasOld&&localStorage.getItem(baseKey+'.selected')==='legacy'?'legacy':'island'
  key=baseKey+'.'+slot/* WEB-ONLY */ ;if(webIsland.key){key=webIsland.key;hasOld=false}/* END-WEB */
  let data=JSON.parse(localStorage.getItem(key))
+ if(data!=null&&(data.v!==2||!Array.isArray(data.level)||data.level.length!==3))throw Error('存档版本或格式异常')
  if(data?.v===2)S={...fresh(),...data}
  else if(slot==='legacy')S={...fresh(),...old,v:2,wood:24,stamp:Date.now()}
  // Old saves recorded total sales only. Preserve wins and never invent a country or product split.
@@ -4693,9 +4755,12 @@ function loadIsland(){
  // Legacy saves used a boolean for the first office.
  S.logistics=Number(S.logistics)
  // Extend existing inventories in place of resetting old goods and voyages.
- for(const k of ['handBoxes','quay','cartBoxes','choc','cargo']){
- S[k]=products.map((_,i)=>S[k][i]||0)
+ for(const k of ['handBoxes','quay','cartBoxes','choc','cargo','productSales']){
+ S[k]=products.map((_,i)=>S[k]?.[i]||0)
  }
+ S.marketSales=routes.map((_,i)=>S.marketSales?.[i]||0)
+ S.ports=routes.map((_,i)=>!!S.ports?.[i])
+ if(S.level[2]>=0)S.ports[0]=true
  // Honour the remaining time and the price formula on voyages saved before town districts.
  if(!S.voyageSecs&&(S.raw||S.cargo.some(Boolean))){
  S.voyageSecs=S.raw?24:[48,72,96][S.dest]
@@ -4707,7 +4772,7 @@ function loadIsland(){
  S.farm+=S.rail;S.rail=0
  if(S.level[1]<0){S.farm+=S.beans;S.beans=0}
  }
- }catch{storageOK=false}
+ }catch{storageOK=false;saveBlocked=true;S=fresh()}
 }
 loadIsland()
 const built=i=>S.level[i]>=0
@@ -4766,7 +4831,8 @@ const rawValue=()=>6+Math.round(1.6*Math.sin(Math.floor(S.time/60)*2.1))
 const trip=()=>S.voyageSecs||(built(1)&&!S.raw?sailingTime(S.dest):24)
 const upgradeCount=()=>S.level.reduce((v,n)=>v+Math.max(n,0),0)
 const money=n=>'£'+n.toLocaleString('en-US'),sum=a=>a.reduce((x,y)=>x+y,0)
-function save(){try{S.stamp=Date.now();/* WEB-ONLY */if(webIsland)webIsland.store(key,S,announce);else /* END-WEB */localStorage.setItem(key,JSON.stringify(S))}catch{storageOK=false}}
+function save(){if(saveBlocked)return;try{S.stamp=Date.now();/* WEB-ONLY */if(webIsland)webIsland.store(key,S,announce);else /* END-WEB */localStorage.setItem(key,JSON.stringify(S))}catch{storageOK=false}}
+function logText(value){return String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
 function note(msg,brief=false){S.logs.unshift([S.time,msg]);S.logs.length=Math.min(12,S.logs.length);if(!brief)events.push(msg)}
 const yieldFarm=()=>[5,8,12,17][S.level[0]]+3*S.tech[0],machines=()=>1+S.level[1]+S.tech[1],capacity=()=>[14,24,39,64][S.level[2]]+crew()+8*S.tech[1]
 const price=(i,j)=>Math.round(marketQuote(i,j)*(1+.06*S.tech[2]))
@@ -7856,8 +7922,8 @@ const stats=(...entries)=>'<div class="stats">'+entries.map(([v,l])=>'<div><b>'+
 const line=(a,b)=>'<div class="row"><span>'+a+'</span><b>'+b+'</b></div>'
 const clockStr=t=>String(floor(t/12)).padStart(2,'0')+':'+String(floor(t%12*5)).padStart(2,'0')
 function goDepot(){$('toast').style.opacity=0;focus(5);openPanel(6,false)}
-function rawTotal(){return S.farm+S.handBeans+S.beans+S.quayBeans+S.rail}
-function boxTotal(){return S.fleet.reduce((n,s)=>n+(s.voyage?.order<3?s.voyage.units:0),0)+sum(S.choc)+sum(S.handBoxes)+sum(S.quay)+sum(S.cartBoxes)}
+function rawTotal(){return S.farm+S.handBeans+S.beans+S.quayBeans+S.rail+S.raw}
+function boxTotal(){return sum(products.map((_,j)=>stockFor(j)))}
 function handText(){
  if(foreignHand())return foreignHand()+' 袋进口原料'
  const i=handPlot()
@@ -8364,7 +8430,232 @@ function invest(code){
  if(after>before){frameLab();focus(10);celebrate(labX,.5,labZ,3.5,[campus[after]])}
  announce(inventions[i][S.tech[i]-1]+' · '+(after>before?'进入'+ages[after]:'研发完成'))
 }
+// Illustrated plates are built once. All artwork is local, including offline on iPhone.
+function plate(id){
+ const path=(d,fill,stroke='none',w=1)=>'<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'"/>'
+ const oval=(x,y,a,b,c)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+a+'" ry="'+b+'" fill="'+c+'"/>'
+ const group=(transform,art)=>'<g transform="'+transform+'">'+art+'</g>'
+ const repeat=(n,f)=>Array.from({length:n},(_,k)=>f(k)).join('')
+ const leaf=(x,y,r,s=1)=>group('translate('+x+' '+y+') rotate('+r+') scale('+s+')',
+  path('M0 0 Q5 -20 42 -13 Q25 10 0 0','#23594a')+path('M0 0 Q5 -20 42 -13 Q14 -7 0 0','#548858')+path('M-5 2L34 -11 M13 -4l3 -6 M18 -5l9 2','none','#c1b862',.8))
+ const bean=(x,y,r,s)=>group('translate('+x+' '+y+') rotate('+r+') scale('+s+')',oval(0,0,10,6,'#4a2119')+oval(0,-1,9,5,'#965034')+path('M-9 0Q-5 3 0 0T9 0','none','#381619',1.7)+path('M-6 -3L-2 -4','none','#e99d65'))
+ const bloom=(x,y,s)=>group('translate('+x+' '+y+') scale('+s+')',repeat(5,k=>group('rotate('+72*k+')',path('M0 2Q-13 -14 0 -20Q12 -12 0 2','#fff6cf','#ddad62',.7)))+oval(0,0,5,5,'#e48831')+oval(0,0,3,3,'#a65224'))
+ const coconut=(x,y,r)=>group('translate('+x+' '+y+') rotate('+r+')',oval(0,0,24,21,'#66331f')+oval(0,-4,24,18,'#9a5734')+oval(0,-5,21,16,'#fffae4')+oval(0,-6,13,9,'#ccc3a6')+oval(1,-4,11,7,'#e4dfbe'))
+ const pod=group('translate(63 44) rotate(-31)',path('M-40 0Q-27 -28 7 -20Q27 -16 36 0Q27 23 2 21Q-26 22 -40 0','#af4922','#763012',1.3)+path('M-39 0Q-13 -30 17 -15L33 -1Q2 15 -39 0','#ed9129')+path('M-37 0Q-5 -26 33 -2 M-38 0 Q0 15 33 1 M-33 1 Q-1 -9 31 0','none','#ffd169',2.6)+path('M-31 3 Q-3 26 31 3 M34 0L42 -5','none','#793714',3))
+ const bar=(x,y,r,dark,top,light)=>group('translate('+x+' '+y+') rotate('+r+') skewX(-16)',
+  path('M0 0H63V46L59 50H-4V6Z','#371b18')+repeat(6,k=>group('translate('+21*(k%3)+' '+22*floor(k/3)+')',
+  path('M0 0H20V21H0Z',dark)+path('M1 1H19L16 5H4L4 17L1 19Z',light)+path('M4 5H16V16H4Z',top)+path('M6 7H14M6 7V14','none',light,.7))))
+ const ribbon=id===7?'#b63a26':'#18766a'
+ const gift=path('M24 30L78 17L112 32L110 61L55 74L24 59Z',ribbon,'#65301e')+path('M24 30L57 45L55 74L24 59Z','#23142166')+path('M21 27L78 14L115 29L56 44Z','#fff1b2','#be722b')+path('M21 27L56 44L115 29V35L56 50L21 33Z','#cd7935')+path('M43 22L55 19L92 35V65L81 68V38Z M36 35L46 40V69L36 64Z','#f8ba50')+path('M41 37L97 22M74 18L24 30','none','#ffe5a1',3)+path('M66 28C17 22 56 -3 66 28C75 -5 111 16 66 28L81 32M66 28L57 36','none','#c77c29',4)+oval(67,26,6,5,'#f7b84b')
+ let art=''
+ if(id===0)art=leaf(70,27,-9)+leaf(73,29,33)+pod+bean(90,63,-24,1.16)+bean(104,53,28,.92)+bean(73,70,14,.79)
+ if(id===1)art=leaf(66,47,-38,1.4)+leaf(64,43,-6,1.4)+leaf(90,41,38)+repeat(3,k=>group('translate('+(33+14*k)+' '+(64+3*k)+') rotate('+(19+9*k)+')',repeat(3,j=>group('translate(0 '+(-21*j)+')',path('M-7 -20H7V0H-7Z',['#568339','#90a23a','#c5bc48'][k])+path('M-3 -20V0','none','#eef08b',3)+oval(0,0,8,3,'#53733e')+oval(0,-2,8,2,'#eaca73')))+oval(0,-63,7,3,'#fff2b5')))
+ if(id===2)art=leaf(58,53,-57,1.2)+leaf(55,55,-28,1.5)+oval(53,48,27,23,'#703923')+oval(50,43,23,18,'#985934')+repeat(5,k=>path('M46 26Q'+(18+k*12)+' 43 53 67','none','#be7a46',1.4))+coconut(84,53,-18)
+ if(id===3)art=leaf(57,42,-25,1.5)+leaf(55,42,15,1.4)+repeat(4,k=>group('translate('+(k*6)+' '+(k*3)+')',path('M26 60 Q58 52 77 19Q80 13 86 18','none','#48271d',5)+path('M26 59Q62 46 78 18','none','#ac6944')))+bloom(44,39,1.1)
+ if(id===4)art=leaf(65,38,-18,1.2)+leaf(65,38,-70,.78)+leaf(67,37,174,1.2)+repeat(6,k=>oval(45+k%3*12,34+floor(k/3)*11,7,8,k%2?'#941f19':'#ce4131')+oval(43+k%3*12,31+floor(k/3)*11,2,2,'#ffaf67'))+bean(79,56,28,1.55)+bean(54,62,-20,1.4)+bean(100,48,75,1.14)
+ if(id>=5){
+ const j=id-5,dark=[1,4,7].includes(j)
+ art=j===2||j===5?gift:bar(43,26,-13,dark?'#381d20':'#65311e',dark?'#532a24':'#944827',dark?'#96604c':'#cc8050')
+ if(j===0)art+=leaf(38,58,-120,.8)+bean(94,58,28,1)+bean(79,65,5,.9)
+ if(j===1)art+=bean(44,68,27,1)+bean(58,70,-24,.66)+path('M83 52L99 43L112 54L96 66Z','#371820','#ab6d4d')
+ if(j===3)art+=repeat(3,k=>group('translate('+(72+k*12)+' '+(51+k%2*9)+')',path('M0 0L12 -3L19 1V13L7 16L0 12Z','#b56420')+path('M0 0L12 -3L19 1L7 5Z','#ffdc88')+path('M7 5L19 1V13L7 16Z','#e99436')))
+ if(j===4)art+=group('translate(94 56) scale(.74)',coconut(0,0,-20))
+ if(j===5)art+=bloom(90,55,.83)+leaf(87,61,40,.67)
+ if(j===6)art+=path('M30 56L38 39L67 45L61 65L30 61Z','#391b18')+path('M30 56L61 60L67 44L61 65L30 61Z','#fff1bd')+bloom(87,51,.96)
+ if(j===7)art+=bean(97,51,45,1.35)+bean(81,63,-31,1)+bean(105,66,20,.76)
+ }
+ return '<svg aria-hidden="true" viewBox="0 0 134 84" stroke-linejoin="round" stroke-linecap="round">'+oval(67,41,37,37,'#fffad657')+oval(67,68,47,6,'#763d1e31')+art+'</svg>'
+}
+const plates=Array.from({length:13},(_,i)=>plate(i))
+// Derive the next action from real island state, so resuming or building out of order works.
+const milestones=[
+ ['备好木材','点地图上的金色木材标记。每棵树给 4 根木材，36 秒后再生。'],
+ ['开垦可可园','用 8 根木材建苗圃。每 8 秒成熟一批，原豆会留在园里。'],
+ ['搭起木栈桥','再收集 12 根木材，建港后自动开通里斯本航线。'],
+ ['卖豆筹款','点「收豆」，再点「送港口出口」。原豆每趟最多 14 袋，24 秒后收款。重复运送，攒到 £90。'],
+ ['建巧克力工厂','花 12 根木材和 £90 建作坊。工厂每 12 秒加工一次，经典巧克力每批用 6 袋原豆。'],
+ ['卖出第一箱','收豆后改点「送工厂加工」。取出成品，送到港口，商船返航后才会计入销量。'],
+ ['开启自动运输','用 8 根木材和 £60 建物流办公室。配送车会自动收料、送厂、运货和收木材。升级工厂后出现铁路。']
+]
+const reached=()=>[built(0)||S.wood>=8,built(0),built(2),built(1)||S.cash>=90,built(1),S.sold>0,hasDepot()]
+function nextLesson(){
+ const done=reached(),step=done.indexOf(false)
+ if(step<0)return null
+ const tip=(text,action='map',target='',value=0)=>({step,text,action,target,value})
+ const wait=text=>!S.speed?tip('游戏暂停中，点此恢复时间','resume'):tip(text)
+ const wood=n=>{
+  const delay=Math.min(...S.forest)-S.time
+  if(S.timber&&!hasDepot())return tip('点「收木材」补充库存','map','timber')
+  if(delay>0)return wait('树木再过 '+delay+' 秒长成')
+  return tip('点金色木材标记，收集 '+S.wood+' / '+n+' 根','map','tree',n)
+ }
+ if(step===0)return wood(8)
+ if(step===1||step===2||step===4){
+  const i=[,0,2,,1][step],cost=buildPrice(i)
+  return S.wood<cost.wood?wood(cost.wood):tip('材料齐全，前往建造'+names[i],'site','lot',i)
+ }
+ if(step===3){
+  if(S.raw&&S.cash+quote(S.dest)>=90)return wait('商船 '+(trip()-S.age)+' 秒后带回 '+money(quote(S.dest)))
+  if(hasDepot())return wait('自动运豆中，筹款 '+money(S.cash)+' / £90')
+  if(S.handBeans)return tip('点「送港口出口」出售原豆','map','toPier')
+  if(S.farm)return tip('点「收豆」，筹款 '+money(S.cash)+' / £90','map','pickBeans')
+  return wait('再等 '+(8-S.time%8)+' 秒，可可豆就成熟了')
+ }
+ if(step===6&&S.cash>=60)return S.wood<8?wood(8):tip('前往建造物流办公室','depot','depot')
+ if(sum(S.cargo)||S.fleet.some(s=>s.voyage?.order<3))return wait('巧克力已出海，返航后收款')
+ if(sum(S.quay)||sum(S.cartBoxes))return wait(S.raw?'原豆船 '+(trip()-S.age)+' 秒后返港，再装巧克力':'巧克力正等候装船')
+ if(sum(S.handBoxes))return tip('点「送港口出口」交付巧克力','map','toPier')
+ if(carried())return tip('点「送工厂加工」交付原料','map','toMill')
+ if(sum(S.choc)&&!hasDepot())return tip('点「取货」搬出巧克力','map','pickBoxes')
+ const p=products[S.recipe]
+ if(availableJobs(p))return wait('再过 '+(12-S.time%12)+' 秒完成一批巧克力')
+ if(p.importId!=null&&!S.estates[p.importId].store){
+  if(!hasDepot()&&S.estates[p.importId].pier)return tip('点「取进口原料」','map','pickImport')
+  return tip('查看'+colonies[p.importId].fruit+'进口方式','fruit','',3+p.importId)
+ }
+ const missing=p.extra?.findIndex((n,i)=>n>S.plots[i].store)
+ if(missing>=0&&!hasDepot()){
+  if(S.plots[missing].stock)return tip('先收'+crops[missing].fruit+'送到工厂','map',missing?'pickCoconut':'pickCane')
+  return wait('等待'+crops[missing].fruit+'成熟')
+ }
+ if(hasDepot())return wait('配送车正在收运，等待首批出口')
+ if(S.farm)return tip('收豆送工厂，需 '+p.use+' 袋，厂内 '+S.beans+' 袋','map','pickBeans')
+ return wait('再等 '+(8-S.time%8)+' 秒收豆送工厂')
+}
+function followLesson(){
+ const q=nextLesson()
+ if(!q)return openBook(2)
+ if(q.action==='site')return visit(q.value)
+ if(q.action==='fruit')return openBook(1,q.value)
+ if(q.action==='depot')return goDepot()
+ if(q.action==='resume')setSpeed(lastPace)
+ focus('home');woodTarget=q.value;closePanel();stillKey=''
+ $('toast').style.opacity=0;$('prize').hidden=true
+}
+const guiding=()=>!S.guideHidden&&!(S.sold&&hasDepot())
+let lastCollection=null,lessonFinished=!!(S.sold&&hasDepot())
+function discoveries(){
+ const found=goods.map((_,i)=>listed(i))
+ if(lastCollection){
+  const first=found.findIndex((yes,i)=>yes&&!lastCollection[i])
+  if(first!==-1){
+   const msg='图鉴点亮 · '+goods[first]
+   note(msg,true)
+   if($('prize').hidden)announce(msg)
+  }
+  if(!lessonFinished&&S.sold&&hasDepot()){
+   lessonFinished=true
+   note('新手航程完成 · 在图鉴里探索下一款巧克力',true)
+   if(!S.guideHidden){
+    if($('prize').hidden)announce('新手航程完成 · 试试新配方吧')
+    else $('prize').querySelector('small').textContent='✦　新手航程完成　✦'
+   }
+  }
+ }
+ lastCollection=found
+}
+function coachHUD(){
+ const guide=$('coach'),q=guiding()&&nextLesson()
+ guide.hidden=!q||!onIslandMap()
+ document.querySelectorAll('.beacon').forEach(el=>el.classList.remove('beacon'))
+ if(!q)return
+ if(!guide.hidden){
+  $('stepNo').textContent=q.step+1
+  $('stepName').textContent='新手航程　'+(q.step+1)+' / 7　·　'+milestones[q.step][0]
+  $('stepHint').textContent=q.text
+  const marks={lot:'#lot',timber:'#millPin',depot:'#dispatchLink'}
+  if(q.target&&q.target!=='tree')document.querySelector(marks[q.target]||'[data-move="'+q.target+'"]')?.classList.add('beacon')
+ }else if(panelView!==null){
+  const target=q.action==='site'&&panelView===q.value?'up':q.action==='depot'&&panelView===6?'buildDepot':'guideNext'
+  $('panel').querySelector('[data-action="'+target+'"]:not(:disabled)')?.classList.add('beacon')
+ }
+}
+let bookTab=0,entry=-1
+const bookNames=['新手航程','农产品','巧克力']
+const goods=['可可豆',...crops.map(c=>c.fruit),...colonies.map(c=>c.fruit),...products.map(p=>p.name)]
+function openBook(tab,item=-1){
+ bookTab=tab;entry=item
+ if(panelView===null&&mode==='manual')focus('home')
+ openPanel(17,false)
+ if(phone())expandSheet()
+}
+function lessonList(){
+ const done=reached(),q=nextLesson()
+ let s='<div class="logLead"><b>'+(q?'从荒岛到第一笔生意':'开拓完成 · 航向世界')+'</b><p>单指转动岛屿，双指缩放。点底栏进入场景，上拉标题展开面板。时间按游戏内秒数计算。</p></div>'
+ if(q)s+=act('guideNext',0,q.text,'前往 ›',false,false,'bt primary')
+ else s+=act('site',3,'探索海外庄园与新航线','前往世界 ›',false,false,'bt')
+ if(q)s+=act('guideToggle',0,S.guideHidden?'恢复地图引导':'暂时收起地图引导','随时可重开',false,false,'bt')
+ return s+'<ol class="lessons">'+milestones.map(([label,desc],i)=>'<li class="'+(done[i]?'done':q?.step===i?'current':'')+'"><b>'+(done[i]?'✓':i+1)+'</b><div><strong>'+label+'</strong><p>'+desc+'</p></div></li>').join('')+'</ol>'
+}
+function inTransit(j){
+ return S.cargo[j]+S.fleet.reduce((n,f)=>n+(f.voyage?.boxes?.[j]||0),0)
+}
+function stockFor(j){
+ return S.choc[j]+S.handBoxes[j]+S.cartBoxes[j]+S.quay[j]+inTransit(j)
+}
+function listed(id){
+ if(id===0)return built(0)
+ if(id<3)return !!S.plots[id-1].level
+ if(id<5)return !!S.estates[id-3].level
+ return !!(S.productSales[id-5]||stockFor(id-5))
+}
+const recipeParts=p=>[[0,p.use],...(p.extra||[]).flatMap((n,i)=>n?[[i+1,n]]:[]),...(p.importId==null?[]:[[p.importId+3,1]])]
+const goodsUnit=id=>id===1?'捆':id===2?'筐':'袋'
+const inStore=id=>id===0?S.beans:id<3?S.plots[id-1].store:S.estates[id-3].store
+const regions=['巴伊亚','巴伊亚','巴伊亚',...colonies.map(c=>c.place)]
+function bookIndex(){
+ const crop=bookTab===1,ids=crop?[0,1,2,3,4]:products.map((_,j)=>5+j)
+ const count=ids.filter(listed).length
+ return '<div class="row edition"><span>'+(crop?'开垦产地后点亮':'首次制成后点亮')+'</span><b>'+count+' / '+ids.length+'</b></div><div class="plates">'+ids.map(id=>{
+ const got=listed(id),j=id-5
+ const stage=crop?(got?regions[id]+' · 已种植':'未开垦 · '+regions[id]):got?'已制成 · 售出 '+S.productSales[j]+' 箱':readyRecipe(j)?'可制作 · '+products[j].out+' 箱 / 批':'待解锁 · 查看配方'
+ return act('inspect',id,'<div class="print">'+plates[id]+'<i>№ '+String(id+1).padStart(2,'0')+'</i><em>'+(got?'✦':'◇')+'</em></div><b>'+goods[id]+'</b>','<small>'+stage+'</small>',false,false,got?'plate found':'plate')
+ }).join('')+'</div>'
+}
+function fruitInfo(id){
+ const home=id===0,imported=id>=3,i=imported?id-3:id-1
+ const data=home?null:imported?colonies[i]:crops[i],q=home?null:imported?S.estates[i]:S.plots[i],opened=listed(id)
+ const unit=goodsUnit(id),seconds=home?8:data.seconds
+ const level=home?S.level[0]+1:q.level
+ const qty=home?(opened?yieldFarm():5):imported?outputAbroad(level||1):2*(level||1)
+ const name=home?'可可园':data.name
+ let html=line(regions[id]+' · '+name,opened?'Lv.'+level:'未开垦')+line(opened?'每批产量':'起始产量',qty+' '+unit+' / '+seconds+' 秒')
+ if(opened){
+  html+=line('产地待收', (home?S.farm:q.stock)+' '+unit)+line('工厂库存',inStore(id)+' '+unit)
+  if(imported)html+=line('海运途中',S.fleet.reduce((a,s)=>a+(s.voyage?.order===id?s.voyage.units:0),0)+' 袋')+line('码头待取',q.pier+' 袋')
+  html+=line('搬运中',(home?S.handBeans+S.rail:q.hand+(q.cart||0))+' '+unit)
+  if(home)html+=line('港口及在途原豆',S.quayBeans+S.raw+' 袋')
+ }else html+=line('开垦成本',home?'8 根木材':imported?money(data.cost[0]):data.levels[0][0]+' 根木材 · '+money(data.levels[0][1]))
+ html+='<p>'+(imported?'建好工厂，升级港口后增购副船。开垦庄园，再派副船取货。往返 '+data.days+' 秒。':home?'建港后可以直接出口原豆，或送到工厂加工。':'工厂落成后可以开垦。')+(hasDepot()?'配送车自动送货。':'在地图上收货，再点目的地送达。')+'</p>'
+ const needFactory=id&&!built(1),needFleet=imported&&!needFactory&&fleetSize()<2
+ html+=act(needFactory?'site':needFleet?'fleet':imported?'overseas':home?'site':'plot',needFactory?nextSite():needFleet||home?0:i,needFactory?'先建'+names[nextSite()]:needFleet?'前往船队':'前往'+name,'查看 ›',false,false,'bt primary')
+ if(opened&&!hasDepot())html+=act('landMap',0,'返回地图搬运','›',false,false,'bt')
+ html+='<h4>使用这种原料的配方</h4>'
+ products.forEach((p,j)=>{
+  const part=recipeParts(p).find(a=>a[0]===id)
+  if(part)html+=act('inspect',5+j,p.name,part[1]+' '+unit+' / 批 ›',false,false,'bt')
+ })
+ return html
+}
+function productInfo(j){
+ const p=products[j],parts=recipeParts(p),missing=parts.find(([i])=>!listed(i))
+ let html=line('每条生产线',p.out+' 箱 / 12 秒')+line('库存及运输中',stockFor(j)+' 箱')+line('累计售出',S.productSales[j]+' 箱')+'<h4>每批原料 · 点击查看产地</h4>'
+ for(const [i,n] of parts)html+=act('inspect',i,goods[i]+' × '+n+' '+goodsUnit(i),'厂内 '+inStore(i)+' '+goodsUnit(i)+' ›',false,false,'bt')
+ if(!built(1))html+=act('site',nextSite(),'先建'+names[nextSite()],'前往 ›',false,false,'bt primary')
+ else if(missing)html+=act('inspect',missing[0],'解锁'+goods[missing[0]],'查看产地 ›',false,false,'bt primary')
+ else html+='<p>'+shortages(p)+'</p>'+act('selectRecipe',j,S.recipe===j?'查看当前生产':'改产'+p.name,'前往工厂 ›',false,false,'bt primary')
+ return html+'<h4>即时港口报价 · 每箱</h4>'+routes.map((r,i)=>line(r.name+(S.ports[i]?i===S.market?' · 当前':'':' · 未开通'),money(price(i,j)))).join('')+'<p>价格随供需变化，出港时锁定。已离港的货物按原价结算。</p>'
+}
+function bookPanel(){
+ const name=entry<0?['开拓指南','农产品图鉴','产品图鉴'][bookTab]:goods[entry]
+ const title='<div class="title">'+icon('book')+'<div><small>BAHIA · FIELD GUIDE</small><strong>'+name+'</strong></div><button class="sheetGrip" title="展开或收起" data-action="sheet">'+icon('up')+'</button><button class="x" title="关闭" data-action="close">'+icon('close')+'</button></div>'
+ let s=title+tabs(bookNames,'book',bookTab)
+ if(entry<0)return s+(bookTab?bookIndex():lessonList())
+ return s+act('book',bookTab,'‹ 返回'+(bookTab===1?'农产品':'产品')+'图鉴','№ '+String(entry+1).padStart(2,'0'),false,false,'bt')+'<div class="print hero">'+plates[entry]+'</div>'+(entry<5?fruitInfo(entry):productInfo(entry-5))
+}
+
 function panelContent(i){
+ if(i===17)return bookPanel()
  const route=routes[S.dest],next=routes[S.market],p=products[S.recipe],level=S.level[i]
  let html='<div class="title">'+icon(i===14?'factory':i===13?'boat':i===11?'boat':i===10?'home':i>=7?(i===9?'factory':'farm'):i===6?'boat':illustrations[i]||'wood')+'<div><small>'+['BAHIA · CACAO','CHOCOLATERIE','PORTO · BAHIA','TRADE ROUTES','COCOA EMPIRE','TIMBER'+(S.mill?' · Lv.'+S.mill:''),'EXPRESS'+(S.logistics?' · Lv.'+S.logistics:''),crops[0].tag,crops[1].tag,'CHOCOLATERIE','BAHIA · VILA','BAHIA · FLEET','OVERSEAS','WORLD EXCHANGE','BAHIA · ACADEMY'][i]+'</small><strong>'+['巴伊亚可可园','巧克力工厂','巴伊亚港','世界航线','帝国商会',S.mill?millLevels[S.mill].name:built(2)?'河口伐木场':'岛上林地',S.logistics?depotLevels[S.logistics].name:'物流办公室',crops[0].name,crops[1].name,'巧克力配方','海湾社区','远洋船队',colonies[selectedGarden].place,'世界行情','海上研究院'][i]+'</strong></div><button class="sheetGrip" title="展开或收起" data-action="sheet">'+icon('up')+'</button><button class="x" title="关闭" data-action="close">'+icon('close')+'</button></div>'
  if(i===13)return html+tradeDesk()
@@ -8372,9 +8663,14 @@ function panelContent(i){
  if(i===11)return html+fleetPanel()
  if(i===12)return html+overseasPanel()
  if(i===10)return html+townPanel()
+ if(i===4)html+=act('book',0,'开拓指南','新手航程 ›',false,false,'bt')+act('book',1,'农产品图鉴',goods.slice(0,5).filter((_,j)=>listed(j)).length+' / 5 ›',false,false,'bt')+act('book',2,'产品图鉴',products.filter((_,j)=>listed(5+j)).length+' / 8 ›',false,false,'bt')
+ if(guiding()&&[0,1,2,6].includes(i)){
+ const q=nextLesson()
+ if(q&&!(q.action==='site'&&q.value===i||q.action==='depot'&&i===6))html+=act('guideNext',0,q.text,'第 '+(q.step+1)+' 步 ›',false,false,'bt')
+ }
  if(i===0)html+=plantationTabs(-1)
  if(i===7||i===8)return html+newPlotPanel(i-7)
- if(i===9)return html+formulaList()
+ if(i===9)return html+act('book',2,'产品图鉴','查看配方与售价 ›',false,false,'bt')+formulaList()
  if(i===5)return html+millPanel()
  if(i===6)return html+depotPanel()
  if(i<3){
@@ -8389,7 +8685,8 @@ function panelContent(i){
  }else{
  html+='<h4>Lv.'+(level+1)+' · '+titles[i][level]+'</h4>'
  if(i===0)html+=stats([yieldFarm(),'每次成熟'],[S.farm,'待收 / 袋'],[S.handBeans,'手持 / 袋'])+'<p>每 8 秒成熟一次。'+(S.logistics?moveHint()+'。':'请在地图上点种植园收豆。')+'</p>'
- if(i===1)html+=act('recipes',0,'配方 · '+p.name,'切换 ›',false,false,'bt')+factoryStock()+'<p>'+ingredients(p)+'<br>'+shortages(p)+' · 下次生产还需 <em data-live="rail"></em></p>'+line(machines()+' 条生产线',sum(S.choc)+' 箱待取')
+ if(i===0)html+=act('book',1,'农产品图鉴','产地与用途 ›',false,false,'bt')
+ if(i===1)html+=act('book',2,'产品图鉴','原料与售价 ›',false,false,'bt')+act('recipes',0,'配方 · '+p.name,'切换 ›',false,false,'bt')+factoryStock()+'<p>'+ingredients(p)+'<br>'+shortages(p)+' · 下次生产还需 <em data-live="rail"></em></p>'+line(machines()+' 条生产线',sum(S.choc)+' 箱待取')
  if(i===2)html+=(built(1)?fleetLink():'')+stats([(S.raw||sum(S.cargo))+' / '+capacity(),S.raw?'在船 / 袋':'在船 / 箱'],[S.quayBeans,'待运 / 袋'],[sum(S.quay),'待运 / 箱'])+line('本船锁定货款',money(quote(S.dest)))+'<p>'+(!S.raw&&!sum(S.cargo)?(S.loading?'等待集货，最多再等 '+(waitLimit()-S.loading+1)+' 秒':'船在等货。货物送到码头后自动装船。'):'商船往返'+route.name+'，<em data-live="boat"></em>后按出港价结算。')+'</p>'
  html+=logisticsLink()
  if(i===2)html+=millLink()+townLink()
@@ -8414,7 +8711,7 @@ function panelContent(i){
  }
  if(i===3&&!built(1))return html+'<p>建好种植园和港口后，可以向里斯本出口原豆。工厂落成后，可开通其他航线。</p>'+act('site',nextSite(),'前往建造'+names[nextSite()],'›',false,false,'bt primary')
  if(i===3)html+=sailingPanel()
- if(i===4)html+=/* WEB-ONLY */act('webAccount',0,webIsland.label,'查看 ›',false,false,'bt')+/* END-WEB */techLink()+(built(1)?act('exchange',1,'全球市场份额',ranking().find(q=>q.id===0).pct.toFixed(1)+'% ›',false,false,'bt'):'')+campaignPanel()+townLink()+(built(2)?millLink()+depotLink():'')+'<h4>'+islandName()+' · 建设 '+progressCount()+' / 12</h4>'+[0,2,1].map(j=>act('site',j,names[j],'<b>'+ (built(j)?titles[j][S.level[j]]+'　Lv.'+(S.level[j]+1):'待开发')+' ›</b>',false,false,'bt')).join('')+(hasOld?act('slot',0,slot==='legacy'?'返回新岛存档':'切换到原版存档','⇄',false,false,'bt'):'')+stats([money(S.income),'累计营收'],[S.sold,'出口 / 箱'],[S.ports.filter(Boolean).length+' / 3','海外市场'])+'<h4>商会日志</h4>'+(S.logs.slice(0,4).map(([t,m])=>'<div class="log">第 '+(1+floor((t+90)/288))+' 天　'+m+'</div>').join('')||'<p>登岛后，点击金色木材标记即可砍树。</p>')+'<h4>操作指南</h4><p>单指转动岛屿，双指缩放或平移。轻点底栏进入场景，上拉面板标题展开，下滑收起。世界上的金点表示有新订单，商会的金点表示可以研发。点倍速切换速度，点右下角的更多按钮进入电影模式。电脑可按 H 回全景、F 观赏、空格暂停。</p><p>'+(storageOK?'进度自动保存在此浏览器，离线按 1 倍速结算，最多 8 小时。暂停时停止结算。':'此浏览器禁用了本地存储，进度无法保存。')+'</p>'
+ if(i===4)html+=/* WEB-ONLY */act('webAccount',0,webIsland.label,'查看 ›',false,false,'bt')+/* END-WEB */techLink()+(built(1)?act('exchange',1,'全球市场份额',ranking().find(q=>q.id===0).pct.toFixed(1)+'% ›',false,false,'bt'):'')+campaignPanel()+townLink()+(built(2)?millLink()+depotLink():'')+'<h4>'+islandName()+' · 建设 '+progressCount()+' / 12</h4>'+[0,2,1].map(j=>act('site',j,names[j],'<b>'+ (built(j)?titles[j][S.level[j]]+'　Lv.'+(S.level[j]+1):'待开发')+' ›</b>',false,false,'bt')).join('')+(hasOld?act('slot',0,slot==='legacy'?'返回新岛存档':'切换到原版存档','⇄',false,false,'bt'):'')+stats([money(S.income),'累计营收'],[S.sold,'出口 / 箱'],[S.ports.filter(Boolean).length+' / 3','海外市场'])+'<h4>商会日志</h4>'+(S.logs.slice(0,4).map(([t,m])=>'<div class="log">第 '+(1+floor((t+90)/288))+' 天　'+logText(m)+'</div>').join('')||'<p>登岛后，点击金色木材标记即可砍树。</p>')+'<h4>操作指南</h4><p>单指转动岛屿，双指缩放或平移。轻点底栏进入场景，上拉面板标题展开，下滑收起。世界上的金点表示有新订单，商会的金点表示可以研发。点倍速切换速度，点右下角的更多按钮进入电影模式。电脑可按 H 回全景、F 观赏、空格暂停。</p><p>'+(storageOK?'进度自动保存在此浏览器，离线按 1 倍速结算，最多 8 小时。暂停时停止结算。':'此浏览器禁用了本地存储，进度无法保存。')+'</p>'
  return html
 }
 function hud(){
@@ -8425,8 +8722,9 @@ function hud(){
  let state=[locationId,mode,S.homes,S.roads,S.people,S.logistics,S.mill,S.timber,...S.plots.flatMap(q=>[q.level,q.stock,q.store,q.hand]),S.farm,S.quayBeans,sum(S.quay),carried(),sum(S.choc),S.time,S.speed,panelView,S.level.join(),S.wood,S.recipe,S.market,S.cash].join('/')
  if(state===oldState)return
  oldState=state
- ;[money(S.cash),rawTotal().toLocaleString(),boxTotal().toLocaleString(),S.wood.toLocaleString()].forEach((v,i)=>{
- let amount=[S.cash,rawTotal(),boxTotal(),S.wood][i],el=$('s'+i)
+ discoveries()
+ ;[S.cash,rawTotal(),boxTotal(),S.wood].forEach((amount,i)=>{
+ const v=i?amount.toLocaleString():money(amount),el=$('s'+i)
  el.textContent=v.length<7?v:(i?'':'£')+(amount/10000).toFixed(amount<100000?1:0)+'万';el.title=v
  })
  $('date').innerHTML=icon(clockTime()>70&&clockTime()<218?'sun':'moon')+'<div>'+clockStr(clockTime())+'<small>第 '+(floor((S.time+90)/288)+1)+' 天</small></div>'
@@ -8439,7 +8737,7 @@ function hud(){
  pauseBtn.innerHTML=S.speed?icon('pause'):icon('play')
  pauseBtn.title=S.speed?'暂停':'继续'
  }
- $('gesture').hidden=mode!=='home'||panelView!==null||S.wood>0||built(0)||S.time>19
+ $('gesture').hidden=guiding()||mode!=='home'||panelView!==null||S.wood>0||built(0)||S.time>19
  $('sceneBar').hidden=locationId<0
  $('ports').hidden=mode!=='globe'
  if(locationId>=0)$('manage').textContent=['庄园经营','配方与生产','船运管理','全球航线','商会日志','伐木场','物流办公室','甘蔗园','椰子园','','海湾社区','船队','海外庄园','世界行情','海上研究院'][locationId]+'  ›'
@@ -8449,7 +8747,12 @@ function hud(){
  let r=routes[atSea()?S.dest:S.market]
  navigationHUD(r);freightHUD()
  if(panelView!==null){
- const box=$('panel'),next=document.createElement('div')
+ const box=$('panel')
+ // A plate grid only changes when a discovery, ingredient or sale changes.
+ const pageKey=[bookTab,entry,S.guideHidden,S.sold,S.recipe,S.level,S.plots.map(q=>q.level),S.estates.map(e=>e.level),products.map((_,j)=>listed(5+j))].join('/')
+ if(panelView===17&&bookTab&&entry<0&&box.dataset.page===pageKey){coachHUD();return}
+ box.dataset.page=panelView===17?pageKey:''
+ const next=document.createElement('div')
  next.innerHTML=panelContent(panelView)
  // Keep the original buttons under the cursor as the inventory changes.
  const sync=(a,b)=>{
@@ -8457,8 +8760,9 @@ function hud(){
  if(a.childNodes.length!==b.childNodes.length||Array.from(a.childNodes).some((c,i)=>c.nodeName!==b.childNodes[i].nodeName)){a.innerHTML=b.innerHTML;return}
  if(a.tagName==='BUTTON'){a.disabled=b.disabled;a.className=b.className
  for(const name of ['action','n'])if(b.dataset[name]!==undefined&&a.dataset[name]!==b.dataset[name])a.dataset[name]=b.dataset[name]}
+ if(a!==box&&a.tagName!=='BUTTON'&&a.getAttribute('class')!==b.getAttribute('class'))a.setAttribute('class',b.getAttribute('class')||'')
  for(let i=0;i<a.childNodes.length;i++)sync(a.childNodes[i],b.childNodes[i])}
- let version=[S.tech,exchangeView,labBranch,S.chapter,ledgerOpen,selectedGarden,selectedHull,fleetSize(),S.estates[0].level,S.estates[1].level,S.homes,S.roads,S.civic,panelView].join('/')+'/'+mode+'/'+S.logistics+'/'+S.mill+'/'+S.level.join()+'/'+(S.wood>=buildPrice(panelView<3?panelView:0).wood)
+ let version=[S.tech,bookTab,entry,!!S.guideHidden,exchangeView,labBranch,S.chapter,ledgerOpen,selectedGarden,selectedHull,fleetSize(),S.estates[0].level,S.estates[1].level,S.homes,S.roads,S.civic,panelView].join('/')+'/'+mode+'/'+S.logistics+'/'+S.mill+'/'+S.level.join()+'/'+(S.wood>=buildPrice(panelView<3?panelView:0).wood)
  if(box.dataset.view!==version){box.innerHTML=next.innerHTML;box.dataset.view=version}else sync(box,next)
  box.querySelectorAll('[data-live]').forEach(b=>b.textContent=(b.dataset.live==='boat'?trip()-S.age:12-S.time%12)+' 秒')
  if((panelView===7||panelView===8)&&S.plots[panelView-7].level)box.querySelector('.track i').style.width=100*S.plots[panelView-7].elapsed/crops[panelView-7].seconds+'%'
@@ -8480,6 +8784,7 @@ function hud(){
  if(panelView===6&&S.logistics)box.querySelector('.track i').style.width=100*S.dispatch/dispatchPeriod()+'%'
  if(panelView===5&&S.mill)box.querySelector('.track i').style.width=(S.timber>=millLevels[S.mill].capacity?100:100*S.millTime/millLevels[S.mill].seconds)+'%'
  }
+ coachHUD()
  updatePanelScroll()
 }
 function setSpeed(v){if(S.speed)lastPace=S.speed;S.speed=v;save();hud()}
@@ -8487,7 +8792,18 @@ $('ui').addEventListener('click',e=>{
  let b=e.target.closest('button');if(!b)return
  const d=b.dataset,i=+d.n
  if(b.id!=='moreTools')setTools(false)
- if(b.parentNode===$('nav'))visit(+d.open)
+ if(d.action==='book')openBook(i)
+ else if(d.action==='inspect')openBook(i<5?1:2,i)
+ else if(d.action==='selectRecipe'){
+ if(readyRecipe(i)&&(S.recipe===i||buy('make',i))){visit(1);announce('当前配方 · '+products[i].name)}
+ }
+ else if(d.action==='guideNext')followLesson()
+ else if(d.action==='guideToggle'){
+ S.guideHidden=!S.guideHidden;oldState='';stillKey='';save()
+ if(!S.guideHidden)followLesson()
+ else{hud();announce('引导已收起，点「指南 · 图鉴」恢复')}
+ }
+ else if(b.parentNode===$('nav'))visit(+d.open)
  else if(b.id==='manage')openPanel(locationId)
 /* WEB-ONLY */ else if(d.action==='webAccount'){save();webIsland.account()}
 /* END-WEB */ else if(d.action==='worldTab'){if(i===0)visit(3);else if(i===1)showFleet(selectedHull);else if(i===2)showEstate(selectedGarden);else openTrade(0)}
@@ -8554,7 +8870,7 @@ addEventListener('keydown',e=>{
  if(e.key==='Escape'){if(mode==='film')toggleFilm();else if(panelView!=null)closePanel();else focus('home')}
  else if(e.code==='KeyF')toggleFilm()
  else if(e.code==='KeyH'){closePanel();focus('home');document.body.classList.remove('film')}
- else if(e.code==='Space'){e.preventDefault();setSpeed(S.speed?0:1)}
+ else if(e.code==='Space'&&!e.target.closest('button,input')){e.preventDefault();setSpeed(S.speed?0:lastPace)}
 })
 let last=performance.now(),lastSave=last,stillKey=''
 // Keep the selected subject centered in the visible area beside the controls.
@@ -8598,7 +8914,7 @@ document.addEventListener('visibilitychange',()=>{
 })
 addEventListener('pagehide',save)
 renderer.setAnimationLoop(render)
-if(!storageOK)announce('无法访问本地存储，本次进度无法保存')
+if(!storageOK)announce(saveBlocked?'存档无法读取，已保护原文件。本次游玩不保存。':'无法访问本地存储，本次进度无法保存')
 function forestLink(){
  let wait=Math.max(0,Math.min(...S.forest)-S.time)
  return act('forest',0,'前往岛屿地图',wait?wait+' 秒后再生':'寻找树木 ›',false,false,'bt')
@@ -8615,7 +8931,8 @@ function pinPositions(){
  $('pins').hidden=!island
  if(!island)return
  const pinTop=lowScreen()?106:phone()?$('stock').getBoundingClientRect().bottom+64:130
- const pinBottom=lowScreen()?innerHeight-71:phone()?$('shipment').getBoundingClientRect().top-8:innerHeight-152
+ const coach=$('coach')
+ const pinBottom=!coach.hidden?coach.getBoundingClientRect().top-10:lowScreen()?innerHeight-71:phone()?$('shipment').getBoundingClientRect().top-8:innerHeight-152
  function pin(el,p){
  const n=p.project(cam)
  let x=(n.x+1)*innerWidth/2,y=(1-n.y)*innerHeight/2
@@ -8634,20 +8951,32 @@ function pinPositions(){
  lot.hidden=next===undefined
  if(next!==undefined)pos.push(pin(lot,V(...[[-10.38,3.99,0],[1.23,4.25,0],[8.81,2.72,6.26]][next])))
  const dense=phone()&&(S.plots.some(q=>q.level)||S.estates.some(q=>q.level))
- const ceiling=dense?$('dispatchLink').getBoundingClientRect().bottom+49:pinTop
- const floor=dense?pinBottom-47:pinBottom
+ const ceiling=phone()&&built(0)?Math.max(pinTop,$('dispatchLink').getBoundingClientRect().bottom+49):pinTop
+ const floor=dense&&pinBottom-ceiling>205?pinBottom-45:pinBottom
  freightPositions(pin,pos,ceiling,floor)
  millPosition(pin,pos,ceiling,floor)
  const actions=pos.length
+ const treeTip=!coach.hidden&&nextLesson()?.target==='tree'
+ let firstTree=-1
  let count=0
  const needed=Math.max(woodTarget,next===undefined?Math.max(...S.level.map((_,i)=>buildPrice(i).wood||0)):buildPrice(next).wood)
  for(let {i,el} of treePins){
  let m=logs[i]
  el.hidden=true
  if(S.forest[i]>S.time||count>=3||S.wood>=needed)continue
+ if(firstTree<0)firstTree=i
  let [x,y]=pin(el,V(m.x,m.y+m.tree.scale.y*2.35,m.z))
  if(pos.some(([u,v],k)=>abs(v-y)<52&&abs(u-x)<(k<actions?91:49)))el.hidden=true
+ if(phone()&&y<ceiling)el.hidden=true
  if(!el.hidden){count++;pos.push([x,y])}
+ el.classList.toggle('beacon',treeTip&&!el.hidden&&count===1)
+ }
+ // A narrow portrait viewport may crop every tree. Keep one real tree tappable on the map.
+ if(mode==='home'&&!count&&firstTree>=0){
+ const el=treePins[firstTree].el
+ el.hidden=false
+ placeCargo(el,innerWidth*.34,(ceiling+floor)/2,pos,ceiling,floor)
+ el.classList.toggle('beacon',treeTip)
  }
 }
 function navigationHUD(r){
