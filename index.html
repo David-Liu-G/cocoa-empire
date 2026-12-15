@@ -9054,9 +9054,17 @@ const webIsland=(()=>{
   function authError(e){
    if(started||offline)return
    if(active){failed(e);return}
+   if(e?.code==='apple/sdk'||!apple.onclick){
+    apple.disabled=true;retry.hidden=false;retry.textContent='重新加载登录服务';retry.onclick=()=>location.reload()
+    say('无法载入 Apple 登录服务。本机存档已保留。')
+    return
+   }
    apple.disabled=false
    const errors={'auth/popup-blocked':'请允许本站打开 Apple 登录窗口。','auth/popup-closed-by-user':'登录已取消，可以重试。','auth/cancelled-popup-request':'登录已取消。','auth/network-request-failed':'连接失败，请检查网络后重试。','auth/unauthorized-domain':'当前网址尚未获准登录。'}
-   say(errors[e?.code]||'Apple 登录暂不可用，请重试或先在本机游玩。')
+   errors['apple/timeout']='本次验证已超时，请关闭旧窗口后重新登录。'
+   errors['apple/invalid-response']='授权与本次登录不匹配，请关闭旧窗口后重试。'
+   const code=/^auth\/[a-z-]{1,50}$/.test(e?.code)?'（'+e.code+'）':''
+   say(errors[e?.code]||'Apple 登录暂不可用'+code+'，请重试或先在本机游玩。')
   }
   const timerId=setTimeout(()=>{if(!offline&&!active&&!started){say('连接较慢，可先在本机游玩。');retry.hidden=false;retry.onclick=()=>location.reload()}},12000)
   exitApple.onclick=async()=>{
@@ -9075,7 +9083,7 @@ const webIsland=(()=>{
    finally{locked=false}
   }
   try{
-   firebase=await import('./account.js?v=1')
+   firebase=await import('./account.js?v=2')
    const uid=await firebase.ready()
    clearTimeout(timerId)
    if(started||offline)return
@@ -9084,9 +9092,9 @@ const webIsland=(()=>{
    apple.disabled=false
    say('通过 Apple 登录，同步岛屿进度'+(localData?'\n'+localDescription.split('\n')[0]:''))
    apple.onclick=async()=>{
-    if(offline||started||active)return
+    if(offline||started||active||apple.disabled)return
     apple.disabled=true;say('请在 Apple 窗口完成登录…')
-    try{await signedIn({userRecordName:await firebase.login()})}catch(e){authError(e)}
+    try{await signedIn({userRecordName:await firebase.login(()=>!offline&&!started&&!active)})}catch(e){authError(e)}
    }
   }catch(e){
    clearTimeout(timerId)
