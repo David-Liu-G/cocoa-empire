@@ -373,6 +373,7 @@ body:has(#harbour:not([hidden])) > :is(#ui,#stage,#exit){visibility:hidden}
 #harbour .sail{transform-origin:208px 224px;animation:harbourBob 5s ease-in-out infinite}
 #waterLines{animation:dusk 4s ease-in-out infinite}
 #apple-sign-in-button:empty,#apple-sign-out-button:empty{display:none}
+#harbour #directLogin{font-size:17px}
 #harbour .apple-auth-button{text-align:left;box-sizing:content-box;margin:0 auto}
 #harbour .apple-auth-button-text{display:block}
 #harbour .apple-auth-button:focus-visible{outline:3px solid #ffd17a;outline-offset:4px}
@@ -422,6 +423,7 @@ body:has(#harbour:not([hidden])) > :is(#ui,#stage,#exit){visibility:hidden}
   </svg>
   <div class="boarding">
    <div id="voyageStatus" role="status"></div>
+   <button id="directLogin" class="primary" hidden>在当前页登录 iCloud</button>
    <div id="apple-sign-in-button"></div>
    <div id="cloudChoices" hidden>
     <button id="fromCloud" class="primary"></button><button id="fromDevice"></button>
@@ -8692,6 +8694,10 @@ const webIsland=(()=>{
  const localKey=legacy?'cocoa.bahia.legacy':nativeKey
  // Public CloudKit JS client, restricted to the HTTPS GitHub Pages origin.
  const clientToken='8026f258ab39956d2bd4e181849404b1fd0badc21af3f33e3c9cb102677e3fdd'
+ // Separate, origin-restricted public CloudKit client for Apple's URL Redirect flow.
+ const redirectClient='92fbf1e73d51daaf1589c64918cf5e7500cafdf2d59922bbcf9d0d702d2ffbb5'
+ const direct=id('directLogin'),authKey='cocoa.bahia.auth.'
+ const popupBox=id('apple-sign-in-button')
  const enabled=!!clientToken&&location.origin==='https://david-liu-g.github.io'&&location.pathname.startsWith('/cocoa-empire/')
  const line=(group,x,y,a,b,color,width=1)=>{
   const l=document.createElementNS('http://www.w3.org/2000/svg','line')
@@ -8849,15 +8855,21 @@ const webIsland=(()=>{
     else await upload(session,row,read(session.key)||text)
     paused=false;choices.hidden=true
     if(!frozen)enter()
-   }catch{failed()}finally{locked=false}
+   }catch(e){failed(e)}finally{locked=false}
   }
   left.onclick=()=>resolve(false)
   right.onclick=()=>resolve(true)
  }
- function failed(){
+ function failed(error){
   if(offline||frozen)return
   choices.hidden=true
-  options('iCloud 暂未同步。请检查网络后重试，本机进度已保留。')
+  const code=error?.ckErrorCode||error?.serverErrorCode
+  if(code==='QUOTA_EXCEEDED')options('iCloud 空间不足，进度已保存在本机。')
+  else if(code==='CONFLICT'||code==='SERVER_RECORD_CHANGED')options('另一台设备刚更新了存档。请重新同步，确认要保留的进度。')
+  else if(code==='AUTHENTICATION_REQUIRED'||code==='AUTHENTICATION_FAILED'){
+   options('Apple 登录已过期。请重新登录，本机进度已保留。')
+   retry.textContent='重新登录';retry.onclick=()=>location.reload()
+  }else options('iCloud 暂未同步，本机进度已保留。请稍后重试。')
  }
  async function sync(manual=false){
   const session=active
@@ -8903,7 +8915,7 @@ const webIsland=(()=>{
     paused=true
     options(e.message==='多个存档'?'iCloud 中有多份岛屿或存档已切换，已暂停同步。请核对账户。':
       e.message==='云端进度已移除'?'找不到之前的 iCloud 存档，已暂停上传。':'存档格式异常，已暂停同步。请保留原设备上的进度。')
-   }else if(manual||!started)failed()
+   }else if(manual||!started)failed(e)
    else if(typeof session.warn==='function')session.warn('iCloud 暂未同步，进度已保存在本机')
   }finally{
    locked=false
@@ -8912,6 +8924,8 @@ const webIsland=(()=>{
  }
  async function signedIn(user){
   if(offline||started)return
+  direct.hidden=true
+  popupBox.hidden=true
   accessibleAuth()
   if(!user?.userRecordName)throw Error('账户不可用')
   const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(user.userRecordName))
@@ -8921,6 +8935,7 @@ const webIsland=(()=>{
   if(base?.recordName)active.recordName=base.recordName
   clearTimeout(timer)
   container.whenUserSignsOut().then(()=>{
+   try{localStorage.removeItem(authKey+'mode')}catch{}
    if(offline)return
    active=null;offline=true;frozen=true
    location.reload()
@@ -8935,33 +8950,131 @@ const webIsland=(()=>{
    btn.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();btn.click()}}
   }
  }
+ function signInOptions(message,allowPopup=true){
+  if(offline||started||active||frozen)return
+  clearTimeout(timer)
+  direct.hidden=false;direct.disabled=false;direct.textContent='在当前页登录 iCloud'
+  popupBox.hidden=!allowPopup
+  choices.hidden=true;board.hidden=true;retry.hidden=true;localOnly.hidden=false
+  say(message)
+ }
+ function readReturn(){
+  const status=new URLSearchParams(location.search).get('login')
+  if(status==='return'||status==='storage')history.replaceState(null,'',location.pathname)
+  if(status==='storage')return {error:'浏览器无法保存登录状态。请使用普通浏览窗口重试。'}
+  try{
+   const data=sessionStorage.getItem(authKey+'return')
+   const error=sessionStorage.getItem(authKey+'failure')
+   sessionStorage.removeItem(authKey+'return')
+   sessionStorage.removeItem(authKey+'failure')
+   if(status!=='return')return {}
+   if(error==='denied')return {error:'Apple 没有返回有效授权。请重试，或使用下方的弹窗登录。'}
+   if(data){
+    const {ticket,at}=JSON.parse(data)
+    if(typeof ticket==='string'&&ticket&&Date.now()-at<120000&&at<=Date.now())return {ticket}
+   }
+   return {error:'本次登录已过期，请在当前页面重新登录。'}
+  }catch{return {error:'浏览器无法保存登录状态，请使用普通浏览窗口。'}}
+ }
+ async function redirectLogin(){
+  if(offline||active||direct.disabled)return
+  direct.disabled=true;popupBox.hidden=true
+  retry.hidden=true
+  say('正在前往 Apple 登录…')
+  clearTimeout(timer)
+  const controller=new AbortController()
+  const timeout=setTimeout(()=>controller.abort(),15000)
+  try{
+   sessionStorage.removeItem(authKey+'pending')
+   sessionStorage.removeItem(authKey+'failure')
+   const response=await fetch('https://api.apple-cloudkit.com/database/1/iCloud.com.geliu.cocoaempire/production/public/users/current?ckAPIToken='+redirectClient,{
+    credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:controller.signal
+   })
+   const answer=await response.json()
+   if(answer.serverErrorCode!=='AUTHENTICATION_REQUIRED'||!answer.redirectURL)throw Error('login unavailable')
+   const url=new URL(answer.redirectURL)
+   if(url.origin!=='https://idmsa.apple.com'||url.username||url.password)throw Error('login unavailable')
+   if(offline||started||active)return
+   sessionStorage.setItem(authKey+'pending',String(Date.now()))
+   location.assign(url.href)
+  }catch(e){
+   try{sessionStorage.removeItem(authKey+'pending')}catch{}
+   signInOptions(e.name==='SecurityError'?'浏览器未允许保存登录状态，请用普通浏览窗口重试。':'无法连接 Apple 登录服务，请稍后重试或在本机游玩。',false)
+   retry.hidden=false;retry.textContent='返回弹窗登录';retry.onclick=()=>location.reload()
+  }finally{clearTimeout(timeout)}
+ }
+ async function watchPopup(){
+  let identity
+  try{identity=await container.whenUserSignsIn()}
+  catch{
+   if(offline||started||active||direct.disabled)return
+   signInOptions('Apple 登录弹窗未完成授权。请关掉弹窗，再选“在当前页登录 iCloud”。',false)
+   retry.hidden=false;retry.textContent='重试弹窗登录';retry.onclick=()=>location.reload()
+   return
+  }
+  if(offline||started||active||direct.disabled)return
+  if(!identity){signInOptions('未收到 Apple 授权，请改用当前页登录。',false);return}
+  await signedIn(identity)
+ }
  function connect(){
+  const returned=readReturn()
+  const full=!!returned.ticket||!returned.error&&read(authKey+'mode')==='direct'
+  const loginError='Apple 授权未能返回游戏，请在当前页重新登录。'
+  direct.onclick=redirectLogin
   localOnly.hidden=false;localOnly.disabled=board.disabled
   localOnly.textContent=board.textContent==='开始游戏'?'先在本机游玩':'继续本机进度'
   board.hidden=true
-  say('正在连接 iCloud…')
+  say(returned.error||(returned.ticket?'正在验证 Apple 授权…':'正在连接 iCloud…'))
   const sdk=document.createElement('script')
   sdk.src='https://cdn.apple-cloudkit.com/ck/2/cloudkit.js'
-  sdk.onerror=failed
-  timer=setTimeout(()=>{if(!started&&!active)failed()},12000)
+  function serviceError(){
+   if(offline||frozen||started||active)return
+   clearTimeout(timer)
+   popupBox.hidden=true;direct.hidden=true;choices.hidden=true
+   say('无法加载 Apple 登录服务。请稍后重试，或先在本机游玩。')
+   retry.hidden=false;retry.textContent='重新连接 iCloud';retry.onclick=()=>location.reload()
+  }
+  sdk.onerror=serviceError
+  timer=setTimeout(serviceError,15000)
   sdk.onload=async()=>{
    try{
-    CloudKit.configure({containers:[{containerIdentifier:'iCloud.com.geliu.cocoaempire',environment:'production',apiTokenAuth:{apiToken:clientToken,persist:true}}]})
+    if(offline)return
+    const auth={apiToken:full?redirectClient:clientToken,persist:true}
+    if(returned.ticket)auth.ckWebAuthToken=returned.ticket
+    CloudKit.configure({containers:[{containerIdentifier:'iCloud.com.geliu.cocoaempire',environment:'production',apiTokenAuth:auth}]})
     container=CloudKit.getDefaultContainer()
     const user=await container.setUpAuth()
     clearTimeout(timer)
     accessibleAuth()
     if(offline)return
-    if(user)await signedIn(user)
-    else{
-     retry.hidden=true;board.hidden=true;localOnly.hidden=false
-     say('登录后自动同步 iCloud 存档'+(localData?'\n'+localDescription.split('\n')[0]:''))
-     await signedIn(await container.whenUserSignsIn())
+    if(user){
+     if(full)localStorage.setItem(authKey+'mode','direct')
+     await signedIn(user)
+    }else if(full){
+     localStorage.removeItem(authKey+'mode')
+     signInOptions(loginError,false)
+     retry.hidden=false;retry.textContent='返回弹窗登录';retry.onclick=()=>location.reload()
+    }else{
+     signInOptions(returned.error||'登录后自动同步 iCloud 存档'+(localData?'\n'+localDescription.split('\n')[0]:''))
+     await watchPopup()
     }
-   }catch{failed()}
+   }catch(e){
+    if(offline||started)return
+    if(active){failed(e);return}
+    if(full)try{localStorage.removeItem(authKey+'mode')}catch{}
+    signInOptions(e?.ckErrorCode==='AUTH_PERSIST_ERROR'?'浏览器无法保存登录状态，请使用普通浏览窗口。':full?loginError:'Apple 登录暂不可用，请尝试在当前页登录。',false)
+    retry.hidden=false;retry.textContent='重新连接 iCloud';retry.onclick=()=>location.reload()
+   }
   }
   document.head.appendChild(sdk)
  }
+ addEventListener('pageshow',e=>{
+  if(e.persisted&&direct.disabled&&!started){
+   try{sessionStorage.removeItem(authKey+'pending')}catch{}
+   signInOptions('登录已中止，可以重试或在本机游玩。',false)
+   retry.hidden=false;retry.textContent='返回弹窗登录';retry.onclick=()=>location.reload()
+  }
+ })
  function account(){
   if(!active){
    if(enabled&&!legacy){location.reload();return}

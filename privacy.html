@@ -10,7 +10,7 @@
 <p>游戏会在设备上保存岛屿发展、库存、航线、游戏设置和更新的时间，用于恢复游戏与计算离线收益。退出登录后仍保留本机存档。删除 App 会清除设备上的游戏数据。</p>
 <p>网页版在浏览器本地保存游戏进度和声音设置，并缓存游戏页面和图标以便离线访问。清除网站数据会移除该浏览器的存档。托管服务由 GitHub Pages 提供，访问网站时适用 <a href="https://docs.github.com/zh/site-policy/privacy-policies/github-general-privacy-statement">GitHub 隐私声明</a>。</p>
 <h2>网页版的 iCloud 同步</h2>
-<p>网页版在联网时从 Apple 加载 CloudKit JS，检查已有的登录状态。登录通过 Apple 窗口完成，游戏不接收你的密码。授权后，游戏在你的 iCloud 私有数据库中查询并同步岛屿进度和存档版本。游戏不要求姓名、邮箱或联系人。Apple 的服务适用<a href="https://www.apple.com/legal/privacy/">Apple 隐私政策</a>。</p>
+<p>网页版在联网时从 Apple 加载 CloudKit JS，检查已有的登录状态。登录可在当前标签页或弹窗中的 Apple 页面完成，游戏不接收你的密码。当前页登录时，游戏会从返回地址中移除临时授权信息，经该标签页的会话存储交给 Apple 的登录组件，读取后即移除这份临时副本。授权后，游戏在你的 iCloud 私有数据库中查询并同步岛屿进度和存档版本。游戏不要求姓名、邮箱或联系人。Apple 的服务适用<a href="https://www.apple.com/legal/privacy/">Apple 隐私政策</a>。</p>
 <p>浏览器会保留 Apple 登录会话、账户标识的摘要、对应的本机进度和用于冲突检查或恢复的副本。可在“商会 → iCloud 存档”中退出，停止网页同步。退出不会删除已保存的云端或本机进度。共用设备上请先确认存档已同步，再退出登录并清除本站的浏览器数据。</p>
 <h2>iPhone 版的 Apple 登录与 iCloud</h2>
 <p>登录时，游戏在本机保存 Apple 提供的应用专用标识，并通过标识的摘要定位存档。游戏不要求提供姓名或邮箱。为避免跨账号写入，游戏还会在本机记录并比对 iCloud 用户标识。</p>
