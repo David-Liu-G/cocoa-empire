@@ -373,6 +373,9 @@ body:has(#harbour:not([hidden])) > :is(#ui,#stage,#exit){visibility:hidden}
 #harbour .sail{transform-origin:208px 224px;animation:harbourBob 5s ease-in-out infinite}
 #waterLines{animation:dusk 4s ease-in-out infinite}
 #apple-sign-in-button:empty,#apple-sign-out-button:empty{display:none}
+#harbour .apple-auth-button{text-align:left;box-sizing:content-box;margin:0 auto}
+#harbour .apple-auth-button-text{display:block}
+#harbour .apple-auth-button:focus-visible{outline:3px solid #ffd17a;outline-offset:4px}
 @keyframes harbourBob{50%{transform:translateY(-2px) rotate(-2deg)}}
 @keyframes dusk{50%{opacity:.68}}
 @media(prefers-reduced-motion:reduce){#harbour .sail,#waterLines{animation:none}}
@@ -8687,8 +8690,9 @@ const webIsland=(()=>{
  const read=k=>{try{return localStorage.getItem(k)}catch{return null}}
  const legacy=read('cocoa.bahia.selected')==='legacy'&&read('cocoa.bahia.v1')
  const localKey=legacy?'cocoa.bahia.legacy':nativeKey
- const clientToken=''
- const enabled=!!clientToken&&location.origin==='https://david-liu-g.github.io'
+ // Public CloudKit JS client, restricted to the HTTPS GitHub Pages origin.
+ const clientToken='8026f258ab39956d2bd4e181849404b1fd0badc21af3f33e3c9cb102677e3fdd'
+ const enabled=!!clientToken&&location.origin==='https://david-liu-g.github.io'&&location.pathname.startsWith('/cocoa-empire/')
  const line=(group,x,y,a,b,color,width=1)=>{
   const l=document.createElementNS('http://www.w3.org/2000/svg','line')
   for(const [k,v] of Object.entries({x1:x,y1:y,x2:a,y2:b,stroke:color,'stroke-width':width}))l.setAttribute(k,v)
@@ -8719,7 +8723,7 @@ const webIsland=(()=>{
  const summary=s=>'第 '+(1+Math.floor((s.time+90)/288))+' 天 · 出口 '+s.sold+' 箱 · 木材 '+s.wood+' 根'
  const date=s=>new Date(s.stamp).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})
  const localData=read(localKey)||(legacy&&read('cocoa.bahia.v1'))
- let started=false,offline=false,container=null,active=null,locked=false,paused=false,frozen=false,lastSync=0,timer
+ let started=false,offline=false,container=null,active=null,locked=false,paused=false,frozen=false,lastSync=0,timer,queued=false
  let localDescription='进度自动保存在此浏览器'
  if(localData){
   board.textContent='继续本机进度'
@@ -8774,7 +8778,8 @@ const webIsland=(()=>{
   if(active!==session||offline||frozen)throw Error('登录状态已改变')
  }
  function remember(session,text,revision){
-  localStorage.setItem(session.key+'.base',JSON.stringify({text,revision}))
+  localStorage.setItem(session.key+'.base',JSON.stringify({text,revision,recordName:session.recordName}))
+  if(read(nativeKey))localStorage.setItem(nativeKey+'.linked','1')
  }
  function writeLocal(session,text,revision){
   ensure(session)
@@ -8787,6 +8792,11 @@ const webIsland=(()=>{
  function records(response){
   if(!response||response.hasErrors||!Array.isArray(response.records))throw Error('iCloud 读取失败')
   return response.records
+ }
+ async function checkAccount(session){
+  const identity=await container.fetchCurrentUserIdentity()
+  ensure(session)
+  if(!identity?.userRecordName||session.owner!==identity.userRecordName)throw Error('账户已更换')
  }
  async function lookup(session){
   const db=container.privateCloudDatabase
@@ -8803,6 +8813,7 @@ const webIsland=(()=>{
  async function upload(session,row,text){
   ensure(session)
   if(!snapshot(text)||row&&!row.recordChangeTag)throw Error('缺少存档版本')
+  await checkAccount(session)
   const revision=crypto.randomUUID()
   const record={recordType:'IslandSave',recordName:row?.recordName||'web-island-v2',fields:{payload:{value:text},revision:{value:revision}}}
   if(row)record.recordChangeTag=row.recordChangeTag
@@ -8829,7 +8840,12 @@ const webIsland=(()=>{
    if(locked||active!==session||!confirm(useCloud?'用 iCloud 存档替换当前进度？':'用当前进度替换 iCloud 存档？'))return
    locked=true
    try{
-    if(useCloud)writeLocal(session,remote,row.fields.revision.value)
+    if(useCloud){
+     await checkAccount(session)
+     const current=await lookup(session)
+     if(current?.recordChangeTag!==row.recordChangeTag)throw Error('存档已更新')
+     writeLocal(session,remote,row.fields.revision.value)
+    }
     else await upload(session,row,read(session.key)||text)
     paused=false;choices.hidden=true
     if(!frozen)enter()
@@ -8845,11 +8861,13 @@ const webIsland=(()=>{
  }
  async function sync(manual=false){
   const session=active
-  if(!session||locked||frozen||offline||paused&&!manual)return
+  if(!session||frozen||offline||paused&&!manual)return
+  if(locked)return
   locked=true
   lastSync=Date.now()
   if(!started||manual)say('正在检查 iCloud 存档…')
   try{
+   await checkAccount(session)
    const row=await lookup(session)
    ensure(session)
    if(row&&(!row.fields?.revision?.value||!row.recordChangeTag||!row.recordName))throw Error('缺少存档版本')
@@ -8862,6 +8880,7 @@ const webIsland=(()=>{
    const text=read(session.key)??(!started&&!legacy&&!read(nativeKey+'.linked')?read(nativeKey):null)
    const here=snapshot(text)
    if(!row&&base)throw Error('云端进度已移除')
+   if(base?.recordName&&base.recordName!==row?.recordName)throw Error('多个存档')
    if(row&&(!here||text===remote||empty(here)&&!empty(cloud)||text===base?.text&&revision!==base.revision)){
     if(!started||text!==remote)writeLocal(session,remote,revision)
     else remember(session,remote,revision)
@@ -8871,29 +8890,50 @@ const webIsland=(()=>{
    }else if(here&&text!==remote)await upload(session,row,text)
    ensure(session)
    paused=false
-   if(!legacy&&read(nativeKey))localStorage.setItem(nativeKey+'.linked','1')
-   if(!here&&!row)lastSync=0
+
+   if(!here&&!row){lastSync=0;queued=true}
    if(!started)enter()
    else if(!gate.hidden){choices.hidden=true;options('已同步至 iCloud · '+new Date().toLocaleTimeString('zh-CN'))}
   }catch(e){
    if(active!==session||offline||frozen)return
-   if(e.message==='多个存档')options('iCloud 中有多份岛屿，已暂停同步。请在 iPhone 上核对账户。')
-   else if(manual||!started)failed()
+   if(e.message==='账户已更换'){
+    frozen=true
+    location.reload()
+   }else if(e.message==='多个存档'||e.message==='云端进度已移除'||e.message==='存档异常'){
+    paused=true
+    options(e.message==='多个存档'?'iCloud 中有多份岛屿或存档已切换，已暂停同步。请核对账户。':
+      e.message==='云端进度已移除'?'找不到之前的 iCloud 存档，已暂停上传。':'存档格式异常，已暂停同步。请保留原设备上的进度。')
+   }else if(manual||!started)failed()
    else if(typeof session.warn==='function')session.warn('iCloud 暂未同步，进度已保存在本机')
-  }finally{locked=false}
+  }finally{
+   locked=false
+   if(queued&&started){queued=false;queueMicrotask(()=>sync())}
+  }
  }
  async function signedIn(user){
-  if(!user?.userRecordName||offline||started)return
+  if(offline||started)return
+  accessibleAuth()
+  if(!user?.userRecordName)throw Error('账户不可用')
   const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(user.userRecordName))
   if(offline||started)return
-  active={key:cacheName+Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('')}
+  active={owner:user.userRecordName,key:cacheName+Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('')}
+  const base=JSON.parse(read(active.key+'.base')||'null')
+  if(base?.recordName)active.recordName=base.recordName
   clearTimeout(timer)
   container.whenUserSignsOut().then(()=>{
-   active=null;offline=true
-   if(started)location.reload()
-   else{guest();location.reload()}
+   if(offline)return
+   active=null;offline=true;frozen=true
+   location.reload()
   }).catch(failed)
   await sync()
+ }
+ function accessibleAuth(){
+  for(const [idName,label] of [['apple-sign-in-button','通过 Apple 账户登录 iCloud'],['apple-sign-out-button','退出 iCloud 同步']]){
+   const btn=id(idName).querySelector('.apple-auth-button')
+   if(!btn)continue
+   btn.tabIndex=0;btn.setAttribute('role','button');btn.setAttribute('aria-label',label)
+   btn.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();btn.click()}}
+  }
  }
  function connect(){
   localOnly.hidden=false;localOnly.disabled=board.disabled
@@ -8901,7 +8941,7 @@ const webIsland=(()=>{
   board.hidden=true
   say('正在连接 iCloud…')
   const sdk=document.createElement('script')
-  sdk.src='https://cdn.apple-cloudkit.com/ck/2/CloudKit.js'
+  sdk.src='https://cdn.apple-cloudkit.com/ck/2/cloudkit.js'
   sdk.onerror=failed
   timer=setTimeout(()=>{if(!started&&!active)failed()},12000)
   sdk.onload=async()=>{
@@ -8910,10 +8950,12 @@ const webIsland=(()=>{
     container=CloudKit.getDefaultContainer()
     const user=await container.setUpAuth()
     clearTimeout(timer)
+    accessibleAuth()
     if(offline)return
     if(user)await signedIn(user)
     else{
-     say('登录后自动同步 iCloud 存档')
+     retry.hidden=true;board.hidden=true;localOnly.hidden=false
+     say('登录后自动同步 iCloud 存档'+(localData?'\n'+localDescription.split('\n')[0]:''))
      await signedIn(await container.whenUserSignsIn())
     }
    }catch{failed()}
@@ -8940,7 +8982,7 @@ const webIsland=(()=>{
   else guest()
   addEventListener('online',()=>{if(started)sync()})
   document.addEventListener('visibilitychange',()=>{
-   if(started&&active)setTimeout(()=>sync(),0)
+   if(started&&active)queueMicrotask(()=>sync())
   })
  }
  function store(key,state,warn){
@@ -8948,7 +8990,7 @@ const webIsland=(()=>{
   localStorage.setItem(key,JSON.stringify(state))
   if(active&&key===active.key){
    active.warn=warn
-   if(Date.now()-lastSync>=60000)void sync()
+   if(Date.now()-lastSync>=60000&&!locked)void sync()
   }
  }
  return {start,account,store,get key(){return active?.key},get label(){return active?'iCloud 存档':enabled?'登录与存档':'本机存档'}}
