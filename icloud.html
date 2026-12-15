@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>正在返回可可帝国</title>
+<script>
+'use strict'
+;(()=>{
+ const params=new URLSearchParams(location.search||location.hash.slice(1).replace(/^\?/,''))
+ history.replaceState(null,'',location.pathname)
+ const prefix='cocoa.bahia.auth.'
+ try{
+  const began=Number(sessionStorage.getItem(prefix+'pending'))
+  sessionStorage.removeItem(prefix+'pending')
+  sessionStorage.removeItem(prefix+'return')
+  const elapsed=Date.now()-began
+  const ticket=params.get('ckWebAuthToken')||params.get('ckSession')
+  const valid=began>0&&elapsed>=0&&elapsed<900000&&window===window.top
+  if(valid&&ticket&&ticket.length<16384&&!params.has('error')&&!params.has('errorCode')&&!params.has('errorMessage')){
+   sessionStorage.setItem(prefix+'return',JSON.stringify({at:Date.now(),ticket:ticket.replace(/ /g,'+')}))
+  }else{
+   sessionStorage.setItem(prefix+'failure',valid?'denied':'expired')
+  }
+  location.replace('./?login=return')
+ }catch{
+  location.replace('./?login=storage')
+ }
+})()
+</script>
+<style>body{min-height:90vh;display:grid;place-content:center;background:#082427;color:#ffda93;font:17px system-ui;text-align:center}a{color:inherit}</style>
+</head><body>正在返回可可帝国…<p><a href="./">回到游戏</a></p></body></html>

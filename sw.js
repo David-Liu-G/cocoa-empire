@@ -10,6 +10,12 @@ self.addEventListener('fetch', event => {
   const request = event.request
   if (request.method !== 'GET') return
   const url = new URL(request.url)
+  // Serve the clean callback document. Never fetch or cache a URL containing a login ticket.
+  if (url.origin+url.pathname === root+'icloud.html' && request.mode === 'navigate') {
+    event.respondWith(fetch(root+'icloud.html',{cache:'no-store',referrerPolicy:'no-referrer',redirect:'error'}))
+    return
+  }
+  if (url.searchParams.has('ckWebAuthToken') || url.searchParams.has('ckSession')) return
   url.search = ''
   const key = url.href === root+'index.html' ? root : url.href
   if (!gameFiles.includes(key)) return
