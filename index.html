@@ -9090,12 +9090,16 @@ const webIsland=(()=>{
   if(paused){show();return}
   options('iCloud 自动同步已开启\n每分钟保存一次，回到游戏时检查进度。')
  }
+ let leaving=false
  function start(){
   if(enabled&&!legacy)connect()
   else guest()
-  addEventListener('online',()=>{if(started)sync()})
+  // Retain the final local save but avoid starting a CloudKit request during navigation.
+  addEventListener('pagehide',()=>{leaving=true},{capture:true})
+  addEventListener('pageshow',()=>{leaving=false})
+  addEventListener('online',()=>{if(started&&!leaving)sync()})
   document.addEventListener('visibilitychange',()=>{
-   if(started&&active)queueMicrotask(()=>sync())
+   if(started&&active&&!leaving)setTimeout(()=>{if(!leaving)sync()},0)
   })
  }
  function store(key,state,warn){
@@ -9103,7 +9107,7 @@ const webIsland=(()=>{
   localStorage.setItem(key,JSON.stringify(state))
   if(active&&key===active.key){
    active.warn=warn
-   if(Date.now()-lastSync>=60000&&!locked)void sync()
+   if(!leaving&&!document.hidden&&Date.now()-lastSync>=60000&&!locked)void sync()
   }
  }
  return {start,account,store,get key(){return active?.key},get label(){return active?'iCloud 存档':enabled?'登录与存档':'本机存档'}}
