@@ -4615,7 +4615,10 @@ function loadIsland(){
  }catch{storageOK=false}
 }
 loadIsland()
-const built=i=>S.level[i]>=0,trainReady=()=>S.logistics&&S.level[1]>=1
+const built=i=>S.level[i]>=0
+// Three.js skips only visible === false. A numeric office level of 0 still renders.
+const hasDepot=()=>S.logistics>0
+const trainReady=()=>hasDepot()&&S.level[1]>=1
 const nextSite=()=>[0,2,1].find(i=>!built(i))
 const progressCount=()=>S.level.reduce((a,b)=>a+b+1,0)
 const islandName=()=>['雨林荒岛','可可新村','贸易小港','巧克力小镇','繁荣市镇','海滨都会','可可之都'][[0,1,2,3,6,9,12].filter(x=>progressCount()>=x).length-1]
@@ -5714,12 +5717,18 @@ for(let i=0;i<1030;i++){
  ao(x,z,r*1.6)
  if(i%3===0)for(let k=0;k<3;k++)ball(land,pick([0xff5633,0xffcd19,0xffefc9]),x+rand(-r,r)*.7,y+r*.825,z+rand(-r,r)*.72,.06)
  }}
-function animateLife(t,dt,voyage){
+function updateTrain(){
+ const running=trainReady()
+ for(const car of cars)car.visible=running
+ if(!running)return
  const progress=.557-.346*cos((S.dispatch+part)*tau/dispatchPeriod())
  for(let i=0;i<cars.length;i++){
  let f=progress-i*1.49/length,p=carPosition(f),v=railway.getTangentAt(f)
  cars[i].position.copy(p);cars[i].rotation.y=-Math.atan2(v.z,v.x)}
  for(let w of wheels)w.rotation.z=-progress*length/.18
+}
+function animateLife(t,dt,voyage){
+ updateTrain()
  sail(0,S.raw||sum(S.cargo)?voyage:0);S.fleet.forEach((ship,j)=>{
  const boat=boats[j+1],v=ship.voyage
  boat.root.visible=ship.owned;boat.wake.visible=!!v
@@ -5735,11 +5744,11 @@ function animateLife(t,dt,voyage){
  mainBoat.scale.setScalar(S.level[2]===0?.56:.94)
  mainBoat.visible=built(2)
  if(!S.age&&!S.raw&&!sum(S.cargo))boats[0].wake.visible=false
- for(let g of cars)g.visible=trainReady()
  boats.forEach(({root,s},i)=>{root.rotation.z=.029*sin(t*1.45+i);root.rotation.x=.061*sin(t*1.17+i*4);root.position.y=.029+.044*cos(t*1.65+i);s.rotation.y=sin(t+i)*.039})
  smoke.forEach((m,i)=>{
  let k=floor(i/12),f=(i%12/12+t*(k===2?.68:.26))%1
- m.visible=k===2?trainReady():S.level[1]>=(k===1?2:1)
+ m.visible=k===2?cars[0].visible:S.level[1]>=(k===1?2:1)
+ if(!m.visible)return
  let p=k===2?cars[0].position:V(k?4.4:3.04,k?7.06:8.32,-2.34),w=k===2?.49:1
  m.position.set(p.x+(k===2?.41-f*1.6:f*f*2.46)+sin(f*10+t)*.134*w,p.y+(k===2?1.38:0)+f*2.36*w,p.z+sin(f*15+k+t)*.119)
  m.scale.setScalar((.18+f*.31)*w*(1-smooth(.7,1,f)))})
@@ -6310,7 +6319,7 @@ batch(merchandise,false);batch(chassis,false)
 const courier=person(wagon,.904,0,0,.727,pi/2)
 for(let k of [-1,1])beam(wagon,bark,V(.46,.286,k*.217),V(1.13,.373,k*.217),.029)
 function updateDepot(){
- depotGroup.visible=!!S.logistics
+ depotGroup.visible=hasDepot()
  freightBay.visible=S.logistics>=2
  signalTower.visible=S.logistics>=3
  if(signalTower.visible){
@@ -6318,7 +6327,7 @@ function updateDepot(){
  minuteDial.rotation.z=-time*tau/12
  hourDial.rotation.z=-time*tau/144
  }
- lane.visible=wagon.visible=S.logistics&&!trainReady()
+ lane.visible=wagon.visible=hasDepot()&&!trainReady()
  if(!wagon.visible)return
  let f=.557-.346*cos((S.dispatch+part)*tau/dispatchPeriod())
  const p=pointOn(railway,f),v=railway.getTangentAt(f)
@@ -6968,12 +6977,13 @@ canvas.onpointerup=e=>{
  if(chopAt(e.clientX,e.clientY))return
  if(mode==='globe'){if(panelView!==null)closePanel();return}
  let nearest=Infinity,hit
- for(let [x,y,z,r,id] of [...features.slice(0,built(1)?9:built(2)?7:5).map(([x,y,z],i)=>[x,y,z,i>=7?2.91:i===6?1.85:i===5?1.62:3.45,i]),...(built(1)?[[labX,2.6,labZ,2.9,10]]:[]),...(cityOpen()?[[bayX,1.9,bayZ,3.98,9]]:[]),[...cars[0].position,1.35,'train'],[...mainBoat.position.clone().add(V(0,1,0)),2.5,'ship']]){
+ for(let [x,y,z,r,id] of [...features.slice(0,built(1)?9:built(2)?7:5).map(([x,y,z],i)=>[x,y,z,i>=7?2.91:i===6?1.85:i===5?1.62:3.45,i]),...(built(1)?[[labX,2.6,labZ,2.9,10]]:[]),...(cityOpen()?[[bayX,1.9,bayZ,3.98,9]]:[]),
+ ...(trainReady()?[[...cars[0].position,1.35,'train']]:[]),
+ ...(built(2)?[[...mainBoat.position.clone().add(V(0,1,0)),2.5,'ship']]:[])]){
  let pos=V(x,y,z),dist=pos.distanceTo(cam.position),ndc=pos.project(cam),d=hypot((1+ndc.x)*innerWidth*.5-e.clientX,(1-ndc.y)*innerHeight*.5-e.clientY)
  if(ndc.z<1&&d<max(22,innerHeight*1.66*r/dist)&&d<nearest){nearest=d;hit=id}
  }
  if(hit==='ship')followHull=0
- if(hit!==undefined&&((hit==='train'&&!trainReady())||(hit==='ship'&&!built(2))))hit=undefined
  if(hit===10)openLab()
  else if(hit===9)visitTown()
  else if(hit===7||hit===8)visitPlot(hit-7)
