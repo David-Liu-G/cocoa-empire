@@ -374,6 +374,13 @@ body:has(#harbour:not([hidden])) > :is(#ui,#stage,#exit){visibility:hidden}
 #waterLines{animation:dusk 4s ease-in-out infinite}
 #apple-sign-in-button:empty,#apple-sign-out-button:empty{display:none}
 #harbour #directLogin{font-size:17px}
+#harbour #appleLogin{background:white;color:#050505;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:500;min-height:54px;padding:0;overflow:hidden}
+#appleLogin img{height:52px;max-width:100%;object-fit:contain}
+#harbour #loginMode{border:1px solid #e4cc943d;font-size:14px;color:#e5dbbe}
+#harbour #removeApple{font-size:13px;color:#ffbc9d}
+#harbour #cloudNote{font-size:12px;line-height:1.6;color:#cfdfd7}
+#harbour #cloudNote a{color:inherit}
+@media(max-height:740px) and (orientation:portrait){.harbourArt{width:min(78%,32dvh)}}
 #harbour .apple-auth-button{text-align:left;box-sizing:content-box;margin:0 auto}
 #harbour .apple-auth-button-text{display:block}
 #harbour .apple-auth-button:focus-visible{outline:3px solid #ffd17a;outline-offset:4px}
@@ -423,6 +430,8 @@ body:has(#harbour:not([hidden])) > :is(#ui,#stage,#exit){visibility:hidden}
   </svg>
   <div class="boarding">
    <div id="voyageStatus" role="status"></div>
+   <button id="appleLogin" aria-label="通过 Apple 登录" hidden disabled><img alt="通过 Apple 登录" src="https://appleid.cdn-apple.com/appleid/button?type=sign-in&amp;color=white&amp;border=false&amp;border_radius=12&amp;width=300&amp;height=52&amp;locale=zh_CN"></button>
+   <small id="cloudNote" hidden>登录后，Firebase 会保存账号标识和岛屿进度。<a href="./privacy.html" target="_blank" rel="noopener">隐私政策</a></small>
    <button id="directLogin" class="primary" hidden>在当前页登录 iCloud</button>
    <div id="apple-sign-in-button"></div>
    <div id="cloudChoices" hidden>
@@ -432,6 +441,9 @@ body:has(#harbour:not([hidden])) > :is(#ui,#stage,#exit){visibility:hidden}
    <div id="apple-sign-out-button"></div>
    <button id="board" class="primary">开始游戏</button>
    <button id="localOnly" hidden>先在本机游玩</button>
+   <button id="exitApple" hidden>退出 Apple 登录</button>
+   <button id="removeApple" hidden>删除跨平台账号及云存档</button>
+   <button id="loginMode" hidden>使用原 iCloud 存档</button>
    <a class="how" href="./support.html#save" target="_blank" rel="noopener">存档与帮助</a>
   </div>
  </div>
@@ -8699,6 +8711,11 @@ const webIsland=(()=>{
  const direct=id('directLogin'),authKey='cocoa.bahia.auth.'
  const popupBox=id('apple-sign-in-button')
  const enabled=!!clientToken&&location.origin==='https://david-liu-g.github.io'&&location.pathname.startsWith('/cocoa-empire/')
+ const params=new URLSearchParams(location.search)
+ const useFirebase=enabled&&!legacy&&!params.has('login')&&params.get('storage')!=='icloud'
+ const apple=id('appleLogin'),note=id('cloudNote'),mode=id('loginMode'),exitApple=id('exitApple'),removeApple=id('removeApple')
+ const cloudName=useFirebase?'跨平台云存档':'iCloud'
+ let firebase=null,unwatch=null
  const line=(group,x,y,a,b,color,width=1)=>{
   const l=document.createElementNS('http://www.w3.org/2000/svg','line')
   for(const [k,v] of Object.entries({x1:x,y1:y,x2:a,y2:b,stroke:color,'stroke-width':width}))l.setAttribute(k,v)
@@ -8752,7 +8769,7 @@ const webIsland=(()=>{
   active=null
   enter()
  }
- function say(text){message.textContent=text}
+ function say(text){message.textContent=useFirebase?text.replaceAll('iCloud 存档','跨平台云存档').replaceAll('iCloud','云端'):text}
  function show(){
   gate.hidden=false
   id('ui').inert=true
@@ -8800,11 +8817,14 @@ const webIsland=(()=>{
   return response.records
  }
  async function checkAccount(session){
+  ensure(session)
+  if(useFirebase){firebase.check(session.owner);return}
   const identity=await container.fetchCurrentUserIdentity()
   ensure(session)
   if(!identity?.userRecordName||session.owner!==identity.userRecordName)throw Error('账户已更换')
  }
  async function lookup(session){
+  if(useFirebase)return firebase.load(session.owner)
   const db=container.privateCloudDatabase
   if(session.recordName){
    const rows=records(await db.fetchRecords(session.recordName))
@@ -8821,11 +8841,11 @@ const webIsland=(()=>{
   if(!snapshot(text)||row&&!row.recordChangeTag)throw Error('缺少存档版本')
   await checkAccount(session)
   const revision=crypto.randomUUID()
-  const record={recordType:'IslandSave',recordName:row?.recordName||'web-island-v2',fields:{payload:{value:text},revision:{value:revision}}}
+  const record={recordType:'IslandSave',recordName:useFirebase?session.owner:row?.recordName||'web-island-v2',fields:{payload:{value:text},revision:{value:revision}}}
   if(row)record.recordChangeTag=row.recordChangeTag
   let saved
   session.saving=true
-  try{saved=records(await container.privateCloudDatabase.saveRecords(record))}
+  try{saved=useFirebase?[await firebase.save(session.owner,row,text,revision)]:records(await container.privateCloudDatabase.saveRecords(record))}
   finally{session.saving=false}
   ensure(session)
   if(saved.length!==1||saved[0].recordName!==record.recordName)throw Error('尚未保存')
@@ -8841,9 +8861,9 @@ const webIsland=(()=>{
   board.onclick=started?enter:local
   const left=id('fromDevice'),right=id('fromCloud')
   left.textContent='保留本机并上传 · '+date(snapshot(text))+'\n'+summary(snapshot(text))
-  right.textContent='恢复 iCloud · '+date(snapshot(remote))+'\n'+summary(snapshot(remote))
+  right.textContent='恢复 '+cloudName+' · '+date(snapshot(remote))+'\n'+summary(snapshot(remote))
   const resolve=async useCloud=>{
-   if(locked||active!==session||!confirm(useCloud?'用 iCloud 存档替换当前进度？':'用当前进度替换 iCloud 存档？'))return
+   if(locked||active!==session||!confirm(useCloud?'用云端存档替换当前进度？':'用当前进度替换云端存档？'))return
    locked=true
    try{
     if(useCloud){
@@ -8889,8 +8909,12 @@ const webIsland=(()=>{
    session.recordName=row?.recordName
    const revision=row?.fields.revision?.value
    const base=JSON.parse(read(session.key+'.base')||'null')
-   const text=read(session.key)??(!started&&!legacy&&!read(nativeKey+'.linked')?read(nativeKey):null)
+   const candidate=!started&&!legacy&&!read(nativeKey+'.linked')?read(nativeKey):null
+   const text=read(session.key)??candidate
    const here=snapshot(text)
+   if(useFirebase&&!row&&!base&&here&&!empty(here)&&!read(session.key)&&!confirm('云端还没有岛屿。将本机进度复制到 Firebase？\n'+summary(here)+'\n取消会保留本机进度，并暂停同步。')){
+    paused=true;options('尚未上传本机存档，可退出账号或重新同步。');return
+   }
    if(!row&&base)throw Error('云端进度已移除')
    if(base?.recordName&&base.recordName!==row?.recordName)throw Error('多个存档')
    if(row&&(!here||text===remote||empty(here)&&!empty(cloud)||text===base?.text&&revision!==base.revision)){
@@ -8916,7 +8940,7 @@ const webIsland=(()=>{
     options(e.message==='多个存档'?'iCloud 中有多份岛屿或存档已切换，已暂停同步。请核对账户。':
       e.message==='云端进度已移除'?'找不到之前的 iCloud 存档，已暂停上传。':'存档格式异常，已暂停同步。请保留原设备上的进度。')
    }else if(manual||!started)failed(e)
-   else if(typeof session.warn==='function')session.warn('iCloud 暂未同步，进度已保存在本机')
+   else if(typeof session.warn==='function')session.warn('云端暂未同步，进度已保存在本机')
   }finally{
    locked=false
    if(queued&&started){queued=false;queueMicrotask(()=>sync())}
@@ -8925,16 +8949,22 @@ const webIsland=(()=>{
  async function signedIn(user){
   if(offline||started)return
   direct.hidden=true
+  if(useFirebase)apple.hidden=note.hidden=true
   popupBox.hidden=true
   accessibleAuth()
   if(!user?.userRecordName)throw Error('账户不可用')
   const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(user.userRecordName))
   if(offline||started)return
   active={owner:user.userRecordName,key:cacheName+Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('')}
+  if(useFirebase)active.key=active.key.replace('.icloud.','.firebase.')
   const base=JSON.parse(read(active.key+'.base')||'null')
   if(base?.recordName)active.recordName=base.recordName
   clearTimeout(timer)
-  container.whenUserSignsOut().then(()=>{
+  if(useFirebase){
+   apple.hidden=note.hidden=mode.hidden=true
+   removeApple.hidden=exitApple.hidden=false
+   unwatch=firebase.watch(active.owner,()=>{frozen=true;location.reload()})
+  }else container.whenUserSignsOut().then(()=>{
    try{localStorage.removeItem(authKey+'mode')}catch{}
    if(offline)return
    active=null;offline=true;frozen=true
@@ -8960,7 +8990,7 @@ const webIsland=(()=>{
  }
  function readReturn(){
   const status=new URLSearchParams(location.search).get('login')
-  if(status==='return'||status==='storage')history.replaceState(null,'',location.pathname)
+  if(status==='return'||status==='storage')history.replaceState(null,'',location.pathname+'?storage=icloud')
   if(status==='storage')return {error:'浏览器无法保存登录状态。请使用普通浏览窗口重试。'}
   try{
    const data=sessionStorage.getItem(authKey+'return')
@@ -9015,6 +9045,54 @@ const webIsland=(()=>{
   if(offline||started||active||direct.disabled)return
   if(!identity){signInOptions('未收到 Apple 授权，请改用当前页登录。',false);return}
   await signedIn(identity)
+ }
+ async function appleStart(){
+  board.hidden=true;localOnly.hidden=false;localOnly.disabled=board.disabled
+  localOnly.textContent=localData?'继续本机进度':'先在本机游玩'
+  apple.hidden=note.hidden=false
+  say('正在检查登录状态…')
+  function authError(e){
+   if(started||offline)return
+   if(active){failed(e);return}
+   apple.disabled=false
+   const errors={'auth/popup-blocked':'请允许本站打开 Apple 登录窗口。','auth/popup-closed-by-user':'登录已取消，可以重试。','auth/cancelled-popup-request':'登录已取消。','auth/network-request-failed':'连接失败，请检查网络后重试。','auth/unauthorized-domain':'当前网址尚未获准登录。'}
+   say(errors[e?.code]||'Apple 登录暂不可用，请重试或先在本机游玩。')
+  }
+  const timerId=setTimeout(()=>{if(!offline&&!active&&!started){say('连接较慢，可先在本机游玩。');retry.hidden=false;retry.onclick=()=>location.reload()}},12000)
+  exitApple.onclick=async()=>{
+   if(active?.saving||locked)return say('正在同步，请稍后退出。')
+   try{frozen=true;unwatch?.();await firebase.logout();location.reload()}
+   catch{frozen=false;say('退出失败，请刷新后重试。')}
+  }
+  removeApple.onclick=async()=>{
+   if(!active||locked||!confirm('永久删除本账号在 Firebase 的进度和账号？原 iCloud 存档不受影响。此操作无法撤销。'))return
+   const s=active
+   frozen=true;locked=true
+   try{
+    await firebase.erase(s.owner)
+    location.reload()
+   }catch{say('删除未完成，请重新验证后重试。');paused=true;retry.hidden=false;retry.textContent='重新载入';retry.onclick=()=>location.reload()}
+   finally{locked=false}
+  }
+  try{
+   firebase=await import('./account.js?v=1')
+   const uid=await firebase.ready()
+   clearTimeout(timerId)
+   if(started||offline)return
+   retry.hidden=true
+   if(uid){await signedIn({userRecordName:uid});return}
+   apple.disabled=false
+   say('通过 Apple 登录，同步岛屿进度'+(localData?'\n'+localDescription.split('\n')[0]:''))
+   apple.onclick=async()=>{
+    if(offline||started||active)return
+    apple.disabled=true;say('请在 Apple 窗口完成登录…')
+    try{await signedIn({userRecordName:await firebase.login()})}catch(e){authError(e)}
+   }
+  }catch(e){
+   clearTimeout(timerId)
+   if(!firebase&&!offline&&!started){apple.hidden=true;retry.hidden=false;retry.textContent='重新连接';retry.onclick=()=>location.reload();say('无法加载登录服务，本机进度已保留。')}
+   else authError(e)
+  }
  }
  function connect(){
   const returned=readReturn()
@@ -9088,12 +9166,17 @@ const webIsland=(()=>{
    return
   }
   if(paused){show();return}
-  options('iCloud 自动同步已开启\n每分钟保存一次，回到游戏时检查进度。')
+  options(cloudName+'自动同步已开启\n每分钟保存一次，回到游戏时检查进度。')
  }
  let leaving=false
  function start(){
-  if(enabled&&!legacy)connect()
-  else guest()
+  if(enabled&&!legacy){
+   mode.hidden=false
+   mode.textContent=useFirebase?'使用原 iCloud 存档':'返回 Apple 跨平台登录'
+   mode.onclick=()=>{if(!locked)location.assign(useFirebase?'./?storage=icloud':'./')}
+   if(useFirebase)appleStart()
+   else connect()
+  }else guest()
   // Retain the final local save but avoid starting a CloudKit request during navigation.
   addEventListener('pagehide',()=>{leaving=true},{capture:true})
   addEventListener('pageshow',()=>{leaving=false})
@@ -9110,7 +9193,7 @@ const webIsland=(()=>{
    if(!leaving&&!document.hidden&&Date.now()-lastSync>=60000&&!locked)void sync()
   }
  }
- return {start,account,store,get key(){return active?.key},get label(){return active?'iCloud 存档':enabled?'登录与存档':'本机存档'}}
+ return {start,account,store,get key(){return active?.key},get label(){return active?(useFirebase?'跨平台云存档':'iCloud 存档'):enabled?'登录与存档':'本机存档'}}
 })()
 webIsland.start()
 /* END-WEB */if('serviceWorker' in navigator && location.protocol==='https:'){
