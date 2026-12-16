@@ -22,6 +22,7 @@ window.AppleID={auth:{
   if(!c.usePopup||c.scope||c.clientId!=='com.geliu.cocoaempire.web'||c.redirectURI!=='${game}')throw Error('bad config')
   if(window.scenario==='cancel')throw {error:'popup_closed_by_user'}
   if(window.scenario==='block')throw {error:'popup_blocked_by_browser'}
+  if(window.scenario==='incomplete')return {authorization:{state:c.state}}
   return {authorization:{id_token:'test-apple-proof',state:window.scenario==='stale'?window.attempts[0].state:c.state}}
  }
 }}
@@ -36,6 +37,7 @@ export const signInWithCredential=async (a,c)=>{
  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(c.rawNonce))
  const hex=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')
  if(c.idToken!=='test-apple-proof'||hex!==window.attempts.at(-1).nonce)throw Error('invalid proof')
+ if(window.scenario==='rejected')throw Object.assign(Error('rejected'),{code:'auth/invalid-credential'})
  localStorage.logged='1';a.currentUser=user;return {user}
 }
 export function onAuthStateChanged(a,fn){fn(a.currentUser);return ()=>{}}
@@ -89,17 +91,26 @@ export async function reauthenticateWithCredential(){return {user}}
  await p.reload()
  let questions=[]
  p.on('dialog',async d=>{questions.push(d.message());await d.accept()})
- for(const [scenario,msg] of [['block','请允许'],['cancel','已取消'],['stale','不匹配']]){
+ for(const [scenario,msg] of [['block','请允许'],['cancel','已取消'],['stale','不匹配'],['incomplete','不匹配']]){
   await p.evaluate(s=>window.scenario=s,scenario)
   await p.locator('#appleLogin').click()
   await p.locator('#voyageStatus').filter({hasText:msg}).waitFor()
   assert.equal(await p.evaluate(()=>window.signIns||0),0)
   assert.equal(writes.length,0)
  }
+ // Even with matching state and nonce, the Firebase exchange can fail after Apple returns.
+ await p.evaluate(()=>window.scenario='rejected')
+ await p.locator('#appleLogin').click()
+ await p.locator('#voyageStatus').filter({hasText:'auth/invalid-credential'}).waitFor()
+ assert.equal(await p.evaluate(()=>window.signIns),1)
+ assert.equal(writes.length,0)
+ assert.equal(await p.evaluate(()=>!localStorage.logged&&localStorage['cocoa.bahia.island']===localStorage.fixture),true)
+ assert(await p.locator('#appleLogin').isEnabled())
+ console.log('PASS',engine.name(),'missing Apple proof and rejected Firebase exchange preserve the guest save and allow retry')
  await p.evaluate(()=>window.scenario='ok')
  await p.locator('#appleLogin').click()
  await play()
- assert.deepEqual(await p.evaluate(()=>['nonce','state'].map(k=>new Set(window.attempts.map(a=>a[k])).size)),[4,4])
+ assert.deepEqual(await p.evaluate(()=>['nonce','state'].map(k=>new Set(window.attempts.map(a=>a[k])).size)),[6,6])
  assert.equal(writes.length,1)
  assert.equal((await saved()).wood,27)
  assert.match(questions[0],/Firebase/)

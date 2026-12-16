@@ -78,7 +78,7 @@ jobs:
         run: SHOTS=shots node guide.cjs
       - name: 保存虚构岛屿截图
         if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: island-screenshots
           path: .github/qa/shots/*.png
