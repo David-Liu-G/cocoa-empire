@@ -1,0 +1,102 @@
+name: 可可帝国自动体检
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '23 15 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cocoa-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    defaults:
+      run:
+        working-directory: .github/qa
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: .github/qa/package-lock.json
+      - name: 安装测试依赖
+        id: deps
+        run: npm ci --no-audit --no-fund --ignore-scripts
+      - name: 浏览器环境
+        id: browsers
+        run: ./node_modules/.bin/playwright install --with-deps chromium webkit
+      - name: 经济系统 · 24 组配方航线、开局火车和旧存档
+        id: trade
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: node economy.cjs
+      - name: 线上 · Apple 授权表单（到输入账号前）
+        id: live
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        timeout-minutes: 4
+        run: |
+          for engine in chromium webkit; do
+            timeout -k 5s 50s node live.cjs "--$engine" || timeout -k 5s 50s node live.cjs "--$engine"
+          done
+      - name: 模拟授权 · Chromium
+        id: chromium
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        run: node firebase-web.cjs
+      - name: 模拟授权 · WebKit
+        id: webkit
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        run: node firebase-web.cjs --webkit
+      - name: 旧版 iCloud 回调与访客存档
+        id: legacy
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        run: node web-start.cjs
+      - name: Firebase 模拟器 · 权限和双设备冲突
+        id: cloud
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        env:
+          FIREBASE_CLI_DISABLE_USAGE: '1'
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          npm run emulators
+      - name: 3D 实时渲染启动
+        id: render
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        run: SHOTS=shots node guide.cjs --real
+      - name: 触屏开荒、手动运输、图鉴、横竖屏
+        id: touch
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        run: SHOTS=shots node guide.cjs
+      - name: 保存虚构岛屿截图
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: island-screenshots
+          path: .github/qa/shots/*.png
+          retention-days: 5
+          if-no-files-found: warn
+      - name: 生成中文报告
+        if: always()
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'REPORT'
+          ## 可可帝国 · 自动体检
+          | 检查 | 结果 |
+          | --- | --- |
+          | 正式网页和 Apple 登录表单 | ${{ steps.live.outcome }} |
+          | 模拟 Apple 回调 · Chromium / WebKit | ${{ steps.chromium.outcome }} / ${{ steps.webkit.outcome }} |
+          | 访客与模拟 iCloud | ${{ steps.legacy.outcome }} |
+          | Firebase 模拟器和存档冲突 | ${{ steps.cloud.outcome }} |
+          | 开局与经济系统 | ${{ steps.trade.outcome }} |
+          | 3D 启动 / 触屏与图鉴 | ${{ steps.render.outcome }} / ${{ steps.touch.outcome }} |
+
+          线上检查止于 Apple 登录表单。授权返回和云写入用虚构玩家测试。模拟器把条件更新误判为新建时，会记录兼容路径并验证同条件提交和回读。请另行验证真机 Apple 授权及生产环境跨端存档。
+          REPORT
