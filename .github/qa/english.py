@@ -8,6 +8,7 @@ pattern=re.compile(r'[一-龥][一-龥，。、；：？！（）「」“”…
 def english(s,extras=None):
  d={**words,**(extras or {})}
  pairs=[
+ ('语言 · Language','Language'),
  ('可可帝国 · Cocoa Empire','Cocoa Empire'),
  ('<h1>可可帝国</h1><span>COCOA EMPIRE</span>','<h1>Cocoa Empire</h1><span>BAHIA · BRAZIL</span>'),
  ('通过 Apple 登录，同步岛屿进度','Sign in with Apple to sync your island'),
@@ -82,6 +83,8 @@ def english(s,extras=None):
   ("money(value)+' / boxes", "money(value)+' / box"),
   ("retry.textContent='Reconnect to'", "retry.textContent='Retry'"),
   ("'.'+(S.logistics?", "'. '+(S.logistics?"),("'.'+(n?['Per harvest ", "'. '+(n?['Per harvest "),
+  ('s/trips','s/trip'),(' / batches',' / batch'),
+  ("'  · Export '+S.sold+' boxes · Wood '+S.wood+' logs'", "' · Boxes sold '+S.sold+' · Wood '+S.wood"),
   ('Available land','Not built'),('Pick wood','Collect wood'),
  ]:s=s.replace(old,new)
  return s.replace('</style>' ,(here/'english.css').read_text()+'\n</style>')

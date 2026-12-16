@@ -8,6 +8,7 @@ const gameHtml=fs.readFileSync(dir+(en?'/en.html':'/index.html'),'utf8').replace
  const key=webIsland.key||'cocoa.bahia.island'
  const v=JSON.parse(localStorage.getItem(key))||{v:2,level:[-1,-1,-1],time:1,sold:0,income:0,wood:0,chapter:0,choc:[],cargo:[],forest:[],logs:[],plots:[],estates:[],fleet:[]}
  v.stamp=Date.now();webIsland.store(key,v,()=>{})
+ window.testReset=()=>webIsland.restart(key,JSON.stringify({...v,time:0,wood:0,resetID:crypto.randomUUID()}),'Firebase')
  const btn=document.createElement('button')
  btn.id='testOpen';btn.textContent='Account';btn.onclick=webIsland.account;btn.style='position:fixed;top:2px;z-index:1000'
  document.body.appendChild(btn)
@@ -56,7 +57,7 @@ export async function reauthenticateWithCredential(){return {user}}
   get(){throw new DOMException('partitioned','SecurityError')}
  }))
  const errors=[], writes=[]
- let cloud=null,version=0
+ let cloud=null,version=0,failReset=false
  p.setDefaultTimeout(26000)
  p.on('pageerror',e=>errors.push(e.message))
  await p.route('**/*',async route=>{
@@ -75,6 +76,7 @@ export async function reauthenticateWithCredential(){return {user}}
   else assert.equal(url.searchParams.get('currentDocument.exists'),'false')
   if(req.method()==='DELETE'){cloud=null;return reply(200,{})}
   assert.equal(req.method(),'PATCH')
+  if(failReset)return reply(503,{error:{status:'UNAVAILABLE'}})
   const doc=req.postDataJSON()
   assert.equal(doc.fields.parent.stringValue,cloud?.fields.revision.stringValue||'')
   cloud={...doc,name:url.pathname,updateTime:'v'+(++version)}
@@ -130,6 +132,24 @@ export async function reauthenticateWithCredential(){return {user}}
  await p.locator('#tryCloud').click()
  await p.waitForFunction(()=>/已同步|Synced to/.test(document.getElementById('voyageStatus').innerText))
  assert(writes.length>=2)
+ const oldCount=writes.length, prior=cloud.fields.revision.stringValue
+ cloud.fields.revision.stringValue=crypto.randomUUID()
+ assert(await p.evaluate(()=>window.testReset().then(()=>false,()=>true)))
+ assert.equal(writes.length,oldCount)
+ assert.equal((await saved()).wood,88)
+ cloud.fields.revision.stringValue=prior
+ failReset=true
+ assert(await p.evaluate(()=>window.testReset().then(()=>false,()=>true)))
+ assert.equal((await saved()).wood,88)
+ failReset=false
+ await Promise.all([p.waitForEvent('framenavigated'),p.evaluate(()=>{void window.testReset()})])
+ await play()
+ assert.equal((await saved()).wood,0)
+ assert.equal(JSON.parse(cloud.fields.payload.stringValue).wood,0)
+ assert.equal(await p.evaluate(()=>localStorage.logged),'1')
+ assert.equal(await p.evaluate(()=>Object.keys(localStorage).some(k=>k.endsWith('.previous'))),false)
+ console.log('PASS cloud restart, changed revision and write failure, same Apple identity')
+ await p.locator('#testOpen').click()
  await p.locator('#exitApple').click()
  await p.locator('#appleLogin').waitFor()
  assert.equal(await p.evaluate(()=>localStorage['cocoa.bahia.island']===localStorage.fixture),true)

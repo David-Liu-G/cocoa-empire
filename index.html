@@ -315,7 +315,19 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #panel .bt[data-action="town"]{color:#ffe4a3;border-color:#c69954;background:#1b776035}
 #panel .facility .bt{position:static!important;box-shadow:none!important}
 @media(orientation:portrait) and (max-width:360px){#tier{padding:0 8px}#tierValue{font-size:11px}}
-#mixer{position:absolute;pointer-events:auto;z-index:9;bottom:calc(var(--pad) + 71px);right:var(--pad);width:min(320px,92vw);padding:13px 17px;border-radius:18px;color:#ffe0a9}
+#mixer{position:fixed;inset:0;margin:auto;pointer-events:auto;width:min(366px,92vw);max-height:calc(93dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:19px 20px;border:1px solid #d1a569;border-radius:23px;color:#ffe0a9;background:linear-gradient(155deg,#503628,#2b211e 75%);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#e8ba70 #49372b;box-shadow:0 18px 55px #03161688}
+#mixer::backdrop{background:#061f23af;backdrop-filter:blur(4px)}
+#mixer .pref{padding:11px 0;border-top:1px solid #ffdc9d30}
+#mixer .segments{display:flex;gap:4px;background:#140d0b55;padding:4px;border-radius:14px}
+#mixer .segments button{flex:1;justify-content:center;border-radius:10px;font-weight:600;height:40px}
+#mixer .segments [aria-pressed=true]{background:#166157;box-shadow:inset 0 0 0 1px #f4cf82;color:#fff3cf}
+#mixer .wide{justify-content:space-between;width:100%;font-weight:600}
+#mixer .danger{color:#ffad99}
+#mixer #confirmReset,#mixer #cancelReset{border-radius:13px;justify-content:center;background:#ffe0a2;color:#372313;width:100%;margin:8px 0}
+#mixer #confirmReset{background:#8a3328;color:#fff1e3}
+#mixer p{white-space:pre-line;color:#f7e8ce;line-height:1.65}
+#mixer #resetMessage:empty{display:none}
+#mixer [hidden]{display:none!important}
 #mixer .row{gap:10px;justify-content:space-between}
 #mixer small{font:11px Georgia;letter-spacing:1.4px}
 #mixer strong{display:block;font-size:17px;margin:4px 0 7px}
@@ -326,7 +338,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #mixer span{min-width:36px;text-align:right;font-size:13px}
 #mixer #mixerClose{font-size:26px;width:44px;justify-content:center;border-radius:50%;background:#ffebba11}
 @media(max-width:680px) and (orientation:portrait){
- #mixer{bottom:calc(var(--dock) + 75px)}
+
  #tools #mute,#tools.expanded #mute{display:grid;position:static}
  #tools.expanded #camera{bottom:calc(100% + 5px)}
  #tools.expanded #film{bottom:calc(100% + 57px)}
@@ -512,11 +524,24 @@ body:has(#harbour:not([hidden])) > :is(#ui,#stage,#exit){visibility:hidden}
 <!-- END-WEB -->
 <div id="error" hidden>请用支持 WebGL 2 的浏览器打开，并启用硬件加速。</div>
 <canvas id="stage"></canvas>
-<div id="ui"><section id="mixer" class="shell" hidden aria-label="声音设置">
-<div class="row"><div><small>COCOA BAY　·　01:27</small><strong>可可湾的午后</strong></div><button id="mixerClose" aria-label="关闭声音设置">×</button></div>
+<div id="ui"><dialog id="mixer" aria-labelledby="settingsTitle">
+<div class="row"><div><small>COCOA EMPIRE</small><strong id="settingsTitle">游戏设置</strong></div><button id="mixerClose" aria-label="关闭设置">×</button></div>
+<div id="preferences">
+<div class="pref"><strong>语言 · Language</strong><div class="segments"><button id="langZh" lang="zh">简体中文</button><button id="langEn" lang="en">English</button></div></div>
+<div class="pref">
 <div class="row"><button id="musicSwitch"></button><input type="range" id="music" aria-label="音乐音量" min="0" max="100"><span id="musicLevel"></span></div>
 <div class="row"><button id="surfSwitch"></button><input type="range" id="surf" aria-label="海浪音量" min="0" max="100"><span id="surfLevel"></span></div>
-</section>
+</div>
+<div class="pref"><button class="wide" id="settingsAccount">登录与存档 <b>›</b></button>
+<button class="wide danger" id="resetIsland">删除存档并重新开始 <b>›</b></button></div>
+</div>
+<div id="resetReview" hidden>
+<strong class="danger">确认从第一天重新开始？</strong>
+<p id="resetSummary"></p><p id="resetScope"></p>
+<p>建筑、库存、金币和图鉴进度将被清空，语言和音量保留。此操作无法撤销。</p>
+<button id="cancelReset">取消</button><button id="confirmReset">确认删除并重开</button>
+</div><p id="resetMessage" role="status"></p>
+</dialog>
 
 <header>
 <button class="brand" id="openBook" data-action="book" data-n="0" aria-label="开拓指南与图鉴"><span id="emblem"></span><span><strong>可可帝国</strong><small>指南 · 图鉴　›</small></span></button>
@@ -4745,7 +4770,7 @@ function loadIsland(){
  try{
  let old
  try{old=JSON.parse(localStorage.getItem(oldKey))}catch{}
- hasOld=old?.v===1&&Array.isArray(old.cargo)
+ hasOld=old?.v===1&&Array.isArray(old.cargo)||!!localStorage.getItem(baseKey+'.legacy')
  slot=hasOld&&localStorage.getItem(baseKey+'.selected')==='legacy'?'legacy':'island'
  key=baseKey+'.'+slot/* WEB-ONLY */ ;if(webIsland.key){key=webIsland.key;hasOld=false}/* END-WEB */
  let data=JSON.parse(localStorage.getItem(key))
@@ -7830,7 +7855,8 @@ function cocoaBay(){
 
 const mixer=$('mixer'),soundKey='cocoa.audio.v1'
 let levels={music:42,surf:0},musicBus,surfBus,scoreStarted=false
-try{Object.assign(levels,JSON.parse(localStorage.getItem(soundKey)))}catch{}
+try{Object.assign(levels,globalThis.bahiaBoot?.audio||JSON.parse(localStorage.getItem(soundKey)))}catch{}
+icons.gear='M9 4l1-2h4l1 2 2 1 2-.4 2 3.6-1.6 1.7v4.2l1.6 1.7-2 3.6-2-.4-2 1-1 2h-4l-1-2-2-1-2 .4-2-3.6 1.6-1.7V9.9L3 8.2l2-3.6 2 .4zM15.5 12a3.5 3.5 0 1 1-7 0a3.5 3.5 0 1 1 7 0'
 icons.music='M9 18V5l12-3v13M9 9l12-3M9 18a3.3 2.8 0 1 1-6.6 0 3.3 2.8 0 1 1 6.6 0M21 15a3.3 2.8 0 1 1-6.6 0 3.3 2.8 0 1 1 6.6 0'
 function syncMixer(){
  for(const id of ['music','surf']){
@@ -7839,10 +7865,10 @@ function syncMixer(){
  $(id+'Switch').innerHTML=icon(levels[id]?'sound':'mute')+(id==='music'?'音乐':'海浪')
  $(id+'Level').textContent=levels[id]+'%'
  }
- $('mute').innerHTML=icon(levels.music?'music':levels.surf?'sound':'mute')
- $('mute').title='音乐与海浪声'
- $('mute').setAttribute('aria-label','音乐与海浪声')
- $('mute').setAttribute('aria-expanded',String(!mixer.hidden))
+ $('mute').innerHTML=icon('gear')
+ $('mute').title='游戏设置'
+ $('mute').setAttribute('aria-label','游戏设置')
+ $('mute').setAttribute('aria-expanded',String(mixer.open))
 }
 function startScore(){
  if(scoreStarted)return
@@ -7890,22 +7916,84 @@ function updateSound(){
 function setVolume(id,n){
  levels[id]=n
  try{localStorage.setItem(soundKey,JSON.stringify(levels))}catch{}
+ if(typeof postNative==='function')postNative('audio',levels)
  syncMixer();updateSound()
 }
 for(const id of ['music','surf']){
  $(id).oninput=e=>setVolume(id,+e.target.value)
  $(id+'Switch').onclick=()=>setVolume(id,levels[id]?0:id==='music'?42:33)
 }
+const lang=document.documentElement.lang.startsWith('en')?'en':'zh'
+const resetMessage=$('resetMessage')
+let resetting=false,resetScope=null
+function reviewReset(open){
+ $('preferences').hidden=open;$('resetReview').hidden=!open
+ resetMessage.textContent=''
+ mixer.scrollTop=0
+ if(open){
+  $('cancelReset').focus()
+  // Ignore the second tap of an accidental double tap.
+  $('confirmReset').disabled=true
+  setTimeout(()=>{if(!resetting)$('confirmReset').disabled=false},650)
+ }
+}
 function showMixer(open){
- mixer.hidden=!open
- if(open)setTools(false)
+ if(resetting)return
+ if(open){
+  setTools(false);reviewReset(false)
+  if(!mixer.open)mixer.showModal()
+ }else mixer.close()
  syncMixer()
 }
-function toggleSound(){showMixer(mixer.hidden);updateSound()}
+function toggleSound(){showMixer(!mixer.open);updateSound()}
 mixer.onclick=e=>e.stopPropagation()
+mixer.oncancel=e=>{if(resetting)e.preventDefault()}
+mixer.onclose=syncMixer
 $('mixerClose').onclick=()=>showMixer(false)
-document.addEventListener('pointerdown',e=>{if(!mixer.hidden&&!e.target.closest('#mixer,#mute'))showMixer(false)},true)
-document.addEventListener('keydown',e=>{if(e.key==='Escape')showMixer(false)})
+for(const [name,code] of [['langZh','zh'],['langEn','en']]){
+ $(name).setAttribute('aria-pressed',String(lang===code))
+ $(name).onclick=()=>{
+  if(code===lang)return
+  save()
+  /* WEB-ONLY */webIsland.language(code);return;/* END-WEB */
+  postNative('language',code)
+ }
+}
+$('settingsAccount').onclick=()=>{
+ showMixer(false);save()
+ /* WEB-ONLY */webIsland.account();return;/* END-WEB */
+ postNative('account')
+}
+function currentScope(){
+ /* WEB-ONLY */return webIsland.scope;/* END-WEB */
+ return access.loggedIn?(access.crossPlatform?'Firebase':'iCloud'):''
+}
+$('resetIsland').onclick=()=>{
+ resetScope=currentScope()
+ $('resetSummary').textContent='第 '+(1+Math.floor((S.time+90)/288))+' 天 · 出口 '+S.sold+' 箱 · 木材 '+S.wood+' 根'
+ $('resetScope').textContent=resetScope?'本机与当前云存档将一起重置。保留登录账号。'+' ('+resetScope+')':'当前仅重置本机岛屿，云端存档不变。'
+ reviewReset(true)
+}
+$('cancelReset').onclick=()=>reviewReset(false)
+function resetBusy(flag){
+ resetting=flag
+ for(const name of ['cancelReset','confirmReset','mixerClose'])$(name).disabled=flag
+}
+window.islandResetFailed=()=>{
+ resetBusy(false)
+ resetMessage.textContent='重开未完成。请先核对登录和同步状态，再重试。本机进度已保留。'
+}
+$('confirmReset').onclick=async()=>{
+ if(resetting||$('resetReview').hidden||!mixer.open)return
+ if(currentScope()!==resetScope)return window.islandResetFailed()
+ resetBusy(true)
+ resetMessage.textContent='正在创建新岛屿…'
+ try{
+  const blank=JSON.stringify({...fresh(),resetID:crypto.randomUUID()})
+  /* WEB-ONLY */await webIsland.restart(key,blank,resetScope);return;/* END-WEB */
+  postNative('restart',{payload:blank,scope:resetScope})
+ }catch{window.islandResetFailed()}
+}
 function wakeSound(){if(!audio||audio.state!=='running')updateSound()}
 document.addEventListener('click',wakeSound,true)
 canvas.addEventListener('pointerup',wakeSound)
@@ -9053,7 +9141,7 @@ const webIsland=(()=>{
  const localOnly=id('localOnly'),retry=id('tryCloud')
  const nativeKey='cocoa.bahia.island'
  const read=k=>{try{return localStorage.getItem(k)}catch{return null}}
- const legacy=read('cocoa.bahia.selected')==='legacy'&&read('cocoa.bahia.v1')
+ const legacy=read('cocoa.bahia.selected')==='legacy'&&(read('cocoa.bahia.v1')||read('cocoa.bahia.legacy'))
  const localKey=legacy?'cocoa.bahia.legacy':nativeKey
  // Public CloudKit JS client, restricted to the HTTPS GitHub Pages origin.
  const clientToken='8026f258ab39956d2bd4e181849404b1fd0badc21af3f33e3c9cb102677e3fdd'
@@ -9109,6 +9197,7 @@ const webIsland=(()=>{
  try{localStorage.getItem(nativeKey)}catch{localDescription='浏览器存储不可用，关闭页面后进度将丢失。'}
  function enter(){
   if(started){gate.hidden=true;id('ui').inert=false;return}
+  initialEpoch=epoch(runningKey())
   started=true
   id('ui').inert=false
   gate.hidden=true
@@ -9149,6 +9238,7 @@ const webIsland=(()=>{
  }
  const cacheName='cocoa.bahia.icloud.'
  function ensure(session){
+  checkEpoch(session.key)
   if(active!==session||offline||frozen)throw Error('登录状态已改变')
  }
  function remember(session,text,revision){
@@ -9158,7 +9248,12 @@ const webIsland=(()=>{
  function writeLocal(session,text,revision){
   ensure(session)
   const old=read(session.key)
-  if(old&&old!==text)localStorage.setItem(session.key+'.previous',old)
+  const resetID=snapshot(text)?.resetID
+  if(resetID&&resetID!==JSON.parse(old||'null')?.resetID){
+   localStorage.removeItem(session.key+'.previous')
+   localStorage.setItem(session.key+'.reset',resetID)
+  }
+  else if(old&&old!==text)localStorage.setItem(session.key+'.previous',old)
   localStorage.setItem(session.key,text)
   remember(session,text,revision)
   if(started){frozen=true;location.reload()}else enter()
@@ -9268,7 +9363,7 @@ const webIsland=(()=>{
    }
    if(!row&&base)throw Error('云端进度已移除')
    if(base?.recordName&&base.recordName!==row?.recordName)throw Error('多个存档')
-   if(row&&(!here||text===remote||empty(here)&&!empty(cloud)||text===base?.text&&revision!==base.revision)){
+   if(row&&(!here||text===remote||empty(here)&&!empty(cloud)&&(!here.resetID||here.resetID===cloud.resetID)||text===base?.text&&revision!==base.revision)){
     if(!started||text!==remote)writeLocal(session,remote,revision)
     else remember(session,remote,revision)
    }else if(row&&base?.revision!==revision){
@@ -9514,7 +9609,7 @@ const webIsland=(()=>{
  })
  function account(){
   if(!active){
-   if(enabled&&!legacy){location.reload();return}
+   if(enabled&&!legacy){location.assign(location.pathname);return}
    show()
    const raw=read(localKey)
    let detail=localDescription
@@ -9528,8 +9623,52 @@ const webIsland=(()=>{
   options(cloudName+'自动同步已开启\n每分钟保存一次，回到游戏时检查进度。')
  }
  let leaving=false
+ const runningKey=()=>active?.key||localKey
+ const epoch=k=>read(k+'.reset')
+ let initialEpoch
+ function checkEpoch(key){
+  if(started&&key===runningKey()&&initialEpoch!==epoch(key)){
+   frozen=true;location.reload();throw Error('stale island')
+  }
+ }
+ function language(code){
+  if(frozen||active?.saving)return
+  try{localStorage.setItem(languageKey,code)}catch{}
+  const path=code==='en'?'./en.html':'./'
+  const query=active?(useFirebase?'':'?storage=icloud'):'?play=local'
+  location.replace(path+query)
+ }
+ async function restart(key,blank,scope){
+  if(frozen||locked||paused||!started||key!==runningKey()||scope!==scopeName()||!snapshot(blank)?.resetID)throw Error('reset unavailable')
+  checkEpoch(key)
+  const session=active
+  locked=true
+  try{
+   if(session){
+    await checkAccount(session)
+    const row=await lookup(session)
+    ensure(session)
+    const base=JSON.parse(read(key+'.base')||'null')
+    if(!base?.revision||!row||row.recordName!==base.recordName||row.fields?.revision?.value!==base.revision)throw Error('sync first')
+    await upload(session,row,blank)
+    ensure(session)
+   }
+   localStorage.setItem(key,blank)
+   frozen=true
+   localStorage.setItem(key+'.reset',JSON.parse(blank).resetID)
+   localStorage.removeItem(key+'.previous')
+   if(legacy&&!session)localStorage.removeItem('cocoa.bahia.v1')
+   if(session)location.reload()
+   else location.replace(location.pathname+'?play=local')
+  }finally{locked=false}
+ }
+ function scopeName(){return active?(useFirebase?'Firebase':'iCloud'):''}
+ addEventListener('storage',e=>{
+  if(started&&e.key===runningKey()+'.reset'&&e.newValue!==initialEpoch){frozen=true;location.reload()}
+ })
  function start(){
-  if(enabled&&!legacy){
+  if(params.get('play')==='local'){local()}
+  else if(enabled&&!legacy){
    mode.hidden=false
    mode.textContent=useFirebase?'使用原 iCloud 存档':'返回 Apple 跨平台登录'
    mode.onclick=()=>{if(!locked)location.assign(useFirebase?'./?storage=icloud':'./')}
@@ -9546,13 +9685,14 @@ const webIsland=(()=>{
  }
  function store(key,state,warn){
   if(frozen)return
+  checkEpoch(key)
   localStorage.setItem(key,JSON.stringify(state))
   if(active&&key===active.key){
    active.warn=warn
    if(!leaving&&!document.hidden&&Date.now()-lastSync>=60000&&!locked)void sync()
   }
  }
- return {start,account,store,get key(){return active?.key},get label(){return active?(useFirebase?'跨平台云存档':'iCloud 存档'):enabled?'登录与存档':'本机存档'}}
+ return {start,account,store,restart,language,get scope(){return scopeName()},get key(){return active?.key},get label(){return active?(useFirebase?'跨平台云存档':'iCloud 存档'):enabled?'登录与存档':'本机存档'}}
 })()
 const localeChoice=document.getElementById('localeChoice')
 const languageKey='cocoa.bahia.language'

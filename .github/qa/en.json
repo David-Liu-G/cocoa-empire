@@ -877,5 +877,18 @@
  "本机存档": "Local save",
  "离线缓存不可用": "Offline cache unavailable",
  "云存档": "Cloud save",
- "进度自动保存在本机，离线按": "Saved on this device. Offline progress runs at"
+ "进度自动保存在本机，离线按": "Saved on this device. Offline progress runs at",
+ "建筑、库存、金币和图鉴进度将被清空，语言和音量保留。此操作无法撤销。": "Buildings, stock, cash and collections will be lost. Language and volume stay the same. This cannot be undone.",
+ "确认从第一天重新开始？": "Start over from Day 1?",
+ "简体中文": "简体中文",
+ "本机与当前云存档将一起重置。保留登录账号。": "Resets this device and the active cloud save. You stay signed in.",
+ "游戏设置": "Settings",
+ "关闭设置": "Close settings",
+ "取消": "Cancel",
+ "语言": "Language",
+ "删除存档并重新开始": "Delete save and restart",
+ "重开未完成。请先核对登录和同步状态，再重试。本机进度已保留。": "Could not finish. Your local save is safe. Check sign-in and sync before trying again.",
+ "当前仅重置本机岛屿，云端存档不变。": "Only this local island will reset. Cloud saves are unaffected.",
+ "确认删除并重开": "Delete and start over",
+ "正在创建新岛屿…": "Creating your island…"
 }

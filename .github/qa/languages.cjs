@@ -10,7 +10,7 @@ const origin='https://island.test/'
   const errors=[]
   p.on('pageerror',e=>errors.push(e.message))
   await p.route('**/*',r=>{
-   const file=new Map([[origin,'index.html'],[origin+'en.html','en.html']]).get(r.request().url())
+   const file=new Map([[origin,'index.html'],[origin+'en.html','en.html']]).get(r.request().url().split('?')[0])
    if(!file)return r.abort()
    const html=fs.readFileSync(__dirname+'/../../'+file,'utf8').replace('renderer.setAnimationLoop(render)',`
     window.checkpoint=()=>{
@@ -58,6 +58,34 @@ const origin='https://island.test/'
    await p.goto(origin)
    await p.locator('#board').filter({hasText:lang==='en-US'?'Continue':'继续'}).waitFor()
   }
+  await p.locator('#board').tap()
+  await p.waitForFunction(()=>typeof window.checkpoint==='function')
+  await p.setViewportSize({width:320,height:568})
+  await p.locator('#mute').tap()
+  await p.locator('#music').fill('24')
+  await p.locator('#surf').fill('61')
+  await shot('settings-zh')
+  await p.locator('#langEn').tap()
+  await p.waitForURL('**/en.html?play=local')
+  await p.waitForFunction(()=>typeof window.checkpoint==='function')
+  assert.deepEqual(await p.evaluate(()=>checkpoint()),[4,0,0])
+  await p.locator('#mute').tap()
+  assert.equal(await p.inputValue('#music'),'24')
+  assert.equal(await p.inputValue('#surf'),'61')
+  await shot('settings-en')
+  await p.locator('#resetIsland').tap()
+  assert.match(await p.innerText('#resetScope'),/local/)
+  await shot('reset-en')
+  await p.locator('#cancelReset').tap()
+  assert.deepEqual(await p.evaluate(()=>checkpoint()),[4,0,0])
+  await p.locator('#resetIsland').tap()
+  await Promise.all([p.waitForEvent('framenavigated'),p.locator('#confirmReset').tap()])
+  await p.waitForFunction(()=>typeof window.checkpoint==='function')
+  assert.deepEqual(await p.evaluate(()=>checkpoint()),[0,-1,0])
+  assert.equal(await p.inputValue('#music'),'24')
+  assert.equal(await p.inputValue('#surf'),'61')
+  assert.equal(await p.evaluate(()=>document.documentElement.lang),'en-US')
+  console.log('PASS guest reset, cancellation, language and volume retained')
   assert.deepEqual(errors,[])
   console.log('PASS language choice, saved farm and inventory, narrow HUD')
  }finally{await b.close()}

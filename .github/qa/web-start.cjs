@@ -88,7 +88,10 @@ for(const [name,local,remote,expected] of [['new',null,active,76],['empty',fresh
  await t.addInitScript(({local,remote,name})=>{
   if(local)localStorage.setItem('cocoa.bahia.island',JSON.stringify(local))
   window.uploads=[]
+  const changed=localStorage.getItem('mockRemote')
+  if(changed)remote=JSON.parse(changed).state
   const row={recordType:'IslandSave',recordName:'island-abc',recordChangeTag:'change1',fields:{revision:{value:'r1'},payload:{value:JSON.stringify(remote)}}}
+  if(changed)row.fields.revision.value=JSON.parse(changed).rev
   window.mockKit={configure(){},getDefaultContainer:()=>({
    setUpAuth:async()=>({userRecordName:'fake-icloud-account'}),
    fetchCurrentUserIdentity:async()=>({userRecordName:'fake-icloud-account'}),
@@ -96,7 +99,14 @@ for(const [name,local,remote,expected] of [['new',null,active,76],['empty',fresh
    privateCloudDatabase:{
     performQuery:async()=>{if(name==='offline')throw Error('offline');return {records:!remote?[]:name==='multi'?[row,row]:[row]}},
     fetchRecords:async()=>({records:[row]}),
-    saveRecords:async r=>{uploads.push(r);return {records:[r]}}
+    saveRecords:async r=>{
+     uploads.push(r)
+     if(name==='new'){
+      if(r.recordChangeTag!=='change1')throw Error('missing conditional version')
+      localStorage.setItem('mockRemote',JSON.stringify({state:JSON.parse(r.fields.payload.value),rev:r.fields.revision.value}))
+     }
+     return {records:[r]}
+    }
    }
   })}
  },{local,remote,name})
@@ -116,6 +126,19 @@ for(const [name,local,remote,expected] of [['new',null,active,76],['empty',fresh
   const found=await t.evaluate(()=>JSON.parse(localStorage[Object.keys(localStorage).find(k=>/^cocoa\.bahia\.icloud\.[a-f0-9]{64}$/.test(k))]))
   assert.equal(found.sold,expected)
   assert.equal(await t.evaluate(()=>uploads.length),name==='local'?1:0)
+  if(name==='new'){
+   await t.locator('#mute').tap()
+   await t.locator('#resetIsland').tap()
+   assert.match(await t.innerText('#resetScope'),/iCloud/)
+   await Promise.all([t.waitForEvent('framenavigated'),t.locator('#confirmReset').tap()])
+   await t.locator('nav button').first().waitFor()
+   const fresh=await t.evaluate(()=>JSON.parse(localStorage.mockRemote).state)
+   assert.equal(fresh.sold,0)
+   assert.equal(fresh.wood,0)
+   assert.deepEqual(fresh.level,[-1,-1,-1])
+   assert(fresh.resetID)
+   console.log('PASS settings to fresh island with a conditional iCloud write')
+  }
  }
  console.log('PASS simulated iCloud',name);await t.close()
 }
