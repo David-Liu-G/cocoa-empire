@@ -25,7 +25,7 @@ async function prepare(){
  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(rawNonce))
  if(!window.AppleID?.auth){
   const script=document.createElement('script')
-  script.src='https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/zh_CN/appleid.auth.js'
+  script.src='https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/'+(document.documentElement.lang==='en-US'?'en_US':'zh_CN')+'/appleid.auth.js'
   await timeout(new Promise((resolve,reject)=>{
    script.onload=resolve
    script.onerror=()=>reject(loginError('apple/sdk'))
@@ -73,7 +73,7 @@ export function watch(uid,changed){
 }
 export function check(uid){
  const user=auth.currentUser
- if(!user||user.uid!==uid||!user.providerData.some(p=>p.providerId==='apple.com'))throw Error('账户已更换')
+ if(!user||user.uid!==uid||!user.providerData.some(p=>p.providerId==='apple.com'))throw Object.assign(Error('账户已更换'),{code:'account-changed'})
  return user
 }
 function failure(code){return Object.assign(Error(code),{ckErrorCode:code})}

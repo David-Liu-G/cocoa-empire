@@ -358,8 +358,9 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 body:has(#harbour:not([hidden])) > :is(#ui,#stage,#exit){visibility:hidden}
 #harbour{position:fixed;inset:0;z-index:2000;overflow:auto;overscroll-behavior:contain;background:radial-gradient(ellipse at 50% 46%,#135350,#0b3637 52%,#082427 93%);text-align:center;color:#ffda93;-webkit-overflow-scrolling:touch}
 #harbour [hidden],#harbour[hidden]{display:none}
-#harbour .welcome{width:min(94%,470px);min-height:100%;margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:clamp(12px,2.3dvh,26px);padding:calc(24px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom))}
+#harbour .welcome{width:min(94%,470px);min-height:100%;margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:clamp(12px,2.3dvh,26px);padding:calc(50px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom))}
 #harbour h1{font:800 clamp(34px,5.7dvh,50px)/1.2 "Songti SC",serif;margin:0;letter-spacing:.1em;text-indent:.1em}
+#localeChoice{position:absolute;top:max(8px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:2;display:grid;place-items:center;min-height:42px;padding:0 10px;color:#ffdf9b;text-decoration:underline;text-underline-offset:4px;font-size:14px}
 #harbour .wordmark span{display:block;margin-top:9px;font:600 12px/1.3 Georgia,serif;letter-spacing:4px;text-indent:4px}
 .harbourArt{width:min(100%,42dvh,364px);display:block;overflow:visible;filter:drop-shadow(0 12px 21px #041e233f)}
 #harbour .boarding{width:min(100%,372px);display:flex;flex-direction:column;align-items:center;gap:9px;font-size:16px}
@@ -388,7 +389,7 @@ body:has(#harbour:not([hidden])) > :is(#ui,#stage,#exit){visibility:hidden}
 @keyframes dusk{50%{opacity:.68}}
 @media(prefers-reduced-motion:reduce){#harbour .sail,#waterLines{animation:none}}
 @media(min-aspect-ratio:3/2) and (max-height:620px){
- #harbour .welcome{width:min(100%,900px);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:12px 24px;padding:18px max(28px,env(safe-area-inset-left),env(safe-area-inset-right));justify-items:center}
+ #harbour .welcome{width:min(100%,900px);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:12px 24px;padding:44px max(28px,env(safe-area-inset-left),env(safe-area-inset-right));justify-items:center}
  #harbour .boarding{grid-column:2;grid-row:1/3}
  .harbourArt{width:min(66dvh,100%)}
 }
@@ -454,6 +455,7 @@ body:has(#harbour:not([hidden])) > :is(#ui,#stage,#exit){visibility:hidden}
 </style><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="icon" href="./icon-192.png"></head><body><!-- WEB-ONLY -->
 <section id="harbour" aria-label="可可帝国">
  <div class="welcome">
+  <a id="localeChoice" href="./en.html" lang="en">English</a>
   <div class="wordmark"><h1>可可帝国</h1><span>COCOA EMPIRE</span></div>
   <svg viewBox="0 0 340 340" aria-hidden="true" class="harbourArt">
    <defs>
@@ -7022,9 +7024,28 @@ function frameHome(){
  target.set(phone()?0:.78,phone()?1.35:2.45,phone()?1.53:1.8)
  theta=phone()?1.105:.105;phi=phone()?.90:.434;radius=intro()
 }
+// Reduce only backing resolution during sustained GPU pressure. Preserve camera and simulation time.
+let detailScale=1,frameSum=0,frameCount=0,slowWindows=0
+function fitBuffer(){
+ const w=innerWidth,h=innerHeight
+ const target=min(devicePixelRatio,phone()?1.85:1.55,2112/w,Math.sqrt((phone()?1060000:2950000)/(w*h)))
+ renderer.setPixelRatio(min(target,max(1,target*detailScale)))
+ renderer.setSize(w,h)
+}
+function trackFrames(elapsed){
+ if(!phone()||!S.speed||elapsed>.25){frameCount=frameSum=slowWindows=0;return}
+ frameCount++;frameSum+=elapsed
+ if(frameSum<3)return
+ const rate=frameCount/frameSum
+ slowWindows=rate<21?slowWindows+1:0
+ frameSum=frameCount=0
+ if(slowWindows>=2&&detailScale>.72&&renderer.getPixelRatio()>1){
+  detailScale=max(.72,detailScale-.14);slowWindows=0;fitBuffer()
+ }
+}
 function resize(){
  const w=innerWidth,h=innerHeight
- renderer.setPixelRatio(min(devicePixelRatio,phone()?1.85:1.55,2112/w,Math.sqrt((phone()?1060000:2950000)/(w*h))));renderer.setSize(w,h)
+ detailScale=1;frameSum=frameCount=slowWindows=0;fitBuffer()
  cam.aspect=w/h;cam.updateProjectionMatrix()
  if(mode==='home'){
  frameHome();distance=radius;tilt=phi;yaw=theta;look.copy(target)
@@ -8887,6 +8908,7 @@ function drawScene(world,camera){
 function render(now){
  if(document.hidden||now-last<(phone()?29:14))return
  let elapsed=max(0,(now-last)/1000),dt=min(.11,elapsed);last=now
+ trackFrames(elapsed)
  advance(min(28800,elapsed),elapsed>10&&S.speed?1:S.speed,elapsed>10);artTime+=dt*(S.speed?1:0)
  animateLife(artTime,dt,(S.age+part)/trip());refreshBuildings()
  updateCamera(dt,now/1000);lightWorld(artTime);hud()
@@ -9412,7 +9434,7 @@ const webIsland=(()=>{
    finally{locked=false}
   }
   try{
-   firebase=await import('./account.js?v=2')
+   firebase=await import('./account.js?v=3')
    const uid=await firebase.ready()
    clearTimeout(timerId)
    if(started||offline)return
@@ -9532,7 +9554,18 @@ const webIsland=(()=>{
  }
  return {start,account,store,get key(){return active?.key},get label(){return active?(useFirebase?'跨平台云存档':'iCloud 存档'):enabled?'登录与存档':'本机存档'}}
 })()
-webIsland.start()
+const localeChoice=document.getElementById('localeChoice')
+const languageKey='cocoa.bahia.language'
+let preferred=''
+try{preferred=localStorage.getItem(languageKey)}catch{}
+localeChoice.onclick=e=>{
+ if(e.metaKey||e.ctrlKey)return
+ try{localStorage.setItem(languageKey,localeChoice.lang)}catch{}
+}
+if(preferred==='en'&&document.documentElement.lang.startsWith('zh')&&!location.hash&&
+   (!location.search||/^\?(?:login=(?:return|storage)|storage=icloud|v=[a-zA-Z0-9.-]+)$/.test(location.search))){
+ location.replace('./en.html'+location.search)
+}else webIsland.start()
 /* END-WEB */if('serviceWorker' in navigator && location.protocol==='https:'){
  navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>console.warn('离线缓存不可用'))
 }

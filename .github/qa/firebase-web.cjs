@@ -3,7 +3,8 @@ const {chromium,webkit}=require('playwright'), assert=require('node:assert/stric
 const fs=require('node:fs'), dir=require('node:path').resolve(__dirname,'../..')
 const game='https://david-liu-g.github.io/cocoa-empire/'
 // Stub only the renderer. The account controller, persistence, version checks and REST adapter are real.
-const gameHtml=fs.readFileSync(dir+'/index.html','utf8').replace(/function launchIsland\(\)\{[\s\S]*?\/\* WEB-ONLY \*\/\}\n\/\/ The native project/, `function launchIsland(){
+const en=process.argv.includes('--en')
+const gameHtml=fs.readFileSync(dir+(en?'/en.html':'/index.html'),'utf8').replace(/function launchIsland\(\)\{[\s\S]*?\/\* WEB-ONLY \*\/\}\n\/\/ The native project/, `function launchIsland(){
  const key=webIsland.key||'cocoa.bahia.island'
  const v=JSON.parse(localStorage.getItem(key))||{v:2,level:[-1,-1,-1],time:1,sold:0,income:0,wood:0,chapter:0,choc:[],cargo:[],forest:[],logs:[],plots:[],estates:[],fleet:[]}
  v.stamp=Date.now();webIsland.store(key,v,()=>{})
@@ -94,7 +95,7 @@ export async function reauthenticateWithCredential(){return {user}}
  for(const [scenario,msg] of [['block','请允许'],['cancel','已取消'],['stale','不匹配'],['incomplete','不匹配']]){
   await p.evaluate(s=>window.scenario=s,scenario)
   await p.locator('#appleLogin').click()
-  await p.locator('#voyageStatus').filter({hasText:msg}).waitFor()
+  await p.locator('#voyageStatus').filter({hasText:en?{block:"Allow this site",cancel:"Sign-in canceled",stale:"Authorization mismatch",incomplete:"Authorization mismatch"}[scenario]:msg}).waitFor()
   assert.equal(await p.evaluate(()=>window.signIns||0),0)
   assert.equal(writes.length,0)
  }
@@ -127,7 +128,7 @@ export async function reauthenticateWithCredential(){return {user}}
  assert.equal((await saved()).wood,88)
  await p.locator('#testOpen').click()
  await p.locator('#tryCloud').click()
- await p.waitForFunction(()=>document.getElementById('voyageStatus').innerText.includes('已同步'))
+ await p.waitForFunction(()=>/已同步|Synced to/.test(document.getElementById('voyageStatus').innerText))
  assert(writes.length>=2)
  await p.locator('#exitApple').click()
  await p.locator('#appleLogin').waitFor()

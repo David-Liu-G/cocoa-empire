@@ -1,7 +1,7 @@
 // Only cache this game's public static resources. Saves live in localStorage.
 const cacheName = 'cocoa-empire-mobile-v1'
 const root = self.registration.scope
-const gameFiles = ['','manifest.webmanifest','icon-192.png','apple-touch-icon.png','icon-512.png'].map(path=>root+path)
+const gameFiles = ['','en.html','manifest.webmanifest','icon-192.png','apple-touch-icon.png','icon-512.png'].map(path=>root+path)
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(gameFiles)).then(()=>self.skipWaiting()))
 })
@@ -22,7 +22,7 @@ self.addEventListener('fetch', event => {
   event.respondWith((async()=>{
     const cache = await caches.open(cacheName)
     const stored = await cache.match(key)
-    if (stored && key!==root) return stored
+    if (stored && key!==root && key!==root+'en.html') return stored
     try {
       const fresh = await fetch(request)
       if (!fresh.ok && stored && fresh.status>=500) return stored

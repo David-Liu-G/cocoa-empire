@@ -1,0 +1,27 @@
+/* The English labels are wider than the original character grid. */
+#harbour h1{font:700 clamp(30px,7vw,53px)/1.12 Georgia,serif;letter-spacing:1px;text-indent:0}
+#harbour .wordmark span{font-size:11px;letter-spacing:3px}
+.brand strong{font:700 26px/1.1 Georgia,serif;letter-spacing:0}
+.brand small,nav button,#stock small,#panel .title b,#stepName,.bt{letter-spacing:0}
+#coach [data-action=guideNext]>span{min-width:0}
+#stepHint,#stepName{white-space:normal;line-height:1.2}
+#panel{overflow-wrap:anywhere}
+#panel .bt>:first-child,#panel .title>div,.stats>div{min-width:0}
+#panel .bt{white-space:normal;text-align:left;line-height:1.24;padding-block:10px}
+#panel .bt>span:last-child{text-align:right}
+#panel .stats small{line-height:1.15;display:block}
+#panel .plate b{font-size:13px;line-height:1.18;white-space:normal}
+#dispatchLink,#tier{line-height:1.22}
+#dispatchLink{max-width:min(48vw,258px);white-space:normal}
+@media(max-width:900px){
+ .brand strong{font-size:18px}.brand small{font:600 10px/1.5 Georgia,serif;letter-spacing:.2px}
+ #panel .title b{font-size:18px}#panel .bt{font-size:14px}
+ #stock small,nav button{font-size:11px}
+ #stepHint{font-size:12px}#stepName{font-size:10px}
+ #tier b,#dispatchLink b,#dispatchLink small{font-size:11px}
+}
+@media(max-width:365px),(max-height:460px){
+ #panel .title b{font-size:16px}#panel .bt{font-size:13px}
+ #stock small,nav button{font-size:10px}.brand strong{font-size:15px}
+ .brand small{font-size:9px}#stepHint{font-size:11px}
+}

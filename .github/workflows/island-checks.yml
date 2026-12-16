@@ -76,12 +76,21 @@ jobs:
         id: touch
         if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
         run: SHOTS=shots node guide.cjs
+      - name: 中英切换、英文授权、手机低帧率与英文引导
+        id: bilingual
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        run: |
+          python3 english.py --check
+          SHOTS=shots node languages.cjs
+          node firebase-web.cjs --en
+          node firebase-web.cjs --webkit --en
+          SHOTS=shots/english node guide.cjs ../../en.html
       - name: 保存虚构岛屿截图
         if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
         uses: actions/upload-artifact@v7
         with:
           name: island-screenshots
-          path: .github/qa/shots/*.png
+          path: .github/qa/shots/**/*.png
           retention-days: 5
           if-no-files-found: warn
       - name: 生成中文报告
@@ -96,6 +105,7 @@ jobs:
           | 访客与模拟 iCloud | ${{ steps.legacy.outcome }} |
           | Firebase 模拟器和存档冲突 | ${{ steps.cloud.outcome }} |
           | 开局与经济系统 | ${{ steps.trade.outcome }} |
+          | 双语存档、英文授权和画面自适应 | ${{ steps.bilingual.outcome }} |
           | 3D 启动 / 触屏与图鉴 | ${{ steps.render.outcome }} / ${{ steps.touch.outcome }} |
 
           线上检查止于 Apple 登录表单。授权返回和云写入用虚构玩家测试。模拟器把条件更新误判为新建时，会记录兼容路径并验证同条件提交和回读。请另行验证真机 Apple 授权及生产环境跨端存档。
