@@ -22,6 +22,25 @@ async function probe(){
   })
   const response=await p.goto(game,{waitUntil:'domcontentloaded'})
   assert(response.ok()&&p.url()===game,'Game unavailable or redirected')
+  if(await p.locator('meta[name="cocoa-web"][content="paused"]').count()){
+   // While Pages serves /docs, test the public notice instead of starting Apple login.
+   for(const name of ['', 'en.html']){
+    if(name) assert((await p.goto(game+name)).ok())
+    assert.equal(await p.locator('meta[name="cocoa-web"][content="paused"]').count(),1)
+    assert.equal(await p.locator('script, canvas, #localOnly, #appleLogin').count(),0)
+    assert.equal(await p.locator('a.store').getAttribute('href'),'https://apps.apple.com/us/app/cocoa-empire/id6847019725')
+    for(const kind of ['support','privacy']){
+     const href=await p.locator('a[href*="'+kind+'"]').getAttribute('href')
+     const target=new URL(href,game)
+     assert.equal(target.href.split('#')[0],game+kind+(name?'-en':'')+'.html')
+     assert((await ctx.request.get(target.href)).ok())
+    }
+   }
+   assert.equal(blocked,0)
+   assert.deepEqual(errors,[])
+   console.log('PASS',engine.name(),'web paused, both store links, support and privacy. Apple login intentionally unavailable.')
+   return
+  }
   await p.locator('#localOnly').waitFor()
   const apple=p.locator('#appleLogin:enabled')
   await apple.waitFor()
