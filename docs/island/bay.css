@@ -1,0 +1,32 @@
+*{box-sizing:border-box}html{background:#082e30;color:#fff2d8;font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+body{margin:auto;max-width:1200px;padding:0 5%;background:radial-gradient(ellipse at 76% 33%,#135653,transparent 49%)}a{color:#ffe0a2;text-underline-offset:5px}a:focus-visible,video:focus-visible{outline:3px solid #fff;outline-offset:4px}
+header,footer,.brand,.get{display:flex;align-items:center}header,footer{gap:24px;padding:20px 0;font-size:15px}header{border-bottom:1px solid #ffd7894d;justify-content:space-between}.brand{text-decoration:none;gap:12px;font:700 22px Georgia,serif}.brand img{border-radius:9px}
+main{display:grid;grid-template-columns:1.32fr 1fr;align-items:center;gap:6%;padding:48px 0}.port,article b{font-weight:700;letter-spacing:.2em;color:#ffd58a;font-size:13px;text-transform:uppercase}
+h1{font:700 clamp(52px,6.2vw,90px)/1.04 Georgia,"Songti SC",serif;letter-spacing:-.045em;margin:22px 0;color:#fff6e2}em{color:#ffd083;font-style:normal}
+.intro{font-size:clamp(17px,1.55vw,21px);max-width:26em;line-height:1.6;color:#e0f0e9;margin:0 0 30px;text-wrap:pretty}.get{background:#ffdb96;color:#0a322f;justify-content:space-between;font-weight:700;font-size:19px;max-width:345px;padding:14px 23px;border-radius:14px;text-decoration:none}.get:hover{background:#fff0c9}.get span{font-size:22px}.region,figcaption,footer{color:#b5d4cc;font-size:14px}.region{margin:11px 0 19px}
+figure{margin:0 auto;width:min(100%,37vh,368px);text-align:center}video{display:block;width:100%;height:auto;aspect-ratio:9/16;background:#072628;border-radius:24px;box-shadow:0 15px 50px #001c1e88;outline:1px solid #e7ca8855}figcaption{margin-top:14px}
+aside{padding:33px 0 15px;display:grid;grid-template-columns:repeat(3,1fr);gap:6%;border-block:1px solid #ffe3aa3d}article p{font-size:16px;color:#dce8df;margin:9px 0 24px}footer span{margin-right:auto}
+@media(max-width:735px){body{padding:0 6%}header{padding:14px 0}.brand{font-size:19px;gap:8px}main{display:block;padding:25px 0;text-align:center}h1{font-size:clamp(42px,12vw,64px);margin:12px 0 16px}.port{margin:0}.intro{margin:0 auto 18px;font-size:16px}.get,figure{margin:auto}.get{font-size:18px}.region{font-size:13px;margin:10px auto 13px}figure{margin-top:27px;width:min(89%,345px)}aside{display:block;padding:25px 0 3px}footer{gap:15px}}
+.share{font-size:15px;color:#b5d4cc;margin-top:6px}.share button{cursor:pointer;font:inherit;padding:10px 0;min-height:44px;color:#ffe0a2;background:none;border:0;text-decoration:underline;text-underline-offset:4px}.share button:focus-visible{outline:2px solid #fff}.share span:not(:empty){margin-left:10px}.share input{display:block;margin:5px auto;padding:10px;width:100%;font-size:16px;max-width:340px}.share [hidden]{display:none}
+@media(max-width:735px){
+ body{background:#082e30}
+ header{border-bottom:none}
+ main{padding-top:0}
+ main section::before{content:"";display:block;width:100vw;height:clamp(110px,22svh,250px);margin:0 calc(50% - 50vw) -21px;background:linear-gradient(to bottom,transparent 52%,#082e30 100%),url('harbor.jpg') 56% 62%/cover}
+ .port{position:relative;text-shadow:0 1px 6px #082e30}
+}
+@media(max-width:735px) and (max-height:670px){main section::before{height:116px}.port{display:none}h1{margin:0 0 12px}header{padding:8px 0}}
+
+.extra::before{content:" · "}
+@media(max-width:735px){.extra{display:block}.extra::before{content:""}}
+@media(min-width:736px){h1{font-size:clamp(46px,5.6vw,78px)}}
+.actions{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:24px;font-weight:600}
+.actions a,.actions button{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px}
+.actions a span{font-size:12px}.actions .share{margin:0;font-weight:600;max-width:100%}
+.scan{display:flex;gap:16px;align-items:center;color:#c8dfdc;font-size:14px;margin-top:21px}
+.scan img{border-radius:9px;image-rendering:pixelated}
+.region{margin-bottom:6px;text-wrap:balance}
+figure{scroll-margin-top:20px}
+@media(min-width:736px){main{padding-block:40px}.intro{margin-bottom:22px}h1{margin-block:15px}figure{width:min(100%,40vh,382px)}}
+@media(max-width:735px){.scan{display:none}.actions{justify-content:center}.intro{text-wrap:balance}figure{margin-top:18px}.region{max-width:26em}.share span:not(:empty){display:block}}
+@media(max-height:670px) and (min-width:736px){.scan{margin-top:9px}.scan img{width:90px;height:90px}}
